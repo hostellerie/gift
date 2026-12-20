@@ -26,7 +26,7 @@
 }
 
 .gift-admin .plugin-admin-nav__item {
-    min-height: 2.5rem;
+    min-height: 44px;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
