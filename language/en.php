@@ -88,4 +88,11 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'report_qualifying_visits' => 'Qualifying visits',
     'report_visit_registration_rate' => 'Visit-to-registration rate',
     'report_visit_confirmation_rate' => 'Visit-to-confirmation rate',
+    'admin_start' => 'Getting started',
+    'admin_intro' => 'Gift publishes downloadable resources for active members. Accounts, confirmation and sign-in are handled by Geeklog.',
+    'admin_step_files' => 'Upload a private file in the library first.',
+    'admin_step_campaign' => 'Create a campaign with that file, set it Active or schedule it, then select it as the default campaign if it should appear on the public Gift page.',
+    'admin_step_publish' => 'Open the public page to check the result. If no gift appears, check the campaign state, dates and default selection. Add a publication to obtain a tracked link.',
+    'admin_empty_campaigns' => 'No campaigns yet. Upload a file in the private library, then use this form to create a campaign.',
+    'admin_empty_publications' => 'No publications yet. Create a campaign first, then use this form to issue its tracked link.',
 );

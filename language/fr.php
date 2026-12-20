@@ -88,4 +88,11 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'report_qualifying_visits' => 'Visites admissibles',
     'report_visit_registration_rate' => 'Taux visite vers inscription',
     'report_visit_confirmation_rate' => 'Taux visite vers confirmation',
+    'admin_start' => 'Premiers pas',
+    'admin_intro' => 'Gift propose des fichiers à télécharger aux membres actifs. Les comptes, leur activation et la connexion restent gérés par Geeklog.',
+    'admin_step_files' => 'Téléversez d’abord un fichier dans la bibliothèque privée.',
+    'admin_step_campaign' => 'Créez une campagne avec ce fichier, activez-la ou programmez-la, puis désignez-la comme campagne par défaut pour l’afficher sur la page publique de Gift.',
+    'admin_step_publish' => 'Ouvrez la page publique pour vérifier le résultat. Si aucun cadeau n’apparaît, vérifiez l’état, les dates et la campagne par défaut. Ajoutez une publication pour obtenir un lien de suivi.',
+    'admin_empty_campaigns' => 'Aucune campagne. Téléversez un fichier dans la bibliothèque privée, puis créez une campagne avec ce formulaire.',
+    'admin_empty_publications' => 'Aucune publication. Créez d’abord une campagne, puis utilisez ce formulaire pour générer son lien de suivi.',
 );

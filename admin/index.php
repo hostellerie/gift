@@ -44,6 +44,8 @@ $channels = array('facebook/post', 'facebook/reel', 'instagram/post', 'instagram
 $errors = array();
 $message = isset($_GET['saved']) ? $t['saved'] : '';
 $op = '';
+$sectionLabels = array('campaign' => 'campaigns', 'publication' => 'publications',
+    'files' => 'files', 'reports' => 'reports', 'settings' => 'settings');
 $redirectAnchor = array('campaign' => 'campaign', 'publication' => 'publication', 'settings' => 'settings',
     'upload' => 'files', 'delete_file' => 'files');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -55,11 +57,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $op = gift_admin_read($_POST, 'op', 20, $errors);
     $result = gift_admin_action($op, $_POST, $_FILES, $states, $errors);
     if ($result === null && isset($redirectAnchor[$op])) {
-        COM_redirect($admin . '?saved=1#' . $redirectAnchor[$op]);
+        COM_redirect($admin . '?section=' . $redirectAnchor[$op] . '&saved=1#' . $redirectAnchor[$op]);
         exit;
     }
     $message = isset($t[$result]) ? $t[$result] : $t['invalid'];
     http_response_code(in_array($result, array('save_failed', 'storage_unavailable', 'file_delete_failed', 'upload_failed'), true) ? 503 : 400);
+}
+
+$sectionErrors = array();
+$requested = gift_admin_read($_GET, 'section', 12, $sectionErrors);
+$activeSection = 'campaign';
+if (isset($redirectAnchor[$op])) {
+    $activeSection = $redirectAnchor[$op];
+} elseif (!$sectionErrors && isset($sectionLabels[$requested])) {
+    $activeSection = $requested;
+} elseif (isset($_GET['publication'])) {
+    $activeSection = 'publication';
+} elseif (isset($_GET['group']) || isset($_GET['from']) || isset($_GET['to'])) {
+    $activeSection = 'reports';
 }
 
 $campaigns = gift_admin_rows("SELECT * FROM {$_TABLES['gift_campaign']} ORDER BY id DESC");
@@ -164,11 +179,26 @@ $periodInput = gift_admin_refill(array('from' => $from, 'to' => $to, 'group' => 
 // The native Core scheduler can be disabled. An authorized dashboard view
 // can also observe moderation changes and enforce individual-data retention.
 $reportUpgrade = !gift_schema_has_030();
-if (!$reportUpgrade && $_SERVER['REQUEST_METHOD'] === 'GET' && !$reportErrors) {
+if ($activeSection === 'reports' && !$reportUpgrade && $_SERVER['REQUEST_METHOD'] === 'GET' && !$reportErrors) {
     gift_prune($options, time());
 }
-$report = !$reportUpgrade && !$reportErrors ? gift_stats_report($from, $to, $group) : null;
+$report = $activeSection === 'reports' && !$reportUpgrade && !$reportErrors
+    ? gift_stats_report($from, $to, $group) : null;
 
+require_once $_CONF['path_system'] . 'lib-admin.php';
+$actions = array();
+if ($activeSection === 'campaign') {
+    if ($preview || (int) $campaignForm['id'] > 0) {
+        $actions[] = array('text' => $t['new_campaign'], 'url' => $admin . '?section=campaign#campaign');
+    }
+    $actions[] = array('text' => $t['public_page'], 'url' => $root);
+} elseif ($activeSection === 'publication' && (int) $publicationForm['id'] > 0) {
+    $actions[] = array('text' => $t['new_publication'], 'url' => $admin . '?section=publication#publication');
+}
+$actionMenu = $actions ? ADMIN_createMenu($actions, '') : '';
+
+$_SCRIPTS->setCSSFile('gift-admin', $_CONF['site_admin_url'] . '/plugins/gift/gift-admin.css?v='
+    . rawurlencode(plugin_chkVersion_gift()));
 $token = SEC_createToken();
 ob_start();
 require __DIR__ . '/view.php';

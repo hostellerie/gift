@@ -1,0 +1,95 @@
+/*
+ * Gift 0.3.0 | admin/gift-admin.css
+ * Theme-neutral admin navigation, focus markers and narrow-screen layout.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ */
+.gift-admin {
+    min-width: 0;
+    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+
+.gift-admin .plugin-admin-nav {
+    margin-bottom: 1.25rem;
+}
+
+.gift-admin .plugin-admin-nav__primary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: .4rem;
+}
+
+.gift-admin .plugin-admin-nav__form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.gift-admin .plugin-admin-nav__item {
+    min-height: 2.5rem;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .35rem .7rem;
+    border: 1px solid currentColor;
+    border-radius: .3rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.gift-admin .plugin-admin-nav__item.is-active {
+    box-shadow: inset 0 -2px currentColor;
+    font-weight: bold;
+}
+
+.gift-admin :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.gift-admin section > form,
+.gift-admin section > details {
+    margin-block: 1rem;
+}
+
+.gift-admin fieldset,
+.gift-admin input,
+.gift-admin textarea,
+.gift-admin select {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.gift-admin input[type="file"] {
+    white-space: normal;
+}
+
+.gift-admin__scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-block: 1rem .5rem;
+}
+
+.gift-admin__scroll th,
+.gift-admin__scroll td {
+    padding: .3rem .5rem;
+}
+
+@media (max-width: 640px) {
+    .gift-admin .plugin-admin-nav__item,
+    .gift-admin .plugin-admin-nav__form {
+        width: 100%;
+    }
+
+    .gift-admin input:not([type="checkbox"]):not([type="hidden"]),
+    .gift-admin textarea,
+    .gift-admin select {
+        display: block;
+    }
+}
