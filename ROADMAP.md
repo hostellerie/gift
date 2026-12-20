@@ -17,20 +17,9 @@ This is a scoped UX enhancement, not a page builder. Preserve the campaign, nati
 - [ ] Provide a concise built-in first-use help example: generate two formatted texts, paste into the matching editors, select a design/style, attach private files, configure optional feedback link and preview both states. Preserve useful formatting without requiring HTML knowledge. Allow copy/paste of French and English content; keep all interface strings plugin-owned and translated.
 - [ ] In the installed **Help / Aide** section, include an immediately reusable, localized example prompt with a copy action (plus a selectable-text fallback). Make it discoverable from the campaign editors, without creating a second manual or requiring an external AI service. Adapt the following example to English and French and keep it aligned with the actual shipped fields.
 
-**Example prompt (French):**
-
-> À partir du cadeau numérique et de la communauté que je te décris ci-dessous, prépare une campagne pour Gift, le plugin de Geeklog.
->
-> 1. Propose un titre, un sous-titre, un modèle de présentation, des couleurs et le texte du bouton principal.
-> 2. Rédige un premier contenu destiné aux visiteurs, présentant clairement les bénéfices du cadeau et invitant à créer un compte gratuit ou à se connecter.
-> 3. Rédige un second contenu réservé aux membres, expliquant comment utiliser le cadeau, avec les étapes, les ressources utiles et, si pertinent, une invitation facultative à donner un retour.
-> 4. Présente ces deux contenus séparément, avec des titres, des paragraphes courts, des listes et une mise en forme directement copiable dans un éditeur visuel. Ne produis pas de bloc de code, de formulaire, de JavaScript, de CSS ni de lien direct vers les fichiers privés. N'invente aucun contenu, lien, résultat ou promesse.
->
-> Cadeau : [décrire le cadeau]  
-> Communauté : [décrire le public]  
-> Objectif : [préciser le résultat attendu]  
-> Fichiers disponibles : [liste]  
-> Lien de retour facultatif : [URL, si disponible]
+The installed bilingual prompt is maintained with the Gift help translations
+(`help_ai_prompt_example` in `language/fr.php` and `language/en.php`); use the
+UI rather than maintaining a second prompt here.
 
 - [ ] Migrate existing 0.4.0 plain-text descriptions safely and losslessly into the public field (escape text, preserve paragraphs/newlines); member content is initially empty. Retain all existing campaign presentation settings, files and measurement data. Support installed older schemas during shared-code upgrades as required by Memorandum; version changes and migration must be retry-safe.
 - [ ] Validate the real editor and paste workflow on supported Geeklog versions and themes, including native editor availability, preview parity, private access, mobile layouts, keyboard access, CSS cache versioning, ZIP contents, migration/retry and existing end-to-end acquisition/reporting tests. Record actual local/CI coverage and known limitations. No new stable release or deployment without separate approval.

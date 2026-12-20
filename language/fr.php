@@ -157,10 +157,10 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'help_ai_prompt_copy' => 'Sélectionnez tout le texte dans la zone ci-dessous, puis copiez-le dans votre assistant IA.',
     'help_ai_prompt_example' => 'À partir du cadeau numérique et de la communauté que je te décris ci-dessous, prépare une campagne pour Gift, le plugin de Geeklog.
 
-1. Propose un titre, un sous-titre, un modèle, une couleur de fond et d’accent, un style de police, une largeur, un espacement, des coins, les boutons visiteur et membre et un bref message de remerciement.
+1. Propose un titre, un sous-titre, les libellés des actions visiteur et membre et un bref remerciement. Choisis uniquement parmi les options de Gift : Minimaliste, Éditorial ou Page marketing ; fond blanc, neutre, chaud ou bleu clair ; accent ardoise, sarcelle ou indigo ; titres sans empattements ou avec empattements ; largeur étroite, standard ou large ; espacement compact, standard ou aéré ; coins carrés, adoucis ou arrondis.
 2. Rédige un contenu destiné aux visiteurs, présentant les bénéfices du cadeau et invitant à créer un compte gratuit ou à se connecter.
 3. Rédige séparément un contenu réservé aux membres, expliquant comment utiliser le cadeau, avec les étapes, les ressources utiles et, si pertinent, une invitation facultative à donner un retour.
-4. Présente ces deux contenus avec des titres, paragraphes courts et listes, directement copiables dans un éditeur visuel. Ne produis pas de bloc de code, formulaire, JavaScript, CSS ni lien direct vers les fichiers privés. N’invente aucun contenu, lien, résultat ou promesse.
+4. Sépare clairement les deux textes, prêts à copier avec leur mise en forme : sous-titres de niveau 2 ou 3, paragraphes courts, listes utiles et éventuellement une citation. Le titre de la campagne occupe déjà le titre principal. Ne produis pas de bloc de code, formulaire, JavaScript, CSS ni lien direct vers les fichiers privés. N’invente aucun contenu, lien, résultat ou promesse.
 
 Cadeau : [décrire le cadeau]
 Communauté : [décrire le public]
@@ -169,11 +169,11 @@ Fichiers disponibles : [liste]
 Lien de retour facultatif : [URL, si disponible]',
     'description_fallback' => 'Description par défaut (texte brut)',
     'audience_content' => 'Rédiger les deux versions de la page cadeau',
-    'audience_content_help' => 'Rédigez séparément pour les visiteurs et les membres connectés. Choisissez le format visuel si l’éditeur avancé de Geeklog est disponible. Cochez la description par défaut pour la reprendre, ou décochez-la et laissez le texte vide pour ne rien afficher à ce public.',
+    'audience_content_help' => 'Rédigez séparément pour les visiteurs et les membres connectés. Choisissez le format visuel si l’éditeur avancé de Geeklog est disponible. Conservez la description publique précédente ou remplacez-la. Les instructions membre restent vides tant que vous n’en ajoutez pas.',
     'audience_guest' => 'Visiteurs non connectés',
     'audience_member' => 'Membres connectés',
     'audience_inherit_guest' => 'Conserver la description précédente pour les visiteurs',
-    'audience_inherit_member' => 'Utiliser la description par défaut pour les membres',
+    'audience_inherit_member' => 'Ne pas ajouter d’instructions réservées aux membres',
     'audience_guest_help' => 'Expliquez à quoi sert le cadeau et comment y accéder. Cette version est publique. N’y insérez aucun lien vers un fichier privé.',
     'audience_member_help' => 'Expliquez comment utiliser les fichiers ou ressources après connexion. Gift fournit les boutons de téléchargement.',
     'audience_guest_text' => 'Contenu pour les visiteurs',

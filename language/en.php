@@ -157,10 +157,10 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'help_ai_prompt_copy' => 'Select all the text below and copy it into your AI assistant.',
     'help_ai_prompt_example' => 'Using the digital gift and community described below, prepare a campaign for Gift, the Geeklog plugin.
 
-1. Suggest a title, subtitle, presentation layout, background and accent colors, font style, width, spacing, corners, visitor and member button labels, and a short download thank-you message.
+1. Suggest a title, subtitle, visitor and member action labels and a short thank-you. Choose only from these Gift settings: Minimal, Editorial or Marketing; White, Neutral, Warm or Light blue background; Slate, Teal or Indigo accent; Sans serif or Serif titles; Narrow, Standard or Wide width; Compact, Standard or Spacious spacing; Square, Soft or Round corners.
 2. Write visitor-facing content that explains the gift\'s benefits and invites visitors to create a free account or sign in.
 3. Separately write member-only content explaining how to use the gift, with steps, useful resources and, where appropriate, an optional invitation to provide feedback.
-4. Structure both texts with headings, short paragraphs and lists that can be pasted directly into a visual editor. Do not include code blocks, forms, JavaScript, CSS or direct links to private files. Do not invent content, links, results or promises.
+4. Give two clearly separate sections ready to copy as formatted text, with second- or third-level headings, short paragraphs, useful lists and optionally a quote. The campaign title already occupies the main heading. Do not include code blocks, forms, JavaScript, CSS or direct links to private files. Do not invent content, links, results or promises.
 
 Gift: [describe the gift]
 Community: [describe the audience]
@@ -169,11 +169,11 @@ Available files: [list]
 Optional feedback link: [URL, if available]',
     'description_fallback' => 'Default description (plain text)',
     'audience_content' => 'Write the two versions of the gift page',
-    'audience_content_help' => 'Write separately for visitors and signed-in members. Use the visual format when the Geeklog Advanced Editor is available. Keep the default description checked to inherit it, or uncheck it and leave the text blank to show no description to that audience.',
+    'audience_content_help' => 'Write separately for visitors and signed-in members. Use the visual format when the Geeklog Advanced Editor is available. Keep the previous public description or write a replacement. Member instructions are empty until you add them.',
     'audience_guest' => 'Visitors who are not signed in',
     'audience_member' => 'Signed-in members',
     'audience_inherit_guest' => 'Keep the previous description for visitors',
-    'audience_inherit_member' => 'Use the default description for members',
+    'audience_inherit_member' => 'Do not add member-only instructions',
     'audience_guest_help' => 'Explain what the gift helps visitors do and what they need to access it. This version is public. Never include private file URLs.',
     'audience_member_help' => 'Explain how to use the files or resources after signing in. Gift supplies the download controls.',
     'audience_guest_text' => 'Visitor content',
