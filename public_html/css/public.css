@@ -98,9 +98,6 @@
     border-radius: var(--gift-inner-radius);
     object-fit: contain;
 }
-.gift-page .gift-page__description {
-    white-space: pre-line;
-}
 .gift-page .gift-page__access-note {
     margin: 1rem 0 0;
     color: var(--gift-muted);
