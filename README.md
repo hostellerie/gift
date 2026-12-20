@@ -51,8 +51,8 @@ A campaign uses one of three presentations: **Minimal** (the default and
 fallback), **Editorial** for longer copy, or **Marketing** for a focused
 landing page with the primary action up front. All three use the same content
 and accounts. Customize the title, optional subtitle, illustration with
-alternative text, plain-text presentation, accent, action labels and thank-you
-message. If enabled, a secondary feedback link opens your own form; Gift does
+alternative text, plain-text presentation, color palette (slate, teal or
+indigo), action labels and thank-you message. If enabled, a secondary feedback link opens your own form; Gift does
 not collect the responses or require feedback for delivery. The member
 thank-you panel does not claim that the browser completed a download.
 
@@ -145,7 +145,9 @@ Minimal with its existing title, description and illustration.
 
 Run the native upgrade on **each** site after updating shared files. When the
 hosting setup caches PHP bytecode, have the operator refresh the cache or
-reload the PHP workers before verifying a staged rollout. Where
+reload the PHP workers before verifying a staged rollout. With shared 0.4
+files, an already verified 0.3 site continues to deliver gifts and update
+its existing statistics using Minimal until its own upgrade. Where
 only the previous 0.2 schema is present, Gift keeps protected delivery, account return and existing reports available.
 Measurement pauses on that site until its native upgrade; the pause is not
 backfilled. Do not bypass the
