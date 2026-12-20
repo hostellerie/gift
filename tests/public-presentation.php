@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | tests/public-presentation.php
+ * Gift 0.5.0 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -14,6 +14,8 @@ $_CONF = array('site_url' => 'https://gift.example/base', 'path_html' => '/not-m
 define('CSRF_TOKEN', '_glsectoken');
 $fixtureLanguage = 'english_utf-8';
 $csrfCreated = 0;
+$activeFixtureUid = 0;
+$contentCalls = array();
 $resourceCalls = array();
 $_SCRIPTS = new GiftPresentationResourceStub();
 
@@ -90,7 +92,7 @@ function COM_getLanguageName()
  */
 function plugin_chkVersion_gift()
 {
-    return '0.4.0';
+    return '0.5.0';
 }
 
 /**
@@ -159,6 +161,34 @@ function gift_presentation(array $campaign)
 }
 
 /**
+ * @return int Fixture active native member, or zero for guest/inactive user.
+ */
+function gift_active_member()
+{
+    return $GLOBALS['activeFixtureUid'];
+}
+
+/**
+ * Capture sanitization context and return fixed representative renderer values.
+ * The real sanitized-format contract is exercised in tests/presentation.php.
+ *
+ * @param array $presentation Stored fixture.
+ * @param string $audience Guest or member.
+ * @param string $legacyDescription Legacy fallback description.
+ * @param bool $preview Whether controls must be inert.
+ * @return string Fixed safe HTML fixture.
+ */
+function gift_presentation_content(array $presentation, $audience, $legacyDescription, $preview = false)
+{
+    $GLOBALS['contentCalls'][] = array($audience, $legacyDescription, $preview);
+    if ($audience === 'guest') {
+        return '<p>' . gift_h($legacyDescription) . '</p>';
+    }
+    return '<h2>Private instructions</h2><a'
+        . ($preview ? '' : ' href="https://info.example/guide"') . '>Detailed guide</a>';
+}
+
+/**
  * @param mixed $expected Expected fixture.
  * @param mixed $actual Observed fixture.
  * @return void Throws if the expectations differ.
@@ -189,6 +219,12 @@ presentation_expect('campaign.thtml', $guest['file']);
 $v = $guest['values'];
 presentation_expect('h1', $v['heading']);
 presentation_expect('en', $v['language']);
+presentation_expect("<p>Line 1\nLine 2</p>", $v['guest_content']);
+presentation_expect('', $v['member_content']);
+presentation_expect(array(array('guest', "Line 1\nLine 2", false)), $contentCalls);
+presentation_expect('gift-style--background-white gift-style--font-sans gift-style--content-width-standard'
+    . ' gift-style--spacing-standard gift-style--radius-soft', $v['style_classes']);
+presentation_expect('teal', $v['palette']);
 presentation_expect('Useful &lt;Guide&gt;', $v['title']);
 presentation_expect('Cover of &quot;Guide&quot;', $v['image_alt']);
 $cta = json_decode($v['early_primary'], true);
@@ -202,15 +238,27 @@ presentation_expect(0, $csrfCreated);
 $preview = json_decode(gift_render_public($offer, array('preview' => true, 'member' => true)), true);
 presentation_expect(true, $preview['values']['preview']);
 presentation_expect('h2', $preview['values']['heading']);
-$mock = json_decode($preview['values']['early_primary'], true);
+presentation_expect('<h2>Private instructions</h2><a>Detailed guide</a>', $preview['values']['member_content']);
+presentation_expect('', $preview['values']['early_primary']);
+$mock = json_decode($preview['values']['body_primary'], true);
 presentation_expect('', $mock['values']['target']);
 presentation_expect('', $mock['values']['csrf']);
 presentation_expect('guide.pdf', $mock['values']['filename']);
 presentation_expect(0, $csrfCreated);
 
+$inactive = json_decode(gift_render_public($offer, array('member' => true,
+    'target' => 'https://gift.example/base/gift/fbp8')), true);
+presentation_expect('', $inactive['values']['member_content']);
+presentation_expect('', $inactive['values']['body_primary']);
+presentation_expect(0, $csrfCreated);
+
+$activeFixtureUid = 14;
 $member = json_decode(gift_render_public($offer, array('member' => true,
     'target' => 'https://gift.example/base/gift/index.php?r=fbp8')), true);
-$live = json_decode($member['values']['early_primary'], true);
+presentation_expect('<h2>Private instructions</h2><a href="https://info.example/guide">Detailed guide</a>',
+    $member['values']['member_content']);
+presentation_expect('', $member['values']['early_primary']);
+$live = json_decode($member['values']['body_primary'], true);
 presentation_expect('Get the PDF', $live['values']['label']);
 presentation_expect('secret-test-token', $live['values']['csrf']);
 presentation_expect(1, $csrfCreated);
@@ -220,10 +268,18 @@ presentation_expect('Thanks &lt;for downloading&gt;', $member['values']['thanks'
 $offer['campaign']['presentation_fixture']['feedback_url'] = 'javascript://feedback.example/rejected';
 $offer['campaign']['presentation_fixture']['design'] = '<unsafe>';
 $offer['campaign']['presentation_fixture']['palette'] = 'not-a-choice';
+$offer['campaign']['presentation_fixture']['background'] = 'light_blue';
+$offer['campaign']['presentation_fixture']['accent'] = 'indigo';
+$offer['campaign']['presentation_fixture']['content_width'] = 'narrow';
+$offer['campaign']['presentation_fixture']['font'] = array('invalid');
+$offer['campaign']['presentation_fixture']['spacing'] = 'airy';
+$offer['campaign']['presentation_fixture']['radius'] = 'invalid';
 $member = json_decode(gift_render_public($offer, array('member' => true, 'target' => 'https://gift.example')), true);
 presentation_expect('', $member['values']['feedback']);
 presentation_expect('minimal', $member['values']['design']);
-presentation_expect('slate', $member['values']['palette']);
+presentation_expect('indigo', $member['values']['palette']);
+presentation_expect('gift-style--background-light-blue gift-style--font-sans gift-style--content-width-narrow'
+    . ' gift-style--spacing-airy gift-style--radius-soft', $member['values']['style_classes']);
 presentation_expect('', gift_public_url('https://user:pass@example.org/'));
 presentation_expect('', gift_public_url('data:text/html,unsafe'));
 presentation_expect('https://image.example/cover.png', gift_public_url('https://image.example/cover.png'));
@@ -238,7 +294,7 @@ presentation_expect('?start=login', $mockLogin['values']['href']);
 $doc = gift_public_document('content', 'Gift');
 presentation_expect('none', $doc['documentOptions']['what']);
 presentation_expect(false, $doc['documentOptions']['rightblock']);
-presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.4.0')), $resourceCalls);
+presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.0')), $resourceCalls);
 $fixtureLanguage = 'french_utf-8';
 presentation_expect('fr', gift_public_language());
 $fr = json_decode(gift_render_public($offer, array('preview' => true)), true);
