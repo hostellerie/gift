@@ -51,7 +51,8 @@
             richControl.hidden = false;
             if (!initialized) {
                 try {
-                    adapter.newEditor(visual.id, {toolbar: 1});
+                    // Core toolbar level 2 includes block headings on the TinyMCE adapter.
+                    adapter.newEditor(visual.id, {toolbar: 2});
                     initialized = true;
                 } catch (error) {
                     initialized = false;

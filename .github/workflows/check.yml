@@ -28,6 +28,7 @@ jobs:
       - run: php tests/auth.php
       - run: php tests/metadata.php
       - run: php tests/admin_resources.php
+      - run: php tests/admin_ui.php
       - run: php tests/schema-status.php
       - run: php tests/presentation.php
       - run: php tests/public-presentation.php

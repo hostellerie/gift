@@ -131,8 +131,10 @@ function gift_admin_field($label, $name, $value, $type, array $errors, $invalid)
         $displayType = $bad ? 'text' : $type;
         $input = '<input type="' . gift_h($displayType) . '"' . $attr . ' value="' . gift_h($value) . '">';
     }
-    $note = $bad ? ' <span>' . gift_h($invalid) . '</span>' : '';
-    return '<p><label>' . gift_h($label) . ' ' . $input . '</label>' . $note . '</p>';
+    $note = $bad ? ' <span class="gift-admin__error">' . gift_h($invalid) . '</span>' : '';
+    return '<div class="gift-admin__field' . ($type === 'textarea' ? ' gift-admin__field--wide' : '')
+        . '"><label><span class="gift-admin__label">' . gift_h($label) . '</span>' . $input
+        . '</label>' . $note . '</div>';
 }
 
 /**
@@ -149,7 +151,8 @@ function gift_admin_field($label, $name, $value, $type, array $errors, $invalid)
 function gift_admin_select($label, $name, array $choices, $selected, array $errors, $invalid)
 {
     $bad = isset($errors[$name]);
-    $html = '<p><label>' . gift_h($label) . ' <select name="' . gift_h($name) . '"'
+    $html = '<div class="gift-admin__field"><label><span class="gift-admin__label">' . gift_h($label)
+        . '</span><select name="' . gift_h($name) . '"'
         . ($bad ? ' aria-invalid="true"' : '') . '>';
     if ($bad && !array_key_exists($selected, $choices)) {
         $html .= '<option value="' . gift_h($selected) . '" selected>' . gift_h($selected) . '</option>';
@@ -158,8 +161,8 @@ function gift_admin_select($label, $name, array $choices, $selected, array $erro
         $html .= '<option value="' . gift_h($key) . '"' . ((string) $key === (string) $selected ? ' selected' : '') . '>'
             . gift_h($title) . '</option>';
     }
-    $note = $bad ? ' <span>' . gift_h($invalid) . '</span>' : '';
-    return $html . '</select></label>' . $note . '</p>';
+    $note = $bad ? ' <span class="gift-admin__error">' . gift_h($invalid) . '</span>' : '';
+    return $html . '</select></label>' . $note . '</div>';
 }
 
 /**
@@ -202,4 +205,33 @@ function gift_admin_date($value)
 {
     $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('UTC'));
     return $date && $date->format('Y-m-d') === $value;
+}
+
+/**
+ * Adapt UTF-8 plugin-owned HTML to a legacy Core document encoding.
+ *
+ * Convert only non-ASCII characters in the already escaped markup to numeric
+ * references. Do not change the Core header, the containing theme's encoding,
+ * existing entities, HTML structure, or the stored campaign data.
+ *
+ * @param string $html UTF-8 plugin HTML (no inline scripts or styles).
+ * @param string $charset Active Core document charset.
+ * @return string HTML safe for the declared document charset.
+ */
+function gift_admin_html_charset($html, $charset)
+{
+    if (strtolower(str_replace('-', '', (string) $charset)) === 'utf8') {
+        return $html;
+    }
+    $result = preg_replace_callback('/[^\x00-\x7f]/u', function ($match) {
+        $bytes = array_values(unpack('C*', $match[0]));
+        $length = count($bytes);
+        $masks = array(2 => 31, 3 => 15, 4 => 7);
+        $point = $bytes[0] & $masks[$length];
+        for ($i = 1; $i < $length; ++$i) {
+            $point = ($point << 6) | ($bytes[$i] & 63);
+        }
+        return '&#' . $point . ';';
+    }, $html);
+    return $result === null ? $html : $result;
 }

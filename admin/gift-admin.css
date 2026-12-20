@@ -1,170 +1,453 @@
 /*
  * Gift 0.5.0 | admin/gift-admin.css
- * Theme-neutral admin navigation, focus markers and narrow-screen layout.
+ * Scoped, theme-neutral administration: compact lists, readable controls,
+ * responsive campaign panels and visible focus. Public previews own their CSS.
  * Copyright attribution and distribution licence are not declared in this repository.
  */
 .gift-admin {
+    --ga-bg: #fff;
+    --ga-soft: #f3f6fa;
+    --ga-text: #202b3b;
+    --ga-muted: #526174;
+    --ga-line: #d4dce6;
+    --ga-primary: #215ac5;
+    --ga-primary-hover: #17479f;
+    --ga-focus: #1d61cc;
+    --ga-ok-bg: #e8f5eb;
+    --ga-ok: #21623a;
+    --ga-warn-bg: #fff3d8;
+    --ga-warn: #795400;
+    --ga-info-bg: #eaf1ff;
+    --ga-info: #214ea3;
+    --ga-error: #a22732;
+    --ga-error-bg: #fff0f1;
     min-width: 0;
-    overflow-wrap: break-word;
+    max-width: 100%;
+    color: var(--ga-text);
+    background: var(--ga-bg);
+    line-height: 1.5;
     overflow-wrap: anywhere;
+    box-sizing: border-box;
 }
-
+@media (prefers-color-scheme: dark) {
+    .gift-admin {
+        --ga-bg: #1d2530;
+        --ga-soft: #283445;
+        --ga-text: #f0f4f9;
+        --ga-muted: #bec9d6;
+        --ga-line: #48566a;
+        --ga-primary: #366ed4;
+        --ga-primary-hover: #2759b2;
+        --ga-focus: #a3c6ff;
+        --ga-ok-bg: #203f32;
+        --ga-ok: #b4efc2;
+        --ga-warn-bg: #483b23;
+        --ga-warn: #ffdc91;
+        --ga-info-bg: #293d62;
+        --ga-info: #bdd6ff;
+        --ga-error: #ffc1c5;
+        --ga-error-bg: #4a2830;
+    }
+}
+.gift-admin > h1 {
+    margin: 0 0 .85rem;
+    padding: 0;
+    font-size: 1.65rem;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--ga-text);
+}
+.gift-admin > section > h2,
+.gift-admin .gift-admin__section-head > h2,
+.gift-admin .gift-admin__page-heading,
+.gift-admin .gift-admin__preview > h3,
+.gift-admin .gift-admin__guide > h3 {
+    border: 0;
+    background: none;
+    color: var(--ga-text);
+    margin: 0 0 .7rem;
+    padding: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
 .gift-admin .plugin-admin-nav {
-    margin-bottom: 1.25rem;
+    margin: 0 0 1.35rem;
+    border-bottom: 1px solid var(--ga-line);
+    padding-bottom: .65rem;
 }
-
-.gift-admin .plugin-admin-nav__primary {
+.gift-admin .plugin-admin-nav__primary,
+.gift-admin .gift-admin__section-head,
+.gift-admin .gift-admin__actions,
+.gift-admin .gift-admin__form-actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: stretch;
-    gap: .4rem;
+    align-items: center;
+    gap: .5rem;
 }
-
-.gift-admin .plugin-admin-nav__form {
+.gift-admin .plugin-admin-nav__form,
+.gift-admin .gift-admin__actions form,
+.gift-admin .gift-admin__status form {
     display: inline-flex;
     margin: 0;
 }
-
-.gift-admin .plugin-admin-nav__item {
-    min-height: 44px;
+.gift-admin .plugin-admin-nav__item,
+.gift-admin .gift-admin__button {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: .35rem .7rem;
-    border: 1px solid currentColor;
-    border-radius: .3rem;
-    background: transparent;
-    color: inherit;
+    min-height: 44px;
+    padding: .55rem .9rem;
+    border: 1px solid var(--ga-line);
+    border-radius: .45rem;
+    background: var(--ga-bg);
+    color: var(--ga-text);
     font: inherit;
+    font-weight: 600;
+    line-height: 1.3;
     text-align: center;
+    text-transform: none;
     text-decoration: none;
+    white-space: normal;
     cursor: pointer;
 }
-
-.gift-admin .plugin-admin-nav__item.is-active {
-    box-shadow: inset 0 -2px currentColor;
-    font-weight: bold;
+.gift-admin .plugin-admin-nav__item:hover,
+.gift-admin .gift-admin__button:hover {
+    background: var(--ga-soft);
+    color: var(--ga-text);
+    border-color: var(--ga-focus);
+    text-decoration: none;
 }
-
+.gift-admin .plugin-admin-nav__item.is-active,
+.gift-admin .gift-admin__button--primary {
+    color: #fff;
+    background: var(--ga-primary);
+    border-color: var(--ga-primary);
+}
+.gift-admin .plugin-admin-nav__item.is-active:hover,
+.gift-admin .gift-admin__button--primary:hover {
+    color: #fff;
+    background: var(--ga-primary-hover);
+}
+.gift-admin .gift-admin__button--danger {
+    color: var(--ga-error);
+}
 .gift-admin :focus-visible {
-    outline: 2px solid currentColor;
+    outline: 3px solid var(--ga-focus);
     outline-offset: 2px;
 }
-
-.gift-admin__resource label {
-    display: inline-block;
+.gift-admin .gift-admin__section-head {
+    justify-content: space-between;
+    margin: 0 0 1rem;
 }
-
-.gift-admin__resource label:focus-within {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-}
-
-.gift-admin section > form,
-.gift-admin section > details {
-    margin-block: 1rem;
-}
-
-.gift-admin fieldset,
-.gift-admin input,
-.gift-admin textarea,
-.gift-admin select {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-}
-
-.gift-admin input[type="file"] {
-    white-space: normal;
-}
-
-.gift-admin__scroll {
-    max-width: 100%;
-    overflow-x: auto;
-    margin-block: 1rem .5rem;
-}
-
-.gift-admin__scroll th,
-.gift-admin__scroll td {
-    padding: .3rem .5rem;
-}
-
-@media (max-width: 640px) {
-    .gift-admin .plugin-admin-nav__item,
-    .gift-admin .plugin-admin-nav__form {
-        width: 100%;
-    }
-
-    .gift-admin input:not([type="checkbox"]):not([type="hidden"]),
-    .gift-admin textarea,
-    .gift-admin select {
-        display: block;
-    }
-}
-
-.gift-admin__status,
-.gift-admin__card,
-.gift-admin__form,
-.gift-admin__preview {
-    padding: .75rem;
-    margin-block: .75rem;
-    border: 1px solid currentColor;
-    border-radius: .3rem;
-}
-
-.gift-admin__list {
-    list-style: none;
-    padding-inline-start: 0;
-}
-
-.gift-admin__badge {
-    display: inline-block;
-    border: 1px solid currentColor;
-    border-radius: .3rem;
-    margin-inline-start: .3rem;
-    padding: .08rem .4rem;
-}
-
-.gift-admin__actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .5rem .9rem;
-}
-
-.gift-admin__actions form {
+.gift-admin .gift-admin__section-head > h2 {
     margin: 0;
 }
-
-.gift-admin__actions a[aria-current="true"] {
-    font-weight: bold;
+.gift-admin .gift-admin__status,
+.gift-admin .gift-admin__card,
+.gift-admin .gift-admin__form,
+.gift-admin .gift-admin__preview,
+.gift-admin .gift-admin__ai,
+.gift-admin .gift-admin__notice {
+    box-sizing: border-box;
+    padding: 1rem;
+    margin: 0 0 1rem;
+    border: 1px solid var(--ga-line);
+    border-radius: .65rem;
+    background: var(--ga-bg);
+    min-width: 0;
+}
+.gift-admin .gift-admin__status,
+.gift-admin .gift-admin__ai {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background: var(--ga-soft);
+}
+.gift-admin .gift-admin__status p,
+.gift-admin .gift-admin__ai p {
+    margin: .35rem 0 0;
+}
+.gift-admin .gift-admin__eyebrow,
+.gift-admin .gift-admin__hint {
+    color: var(--ga-muted);
+    font-size: .925em;
+}
+.gift-admin .gift-admin__notice {
+    color: var(--ga-ok);
+    background: var(--ga-ok-bg);
+}
+.gift-admin .gift-admin__notice--error {
+    color: var(--ga-error);
+    background: var(--ga-error-bg);
+}
+.gift-admin .gift-admin__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.gift-admin .gift-admin__campaign-list {
+    border: 1px solid var(--ga-line);
+    border-radius: .65rem;
+}
+.gift-admin .gift-admin__campaign-list > li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--ga-line);
+}
+.gift-admin .gift-admin__campaign-list > li:first-child {
+    border-radius: .65rem .65rem 0 0;
+}
+.gift-admin .gift-admin__campaign-list > li:last-child {
+    border-bottom: 0;
+    border-radius: 0 0 .65rem .65rem;
+}
+.gift-admin .gift-admin__campaign-name {
+    min-width: 0;
+    flex: 1 1 16rem;
+}
+.gift-admin .gift-admin__badge {
+    display: inline-block;
+    margin: .25rem .25rem 0 0;
+    padding: .13rem .55rem;
+    border: 1px solid var(--ga-line);
+    border-radius: 999px;
+    background: var(--ga-soft);
+    color: var(--ga-muted);
+    font-size: .82em;
+    font-weight: 600;
+}
+.gift-admin .gift-admin__badge--active,
+.gift-admin .gift-admin__badge--current {
+    background: var(--ga-ok-bg);
+    color: var(--ga-ok);
+}
+.gift-admin .gift-admin__badge--scheduled {
+    background: var(--ga-info-bg);
+    color: var(--ga-info);
+}
+.gift-admin .gift-admin__badge--ended {
+    background: var(--ga-warn-bg);
+    color: var(--ga-warn);
+}
+.gift-admin .gift-admin__actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .2rem .35rem;
+    color: var(--ga-focus);
+    font-weight: 600;
+}
+.gift-admin .gift-admin__actions a[aria-current="true"] {
+    text-decoration: underline;
     text-decoration-thickness: .15em;
 }
-
-.gift-admin__guide + .gift-admin__guide {
-    margin-block-start: 1rem;
+.gift-admin .gift-admin__actions a.gift-admin__button--primary {
+    color: #fff;
 }
-
-.gift-admin__actions button,
-.gift-admin__status button,
-.gift-admin__form button {
-    min-height: 44px;
+.gift-admin .gift-admin__panel,
+.gift-admin .gift-admin__advanced {
+    margin: 0 0 .9rem;
+    border: 1px solid var(--ga-line);
+    border-radius: .55rem;
+    min-width: 0;
+    background: var(--ga-bg);
 }
-
-/* Separate copy panels use the host editor's native toolbars. */
-.gift-admin__editor fieldset {
-    min-inline-size: 0;
+.gift-admin .gift-admin__panel > summary,
+.gift-admin .gift-admin__advanced > summary {
+    padding: .8rem 1rem;
+    font-weight: 700;
+    color: var(--ga-text);
+    background: var(--ga-soft);
+    cursor: pointer;
+    border-radius: .55rem;
 }
-.gift-admin__editor textarea,
-#gift-ai-prompt {
+.gift-admin .gift-admin__panel[open] > summary,
+.gift-admin .gift-admin__advanced[open] > summary {
+    border-bottom: 1px solid var(--ga-line);
+    border-radius: .55rem .55rem 0 0;
+}
+.gift-admin .gift-admin__panel-body,
+.gift-admin .gift-admin__advanced > div,
+.gift-admin .gift-admin__advanced > p {
+    padding: 1rem;
+    min-width: 0;
+}
+.gift-admin .gift-admin__advanced > .gift-admin__field {
+    padding: 0 1rem 1rem;
+}
+.gift-admin .gift-admin__grid,
+.gift-admin .gift-admin__filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem 1.1rem;
+    align-items: end;
+}
+.gift-admin .gift-admin__field--wide {
+    grid-column: 1 / -1;
+}
+.gift-admin .gift-admin__field {
+    min-width: 0;
+    margin: 0 0 .65rem;
+}
+.gift-admin .gift-admin__field > label {
+    display: block;
+    color: var(--ga-text);
+    font-weight: 600;
+}
+.gift-admin .gift-admin__label {
+    display: block;
+    margin-bottom: .4rem;
+}
+.gift-admin .gift-admin__field input,
+.gift-admin .gift-admin__field select,
+.gift-admin .gift-admin__field textarea,
+.gift-admin .gift-admin__editor-format select,
+.gift-admin .gift-admin__editor textarea,
+.gift-admin #gift-ai-prompt {
+    display: block;
     box-sizing: border-box;
-    max-inline-size: 100%;
-    inline-size: 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: .55rem .7rem;
+    border: 1px solid var(--ga-line);
+    border-radius: .4rem;
+    background: var(--ga-bg);
+    color: var(--ga-text);
+    font: inherit;
+    font-weight: 400;
+}
+.gift-admin .gift-admin__field textarea,
+.gift-admin #gift-ai-prompt {
+    resize: vertical;
+}
+.gift-admin .gift-admin__field [aria-invalid="true"] {
+    border-color: var(--ga-error);
+}
+.gift-admin .gift-admin__error {
+    display: block;
+    color: var(--ga-error);
+    margin-top: .25rem;
+    font-size: .9em;
+}
+.gift-admin .gift-admin__form-actions {
+    justify-content: flex-end;
+    border-top: 1px solid var(--ga-line);
+    padding-top: .85rem;
+}
+.gift-admin .gift-admin__editor,
+.gift-admin .gift-admin__audience,
+.gift-admin .gift-admin__resource-picker {
+    margin: 0 0 1rem;
+    min-width: 0;
+    padding: .85rem;
+    border: 1px solid var(--ga-line);
+    border-radius: .5rem;
+}
+.gift-admin .gift-admin__editor legend,
+.gift-admin .gift-admin__audience legend,
+.gift-admin .gift-admin__resource-picker legend {
+    color: var(--ga-text);
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0 .35rem;
+    border: 0;
+}
+.gift-admin .gift-admin__audience {
+    background: var(--ga-soft);
+}
+.gift-admin .gift-admin__audience p {
+    margin: .5rem 0 .75rem;
+}
+.gift-admin .gift-admin__editor-format select {
+    width: auto;
+    min-width: 10rem;
+}
+.gift-admin .gift-admin__resource label {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 32px;
+}
+.gift-admin .gift-admin__resource code {
+    color: var(--ga-text);
+    background: var(--ga-soft);
+}
+.gift-admin .gift-admin__resource label:focus-within {
+    outline: 2px solid var(--ga-focus);
+    outline-offset: 2px;
+}
+.gift-admin .gift-admin__scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 1rem 0 .5rem;
+}
+.gift-admin .gift-admin__scroll table {
+    border-collapse: collapse;
+    width: 100%;
+    color: var(--ga-text);
+}
+.gift-admin .gift-admin__scroll caption {
+    text-align: start;
+    font-weight: 700;
+    padding: .6rem 0;
+}
+.gift-admin .gift-admin__scroll th,
+.gift-admin .gift-admin__scroll td {
+    padding: .55rem .65rem;
+    border-bottom: 1px solid var(--ga-line);
+}
+.gift-admin .gift-admin__scroll thead {
+    background: var(--ga-soft);
+}
+.gift-admin .gift-admin__guide + .gift-admin__guide {
+    margin-top: 1rem;
+}
+.gift-admin .gift-admin__guide dd {
+    margin: .25rem 0 .85rem 1rem;
 }
 .gift-admin [hidden] {
     display: none !important;
 }
-.gift-admin__guide dd {
-    margin: .25rem 0 .85rem 1rem;
+@media (max-width: 640px) {
+    .gift-admin .gift-admin__grid,
+    .gift-admin .gift-admin__filter {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .gift-admin .plugin-admin-nav__item,
+    .gift-admin .plugin-admin-nav__form {
+        flex: 1 1 9rem;
+        min-width: 0;
+    }
+    .gift-admin .plugin-admin-nav__form .plugin-admin-nav__item {
+        width: 100%;
+    }
+    .gift-admin .gift-admin__campaign-list > li,
+    .gift-admin .gift-admin__status,
+    .gift-admin .gift-admin__ai {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .gift-admin .gift-admin__campaign-name {
+        flex-basis: auto;
+    }
+    .gift-admin .gift-admin__form,
+    .gift-admin .gift-admin__panel-body,
+    .gift-admin .gift-admin__audience,
+    .gift-admin .gift-admin__editor {
+        padding: .65rem;
+    }
+    .gift-admin .gift-admin__form-actions > * {
+        flex: 1 1 100%;
+    }
 }

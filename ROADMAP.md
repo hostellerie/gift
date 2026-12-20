@@ -5,6 +5,11 @@
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
+### 0.5.0: administrative visual refinement
+
+- Separate campaign list, edit/create and preview; group the form into general, content, files/actions, appearance and availability. Keep the legacy description and detailed appearance optional, make primary actions and statuses clear, and scope all styles to Gift. Implemented on the development branch; browser qualification with Denim and Eclipse on the real Geeklog laboratory remains to be done.
+- Exercise native editor headings and UTF-8/legacy charset rendering, errors, saved values, permissions, preserved form payloads and mobile layouts before any stable decision.
+
 ### 0.5.0: paste-ready campaign content and styling
 
 This is a scoped UX enhancement, not a page builder. Preserve the campaign, native account, protected delivery, attribution and reporting contracts of 0.4.0.

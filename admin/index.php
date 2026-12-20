@@ -112,6 +112,9 @@ $reportGroups = array('total' => $t['total'], 'campaign' => $t['campaigns'],
 
 $preview = gift_campaign(gift_admin_query_id('preview'));
 $previewMember = isset($_GET['audience']) && $_GET['audience'] === 'member';
+// Keep the list, saved preview and editor separate. A rejected POST always returns to its editor.
+$campaignEditor = $op === 'campaign' || (!$preview && (isset($_GET['campaign'])
+    || (isset($_GET['new']) && $_GET['new'] === '1')));
 $presentationReady = gift_presentation_sql_available();
 $richPresentationReady = gift_presentation_rich_available();
 $lookupErrors = array();
@@ -231,19 +234,15 @@ $report = $activeSection === 'reports' && !$reportUpgrade && !$reportErrors
 
 require_once $_CONF['path_system'] . 'lib-admin.php';
 $actions = array();
-if ($activeSection === 'campaign') {
-    if ($preview || (int) $campaignForm['id'] > 0) {
-        $actions[] = array('text' => $t['new_campaign'], 'url' => $admin . '?section=campaign#campaign');
-    }
-    $actions[] = array('text' => $t['public_page'], 'url' => $root);
-} elseif ($activeSection === 'publication' && (int) $publicationForm['id'] > 0) {
+// The campaign list and editor render their own contextual actions.
+if ($activeSection === 'publication' && (int) $publicationForm['id'] > 0) {
     $actions[] = array('text' => $t['new_publication'], 'url' => $admin . '?section=publication#publication');
 }
 $actionMenu = $actions ? ADMIN_createMenu($actions, '') : '';
 
 $_SCRIPTS->setCSSFile('gift-admin', $_CONF['site_admin_url'] . '/plugins/gift/gift-admin.css?v='
-    . rawurlencode(plugin_chkVersion_gift()));
-if ($activeSection === 'campaign' && $richPresentationReady && function_exists('COM_setupAdvancedEditor')) {
+    . rawurlencode(plugin_chkVersion_gift() . '-' . substr(sha1_file(__DIR__ . '/gift-admin.css'), 0, 12)));
+if ($activeSection === 'campaign' && $campaignEditor && $richPresentationReady && function_exists('COM_setupAdvancedEditor')) {
     // The Core URL is site-relative even when admin has a custom directory or the site a URL prefix.
     $adminRelative = substr($_CONF['site_admin_url'], strlen(rtrim($_CONF['site_url'], '/')));
     if (strpos($_CONF['site_admin_url'], rtrim($_CONF['site_url'], '/') . '/') === 0) {
@@ -257,4 +256,6 @@ $token = SEC_createToken();
 ob_start();
 require __DIR__ . '/view.php';
 $body = ob_get_clean();
+// The plugin dictionaries and content are UTF-8, even on legacy Core locales.
+$body = gift_admin_html_charset($body, COM_getCharset());
 echo COM_createHTMLDocument($body, array('pagetitle' => 'Gift'));
