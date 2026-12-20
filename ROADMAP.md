@@ -1,8 +1,26 @@
 # Gift — development roadmap
 
-**Status:** initial planning, 20 December 2026. The `main` branch is the development branch for this new plugin. No implementation, runtime validation or release is implied by this roadmap.
+**Status (20 December 2026):** Gift 0.1.0 development preview implemented on
+the `main` development branch. No stable release or production deployment.
 
-**First target:** 0.1.0 (development preview), subject to successful local acceptance testing and a separate release decision.
+- Chromebook checks: Geeklog 2.2.3 Beta 2 and Geeklog 2.2.2, PHP 8.4.27,
+  MariaDB 11.8.6. The native ZIP upload, delayed-registration attribution,
+  protected downloads, deduplication, disable/re-enable and same-version
+  redeployment passed on Beta 2. Geeklog 2.2.2's native upload raises a Core
+  archive-extraction warning under PHP 8.4; unpacking separately then selecting
+  native Install, Uninstall and Reinstall worked.
+- A deliberate existing-table conflict initially left partial Core installation
+  state. Gift now detects an existing owned table/group/permission before
+  installation; the same fixture was rejected without creating new state.
+  Generic rollback after an unrelated database/IO fault is not proven.
+- Remaining before stable consideration: confirm distribution licensing, check
+  the PHP 5.6.40 runtime against a real Geeklog site, determine the supported
+  2.2.2 upload combinations, and complete browser/accessibility, shared-prefix
+  multisite and concurrency checks. A new-version schema upgrade cannot be
+  validated until a real migration exists; re-uploading 0.1.0 is not that test.
+
+The checklists below remain the scope and acceptance gates, not a declaration
+that all checks have been completed.
 
 ## 1. Purpose
 

@@ -1,0 +1,58 @@
+<?php
+/** MySQL/MariaDB install schema; owned exclusively by Gift. @package Gift */
+$_SQL[] = "CREATE TABLE {$_TABLES['gift_campaign']} (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(180) NOT NULL,
+    description TEXT NOT NULL,
+    resources TEXT NOT NULL,
+    image_url VARCHAR(500) NOT NULL DEFAULT '',
+    starts_at BIGINT NULL,
+    ends_at BIGINT NULL,
+    state VARCHAR(12) NOT NULL
+) ENGINE=InnoDB";
+$_SQL[] = "CREATE TABLE {$_TABLES['gift_publication']} (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    campaign_id INT UNSIGNED NOT NULL,
+    prefix CHAR(3) NOT NULL,
+    copy TEXT NOT NULL,
+    original_url VARCHAR(500) NOT NULL DEFAULT '',
+    published_at BIGINT NULL,
+    enabled TINYINT NOT NULL DEFAULT 1,
+    KEY gift_publication_campaign (campaign_id)
+) ENGINE=InnoDB";
+$_SQL[] = "CREATE TABLE {$_TABLES['gift_options']} (
+    id TINYINT NOT NULL PRIMARY KEY,
+    current_id INT UNSIGNED NOT NULL DEFAULT 0,
+    measure TINYINT NOT NULL DEFAULT 0,
+    retention_days SMALLINT UNSIGNED NOT NULL DEFAULT 90
+) ENGINE=InnoDB";
+$_SQL[] = "CREATE TABLE {$_TABLES['gift_visit']} (
+    event_day DATE NOT NULL,
+    source_id BIGINT UNSIGNED NOT NULL,
+    campaign_id INT UNSIGNED NOT NULL,
+    hits INT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (event_day, source_id, campaign_id)
+) ENGINE=InnoDB";
+$_SQL[] = "CREATE TABLE {$_TABLES['gift_acquisition']} (
+    uid INT UNSIGNED NOT NULL PRIMARY KEY,
+    source_id BIGINT UNSIGNED NOT NULL,
+    captured_at BIGINT NOT NULL,
+    confirmed_at BIGINT NULL,
+    KEY gift_acquisition_confirmation (confirmed_at)
+) ENGINE=InnoDB";
+$_SQL[] = "CREATE TABLE {$_TABLES['gift_retrieval']} (
+    uid INT UNSIGNED NOT NULL,
+    campaign_id INT UNSIGNED NOT NULL,
+    source_id BIGINT UNSIGNED NOT NULL,
+    member_kind TINYINT NOT NULL DEFAULT 0,
+    first_at BIGINT NOT NULL,
+    repeats INT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (uid, campaign_id),
+    KEY gift_retrieval_date (first_at)
+) ENGINE=InnoDB";
+$_SQL[] = "CREATE TABLE {$_TABLES['gift_touch']} (
+    token_hash CHAR(64) NOT NULL PRIMARY KEY,
+    source_id BIGINT UNSIGNED NOT NULL,
+    expires_at BIGINT NOT NULL,
+    KEY gift_touch_expiry (expires_at)
+) ENGINE=InnoDB";
