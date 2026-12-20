@@ -3,6 +3,22 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.0 — campaign authoring candidate
+
+- Edit visitor presentation and member instructions independently with
+  Geeklog's native editor when available, or enter plain text without it.
+  Paste formatted copy from an assistant or another rich-text source.
+- Keep attachment delivery and account authorization outside editor content.
+  Filter supported HTML on the server, regardless of editor or author role,
+  and show both audiences in the existing preview.
+- Extend the three existing layouts with controlled colors, title fonts,
+  content width, spacing and corner styles, without a CSS editor.
+- Expand the installed bilingual guide from the original AI prompt: copy
+  the prompt, paste the two answers, preview, then share a tracked link.
+  An AI service or API key is never required by Gift.
+- Keep the previous campaign data, styles, files, publication references,
+  settings and counters during the native upgrade.
+
 ## 0.4.0 — campaign experience candidate
 
 - Simplify Gift administration to campaigns, publications, files, results,
