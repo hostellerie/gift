@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | upgrade.php
+ * Gift 0.5.0 | upgrade.php
  * Native additive migrations from the 0.1.0 development schema.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

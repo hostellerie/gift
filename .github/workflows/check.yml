@@ -1,4 +1,4 @@
-# Gift 0.4.0 | .github/workflows/check.yml
+# Gift 0.5.0 | .github/workflows/check.yml
 # Development checks only; no release or deployment.
 # Copyright attribution and distribution licence are not declared in this repository.
 name: Development checks
@@ -71,3 +71,13 @@ jobs:
           coverage: none
       - run: php tests/statistics.php
       - run: php tests/presentation-migration.php
+      - name: Fetch the native Geeklog 2.2.2 HTML filter for qualification
+        uses: actions/checkout@v4
+        with:
+          repository: Geeklog-Core/geeklog
+          ref: ef48c658c253a8d0ed28209ba8d5471489dcb472
+          path: .native-core
+          sparse-checkout: system/classes/htmLawed
+          persist-credentials: false
+      - name: Verify rich content through the native filter
+        run: GIFT_NATIVE_SYSTEM="$PWD/.native-core/system" php tests/presentation.php

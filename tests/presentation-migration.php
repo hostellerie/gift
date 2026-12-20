@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | tests/presentation-migration.php
+ * Gift 0.5.0 | tests/presentation-migration.php
  * Verify the real MySQL/MariaDB native migration over three isolated site prefixes.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

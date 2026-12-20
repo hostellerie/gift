@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | functions.inc
+ * Gift 0.5.0 | functions.inc
  * Native Geeklog callbacks and per-installation table registration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

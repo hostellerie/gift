@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | tests/schema-status.php
+ * Gift 0.5.0 | tests/schema-status.php
  * Check runtime compatibility and schema scope with a metadata-only DB stub.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

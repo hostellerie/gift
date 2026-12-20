@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | autoinstall.php
+ * Gift 0.5.0 | autoinstall.php
  * Native installer metadata, access mappings, preflight and configuration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

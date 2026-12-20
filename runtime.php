@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | runtime.php
+ * Gift 0.5.0 | runtime.php
  * Native campaign, protected delivery, measurement and retention services.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
