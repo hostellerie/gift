@@ -1,5 +1,5 @@
 #!/bin/sh
-# Gift 0.3.0 | tools/build-zip.sh
+# Gift 0.4.0 | tools/build-zip.sh
 # Assemble and verify the native Geeklog development archive.
 # Copyright attribution and distribution licence are not declared in this repository.
 set -eu
@@ -14,7 +14,7 @@ version=$(php -r '$m = json_decode(file_get_contents("plugin.json"), true);
 stage=$(mktemp -d "$PWD/dist/.staging.XXXXXX")
 trap 'rm -r -- "$stage"' EXIT HUP INT TERM
 mkdir "$stage/gift"
-cp -R README.md ROADMAP.md CHANGELOG.md plugin.json autoinstall.php domain.php functions.inc runtime.php auth.php stats.php upgrade.php config_language.php configuration_validation.php admin language public_html sql "$stage/gift/"
+cp -R README.md ROADMAP.md CHANGELOG.md plugin.json autoinstall.php domain.php presentation.php public-presentation.php functions.inc runtime.php auth.php stats.php upgrade.php config_language.php configuration_validation.php admin language public_html sql templates "$stage/gift/"
 # Stabilize metadata so identical source packages have the same hash on repeat builds.
 export TZ=UTC
 find "$stage/gift" -type f -exec chmod 0644 {} +

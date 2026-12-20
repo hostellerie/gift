@@ -1,4 +1,4 @@
-# Gift 0.3.0 | .github/workflows/check.yml
+# Gift 0.4.0 | .github/workflows/check.yml
 # Development checks only; no release or deployment.
 # Copyright attribution and distribution licence are not declared in this repository.
 name: Development checks
@@ -29,6 +29,7 @@ jobs:
       - run: php tests/metadata.php
       - run: php tests/admin_resources.php
       - run: php tests/schema-status.php
+      - run: php tests/presentation.php
       - if: matrix.php == '8.4'
         run: sh tools/build-zip.sh
       - if: matrix.php == '8.4'
