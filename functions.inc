@@ -94,7 +94,7 @@ function plugin_getconfigtooltip_gift($id)
     }
     require_once __DIR__ . '/runtime.php';
     $strings = gift_strings();
-    return $strings['config_tooltip_' . $id];
+    return gift_config_text($strings['config_tooltip_' . $id]);
 }
 
 /**

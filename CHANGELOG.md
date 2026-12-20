@@ -5,6 +5,8 @@ or copyright attribution has been declared in this project.
 
 ## 0.5.0 — campaign authoring candidate
 
+- Keep the administration light regardless of browser dark-mode preference, with a transparent outer background and light cards. Correct the native Configuration labels and tooltips for legacy Core character sets, including French accents.
+
 - Refine the administration without changing the campaign model: separate campaign list, editor and preview; compact status rows, grouped responsive fields, progressive disclosure, clearer primary actions and native heading controls. Preserve submitted values and adapt UTF-8 plugin markup to legacy Core document charsets. Wrap long publication links on narrow screens.
 
 - Edit visitor presentation and member instructions independently with

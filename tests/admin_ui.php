@@ -98,3 +98,27 @@ $html = '<p>Été — 🎁 &amp;</p>';
 gift_ui_check(gift_admin_html_charset($html, 'UTF-8') === $html, 'UTF-8 unchanged');
 gift_ui_check(gift_admin_html_charset($html, 'iso-8859-1') ===
     '<p>&#201;t&#233; &#8212; &#127873; &amp;</p>', 'legacy charset preserves accents, punctuation and emoji');
+
+/** @return string Simulated Core document charset. */
+function COM_getCharset()
+{
+    return $GLOBALS['gift_test_charset'];
+}
+$GLOBALS['gift_test_charset'] = 'UTF-8';
+$_CONF = array('language' => 'french_utf-8');
+require dirname(__DIR__) . '/config_language.php';
+gift_ui_check($LANG_tab['gift']['tab_main'] === 'Paramètres Gift'
+    && strpos($LANG_confignames['gift']['retention_days'], 'données') !== false,
+    'UTF-8 native French configuration labels');
+$GLOBALS['gift_test_charset'] = 'iso-8859-1';
+gift_ui_check(gift_config_text('Paramètres Gift') === "Param\xe8tres Gift"
+    && gift_config_text('données individuelles (30 à 365 jours)') === "donn\xe9es individuelles (30 \xe0 365 jours)",
+    'legacy French configuration labels retain accents');
+$fr = require dirname(__DIR__) . '/language/fr.php';
+gift_ui_check(strpos(gift_config_text($fr['config_tooltip_measure']), "r\xe8gles") !== false,
+    'legacy French native tooltip retains accents');
+gift_ui_check(gift_config_text('30–365') === '30&ndash;365',
+    'unrepresentable punctuation remains an HTML entity in legacy configuration');
+$css = file_get_contents(dirname(__DIR__) . '/admin/gift-admin.css');
+gift_ui_check(strpos($css, 'prefers-color-scheme') === false && strpos($css, 'background: transparent;') !== false,
+    'administration does not switch theme based on browser dark preference');

@@ -24,30 +24,12 @@
     min-width: 0;
     max-width: 100%;
     color: var(--ga-text);
-    background: var(--ga-bg);
+    /* Leave the surrounding page to the active Geeklog theme. */
+    background: transparent;
+    color-scheme: light;
     line-height: 1.5;
     overflow-wrap: anywhere;
     box-sizing: border-box;
-}
-@media (prefers-color-scheme: dark) {
-    .gift-admin {
-        --ga-bg: #1d2530;
-        --ga-soft: #283445;
-        --ga-text: #f0f4f9;
-        --ga-muted: #bec9d6;
-        --ga-line: #48566a;
-        --ga-primary: #366ed4;
-        --ga-primary-hover: #2759b2;
-        --ga-focus: #a3c6ff;
-        --ga-ok-bg: #203f32;
-        --ga-ok: #b4efc2;
-        --ga-warn-bg: #483b23;
-        --ga-warn: #ffdc91;
-        --ga-info-bg: #293d62;
-        --ga-info: #bdd6ff;
-        --ga-error: #ffc1c5;
-        --ga-error-bg: #4a2830;
-    }
 }
 .gift-admin > h1 {
     margin: 0 0 .85rem;
