@@ -11,7 +11,7 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     exit;
 }
 ?>
-<div class="gift-admin">
+<div class="gift-admin" lang="<?php echo gift_h(gift_public_language()); ?>">
 <h1>Gift</h1>
 <nav class="plugin-admin-nav" aria-label="<?= gift_h($t['navigation']) ?>">
     <div class="plugin-admin-nav__primary">

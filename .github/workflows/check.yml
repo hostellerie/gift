@@ -30,6 +30,7 @@ jobs:
       - run: php tests/admin_resources.php
       - run: php tests/schema-status.php
       - run: php tests/presentation.php
+      - run: php tests/public-presentation.php
       - if: matrix.php == '8.4'
         run: sh tools/build-zip.sh
       - if: matrix.php == '8.4'
@@ -69,5 +70,4 @@ jobs:
           extensions: mysqli, pcntl
           coverage: none
       - run: php tests/statistics.php
-
       - run: php tests/presentation-migration.php

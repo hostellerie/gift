@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.3.0 | sql/statistics.php
+ * Gift 0.4.0 | sql/statistics.php
  *
  * MySQL/MariaDB aggregate and lifecycle schema, owned by Gift alone.
  *
