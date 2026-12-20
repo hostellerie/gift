@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | language/en.php
+ * Gift 0.5.1 | language/en.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -233,4 +233,9 @@ Optional feedback link: [URL, if available]',
     'admin_back_campaigns' => 'Back to campaigns',
     'admin_ai_hint' => 'Generate both texts with your AI assistant, then paste into the editors. The guide opens in a new tab.',
     'admin_open_prompt' => 'View prompt (new tab)',
+    'config_tooltip_empty_title' => 'Title shown when no gift is active. Leave blank for the localized default.',
+    'config_tooltip_empty_message' => 'Plain text shown without an active gift. Leave blank for the localized default.',
+    'config_tooltip_empty_action_enabled' => 'Show a link on the empty gift page.',
+    'config_tooltip_empty_action_label' => 'Button text. Leave blank for the localized default.',
+    'config_tooltip_empty_action_url' => 'Absolute HTTP(S) URL without credentials. Leave blank to link to the site home.',
 );

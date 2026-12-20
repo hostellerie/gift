@@ -3,6 +3,12 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.1 — public presentation candidate
+
+- Fix the default public padding for all three campaign layouts. Center and localize the empty-state card with a neutral background, gift icon and optional action.
+- Add native site-level empty-state settings for title, message, button visibility, label and URL. Existing 0.5.0 sites can upgrade without changing campaign or statistics tables; empty fields use localized defaults.
+- Keep errors distinct from the no-current-gift page and prevent unsafe links.
+
 ## 0.5.0 — campaign authoring candidate
 
 - Automatically build the native `gift_<version>_<minimum Geeklog>.zip` and its SHA-256 checksum after successful CI, and track the current development candidate in `dist/` on `main`. No release or deployment is performed.

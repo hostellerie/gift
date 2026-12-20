@@ -1,5 +1,5 @@
 /*
- * Gift 0.5.0 | public_html/css/public.css
+ * Gift 0.5.1 | public_html/css/public.css
  * Theme-independent styles scoped to the live and preview campaign container.
  * Copyright attribution and distribution licence are not declared in this repository.
  */
@@ -18,14 +18,15 @@
     --gift-outer-radius: 1.15rem;
     --gift-inner-radius: .7rem;
     --gift-button-radius: .58rem;
-    --gift-padding: var(--gift-padding);
+    --gift-padding: clamp(1.25rem, 4vw, 2.5rem);
     --gift-copy-gap: 1.25rem;
     --gift-title-font: system-ui, -apple-system, "Segoe UI", sans-serif;
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: var(--gift-panel-width);
     margin: clamp(1rem, 4vw, 3rem) auto;
-    padding: var(--gift-padding);
+    padding: 1.25rem;
+    padding: var(--gift-padding, 1.25rem);
     border: 1px solid var(--gift-line);
     border-radius: var(--gift-outer-radius);
     background: var(--gift-paper);
@@ -224,6 +225,30 @@
 .gift-page--marketing .gift-page__actions,
 .gift-page--minimal .gift-page__actions {
     justify-content: center;
+}
+/* Empty/error card inherits the theme's surrounding background, not a tinted warning. */
+.gift-page.gift-page--message {
+    --gift-panel-width: 37rem;
+    --gift-accent: #205ac8;
+    --gift-accent-deep: #17479f;
+    text-align: center;
+}
+.gift-page .gift-page__empty-icon {
+    display: block;
+    font-size: 2.6rem;
+    line-height: 1.2;
+    margin: 0 auto .85rem;
+}
+.gift-page .gift-page__empty-copy {
+    max-inline-size: 46ch;
+    margin: 1rem auto 0;
+    white-space: pre-line;
+    color: var(--gift-muted);
+    background: transparent;
+    padding: 0;
+}
+.gift-page--message .gift-page__actions {
+    margin-top: 1.4rem;
 }
 /* Only fixed, accessible preset values reach these scoped selectors. */
 .gift-page.gift-style--background-neutral {

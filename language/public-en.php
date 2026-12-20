@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | language/public-en.php
+ * Gift 0.5.1 | language/public-en.php
  * English labels specific to campaign layouts.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -12,4 +12,7 @@ return array(
     'thanks' => 'Thank you for your interest in this gift.',
     'feedback_help' => 'After downloading the gift, you may leave feedback if you wish.',
     'feedback' => 'Leave optional feedback',
+    'empty_title' => 'Our gifts',
+    'empty_message' => "No gift is currently available. Check back soon for our next free resources.",
+    'empty_action_label' => 'Back to home',
 );

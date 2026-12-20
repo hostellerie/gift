@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | functions.inc
+ * Gift 0.5.1 | functions.inc
  * Native Geeklog callbacks and per-installation table registration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -38,7 +38,7 @@ function plugin_chkVersion_gift()
 function plugin_upgrade_gift()
 {
     require_once __DIR__ . '/upgrade.php';
-    return gift_upgrade_050();
+    return gift_upgrade_051();
 }
 
 /**
@@ -82,14 +82,15 @@ function plugin_cclabel_gift()
 }
 
 /**
- * Provide translated inline help for the three native Gift settings.
+ * Provide translated inline help for the native Gift settings.
  *
  * @param string $id Native Configuration field identifier.
  * @return string Localized tooltip text, or empty for an unknown setting.
  */
 function plugin_getconfigtooltip_gift($id)
 {
-    if (!in_array($id, array('measure', 'retention_days', 'pretty_links'), true)) {
+    if (!in_array($id, array('measure', 'retention_days', 'pretty_links', 'empty_title', 'empty_message',
+        'empty_action_enabled', 'empty_action_label', 'empty_action_url'), true)) {
         return '';
     }
     require_once __DIR__ . '/runtime.php';

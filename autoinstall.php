@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | autoinstall.php
+ * Gift 0.5.1 | autoinstall.php
  * Native installer metadata, access mappings, preflight and configuration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -17,7 +17,7 @@ function plugin_autoinstall_gift($pi_name)
 {
     return array(
         'info' => array('pi_name' => 'gift', 'pi_display_name' => 'Gift',
-            'pi_version' => '0.5.0', 'pi_gl_version' => '2.2.2',
+            'pi_version' => '0.5.1', 'pi_gl_version' => '2.2.2',
             'pi_homepage' => 'https://github.com/hostellerie/gift'),
         'groups' => array('Gift Admin' => 'Administer Gift campaigns and reporting'),
         'features' => array('gift.admin' => 'Manage Gift campaigns and reporting',
@@ -90,7 +90,8 @@ function plugin_load_configuration_gift($pi_name)
     if ($c->group_exists('gift')) {
         $values = $c->get_config('gift');
         if (is_array($values) && array_key_exists('measure', $values)
-            && array_key_exists('retention_days', $values) && array_key_exists('pretty_links', $values)) {
+            && array_key_exists('retention_days', $values) && array_key_exists('pretty_links', $values)
+            && gift_empty_configuration_ready($values)) {
             return true;
         }
     }
@@ -103,6 +104,12 @@ function plugin_load_configuration_gift($pi_name)
         array('measure', empty($old['measure']) ? 0 : 1, 'select', 0, 10),
         array('retention_days', $old ? min(365, max(30, (int) $old['retention_days'])) : 90, 'text', null, 20),
         array('pretty_links', 0, 'select', 0, 30),
+        array('fs_empty', null, 'fieldset', null, 40, 1),
+        array('empty_title', '', 'text', null, 50, 1),
+        array('empty_message', '', 'text', null, 60, 1),
+        array('empty_action_enabled', 1, 'select', 0, 70, 1),
+        array('empty_action_label', '', 'text', null, 80, 1),
+        array('empty_action_url', '', 'text', null, 90, 1),
     );
     foreach ($entries as $entry) {
         $key = DB_escapeString($entry[0]);
@@ -111,11 +118,28 @@ function plugin_load_configuration_gift($pi_name)
             return false;
         }
         if (DB_numRows($existing) === 0) {
-            $c->add($entry[0], $entry[1], $entry[2], 0, 0, $entry[3], $entry[4], true, 'gift', 0);
+            $c->add($entry[0], $entry[1], $entry[2], 0, isset($entry[5]) ? $entry[5] : 0, $entry[3], $entry[4], true, 'gift', 0);
         }
     }
     $c->initConfig();
     $values = $c->get_config('gift');
     return is_array($values) && array_key_exists('measure', $values)
-        && array_key_exists('retention_days', $values) && array_key_exists('pretty_links', $values);
+        && array_key_exists('retention_days', $values) && array_key_exists('pretty_links', $values)
+        && gift_empty_configuration_ready($values);
+}
+
+/**
+ * Check that every new public empty-state setting exists without changing values.
+ *
+ * @param array $values Native configuration values.
+ * @return bool Whether the empty-state settings are installed.
+ */
+function gift_empty_configuration_ready(array $values)
+{
+    foreach (array('empty_title', 'empty_message', 'empty_action_enabled', 'empty_action_label', 'empty_action_url') as $key) {
+        if (!array_key_exists($key, $values)) {
+            return false;
+        }
+    }
+    return true;
 }

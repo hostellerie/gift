@@ -5,6 +5,11 @@
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
+### 0.5.1: default public presentation
+
+- Fix the public CSS padding variable across all layout presets and make the no-active-gift state centered, localized and configurable through native Configuration. Add an idempotent configuration-only 0.5.0 → 0.5.1 upgrade; preserve previous data and public error semantics.
+- Verify the new package and upgrade on an existing installation, then test the first real campaign (visitor and member, mobile, download and tracking). No stable release or deployment by CI.
+
 ### 0.5.0: administrative visual refinement
 
 - Follow-up from visual review: do not infer the administration theme from the browser color preference; keep the surrounding Geeklog background visible and light controls consistent. Adapt native Configuration labels and help to the Core charset. Automated regression checks added; repeat the visual checks under Denim and Eclipse, with UTF-8 and ISO-8859-1, on the Chromebook.

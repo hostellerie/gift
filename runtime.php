@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | runtime.php
+ * Gift 0.5.1 | runtime.php
  * Native campaign, protected delivery, measurement and retention services.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -36,12 +36,12 @@ function gift_schema_state()
     }
     $readiness[$key] = 'unavailable';
     $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'");
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1'), true)) {
         return $readiness[$key];
     }
 
     if (gift_schema_columns_present($version)) {
-        $states = array('0.5.0' => 'current', '0.4.0' => 'legacy_040',
+        $states = array('0.5.1' => 'current', '0.5.0' => 'current', '0.4.0' => 'legacy_040',
             '0.3.0' => 'legacy_030', '0.2.0' => 'legacy');
         $readiness[$key] = $states[$version];
     }
@@ -51,13 +51,13 @@ function gift_schema_state()
 /**
  * Validate structure through metadata only, avoiding SQL against absent tables.
  *
- * @param string $version Supported persisted version (0.2.0 through 0.5.0).
+ * @param string $version Supported persisted version (0.2.0 through 0.5.1).
  * @return bool Whether every required column in the mapped site schema exists.
  */
 function gift_schema_columns_present($version)
 {
     global $_TABLES;
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1'), true)) {
         return false;
     }
     $columns = array(
@@ -97,8 +97,8 @@ function gift_schema_columns_present($version)
     $check = gift_row('SELECT COUNT(*) AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ('
         . implode(' OR ', $conditions) . ')');
     return $check && (int) $check['found'] === $required
-        && (!in_array($version, array('0.4.0', '0.5.0'), true) || gift_presentation_column_present())
-        && ($version !== '0.5.0' || gift_presentation_column_present('presentation_v050'));
+        && (!in_array($version, array('0.4.0', '0.5.0', '0.5.1'), true) || gift_presentation_column_present())
+        && (!in_array($version, array('0.5.0', '0.5.1'), true) || gift_presentation_column_present('presentation_v050'));
 }
 
 /**
@@ -195,6 +195,11 @@ function gift_options()
         $options['retention_days'] = isset($config['retention_days'])
             ? min(365, max(30, (int) $config['retention_days'])) : 90;
         $options['pretty_links'] = isset($config['pretty_links']) && (int) $config['pretty_links'] === 1;
+        foreach (array('empty_title', 'empty_message', 'empty_action_enabled', 'empty_action_label', 'empty_action_url') as $key) {
+            if (array_key_exists($key, $config)) {
+                $options[$key] = $config[$key];
+            }
+        }
     } else {
         $options['measure'] = 0;
         $options['pretty_links'] = false;

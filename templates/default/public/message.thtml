@@ -1,6 +1,14 @@
-<!-- Gift 0.5.0 | templates/default/public/message.thtml. Public empty or error state.
+<!-- Gift 0.5.1 | templates/default/public/message.thtml. Public empty or error state.
     Copyright attribution and distribution licence are not declared in this repository. -->
-<section lang="{language}" class="gift-page gift-page--minimal gift-palette--slate" aria-labelledby="gift-title">
-    <h1 class="gift-page__title" id="gift-title">{title}</h1>
-    <p class="gift-page__notice" role="status">{message}</p>
+<section lang="{language}" class="gift-page gift-page--minimal gift-page--message gift-palette--slate gift-style--spacing-standard" aria-labelledby="gift-title">
+    <header class="gift-page__head">
+        {!if empty}<span class="gift-page__empty-icon" aria-hidden="true">&#127873;</span>{!endif}
+        <h1 class="gift-page__title" id="gift-title">{title}</h1>
+    </header>
+    <p class="gift-page__empty-copy" role="status">{message}</p>
+    {!if action}
+    <div class="gift-page__actions">
+        <a class="gift-button gift-button--primary" href="{action_url}">{action_label}</a>
+    </div>
+    {!endif}
 </section>

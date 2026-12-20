@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.5.0
+ * Gift for Geeklog 0.5.1
  * public_html/index.php (installed as public_html/gift/index.php)
  *
  * Public landing and member-only delivery controller; uses native Geeklog accounts.
@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 }
 if (!$campaign) {
-    echo gift_public_message($strings['unavailable']);
+    echo gift_public_unavailable(is_array($options) ? $options : array());
     exit;
 }
 echo gift_public_document(gift_render_public($offer, array(

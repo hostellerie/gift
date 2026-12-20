@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | admin/install.php
+ * Gift 0.5.1 | admin/install.php
  *
  * Archive identity marker used by Geeklog's native plugin uploader.
  * Copyright attribution and distribution licence are not declared in this repository.

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | tests/admin_resources.php
+ * Gift 0.5.1 | tests/admin_resources.php
  *
  * Campaign library picker contract checks, independent of Geeklog services.
  * Copyright attribution and distribution licence are not declared in this repository.

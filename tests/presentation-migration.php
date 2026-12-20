@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | tests/presentation-migration.php
+ * Gift 0.5.1 | tests/presentation-migration.php
  * Verify the real MySQL/MariaDB native migration over three isolated site prefixes.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -114,7 +114,7 @@ function gift_presentation_test_site($prefix, $request)
     $_DB_table_prefix = $prefix;
     $_PLUGINS = array('gift');
     $_CONF = array('site_url' => 'http://localhost/' . $prefix . '/' . $request, 'timezone' => 'UTC');
-    $_TABLES = array('plugins' => $prefix . 'plugins');
+    $_TABLES = array('plugins' => $prefix . 'plugins', 'conf_values' => $prefix . 'conf_values');
     foreach (plugin_autoinstall_gift('gift')['tables'] as $table) {
         $_TABLES[$table] = $prefix . $table;
     }
@@ -139,10 +139,10 @@ function gift_presentation_test_fixture($prefix, $version, $conflict = false)
     }
     DB_query("CREATE TABLE {$_TABLES['plugins']} (pi_name VARCHAR(30) PRIMARY KEY, pi_version VARCHAR(12)) ENGINE=InnoDB");
     DB_query("INSERT INTO {$_TABLES['plugins']} VALUES ('gift'," . gift_sql($version) . ')');
-    if ($version !== '0.5.0') {
+    if (!in_array($version, array('0.5.0', '0.5.1'), true)) {
         DB_query("ALTER TABLE {$_TABLES['gift_campaign']} DROP COLUMN presentation_v050");
     }
-    if (!in_array($version, array('0.4.0', '0.5.0'), true)) {
+    if (!in_array($version, array('0.4.0', '0.5.0', '0.5.1'), true)) {
         DB_query("ALTER TABLE {$_TABLES['gift_campaign']} DROP COLUMN presentation");
     }
     if ($conflict) {
@@ -260,3 +260,98 @@ gift_presentation_test_site('old40_', 'after');
 gift_presentation_migration_expect(gift_upgrade_050()
     && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.0',
     'verified historical 0.2 through 0.5 path retains each migration');
+
+/**
+ * Minimal native configuration stub using the selected site's real database.
+ * It emulates Core's configuration contract, not the Core UI.
+ */
+class config
+{
+    /** @return config Test configuration instance. */
+    public static function get_instance()
+    {
+        return new self();
+    }
+    /**
+     * @param string $group Native group.
+     * @return bool Whether the group contains values.
+     */
+    public function group_exists($group)
+    {
+        return count($this->get_config($group)) > 0;
+    }
+    /**
+     * @param string $group Native group.
+     * @return array Configuration values for this site.
+     */
+    public function get_config($group)
+    {
+        global $_TABLES;
+        $values = array();
+        $result = DB_query("SELECT name,value FROM {$_TABLES['conf_values']} WHERE group_name=" . gift_sql($group));
+        while ($row = DB_fetchArray($result, false)) {
+            $values[$row['name']] = unserialize($row['value']);
+        }
+        return $values;
+    }
+    /**
+     * @param string $name Configuration name.
+     * @param mixed $value Default value.
+     * @param string $type Native input type.
+     * @param int $subgroup Native subgroup.
+     * @param int $fieldset Native fieldset.
+     * @param mixed $choices Option selector.
+     * @param int $sort Sort rank.
+     * @param bool $set Whether value is set.
+     * @param string $group Native group.
+     * @param int $tab Native tab.
+     * @return void
+     */
+    public function add($name, $value, $type, $subgroup, $fieldset, $choices, $sort, $set, $group, $tab)
+    {
+        global $_TABLES;
+        DB_query("INSERT INTO {$_TABLES['conf_values']} (name,group_name,value,fieldset) VALUES ("
+            . gift_sql($name) . ',' . gift_sql($group) . ',' . gift_sql(serialize($value)) . ',' . (int) $fieldset . ')');
+    }
+    /** @return void No cached configuration in this fixture. */
+    public function initConfig()
+    {
+    }
+}
+/**
+ * @param mysqli_result $result Test SELECT result.
+ * @return int Number of result rows.
+ */
+function DB_numRows($result)
+{
+    return $result->num_rows;
+}
+gift_presentation_test_fixture('new51_', '0.5.0');
+gift_presentation_test_fixture('sibling51_', '0.5.0');
+gift_presentation_test_site('new51_', 'before');
+DB_query("CREATE TABLE {$_TABLES['conf_values']} (name VARCHAR(80) PRIMARY KEY,
+    group_name VARCHAR(30), value TEXT, fieldset INT) ENGINE=InnoDB");
+$c = config::get_instance();
+foreach (array('measure' => 1, 'retention_days' => 120, 'pretty_links' => 1) as $key => $value) {
+    $c->add($key, $value, 'text', 0, 0, null, 0, true, 'gift', 0);
+}
+gift_presentation_migration_expect(gift_upgrade_051() && gift_upgrade_051(),
+    '0.5.0 to 0.5.1 configuration-only upgrade is repeatable');
+$values = $c->get_config('gift');
+gift_presentation_migration_expect(gift_empty_configuration_ready($values) && $values['measure'] === 1
+    && $values['retention_days'] === 120 && $values['pretty_links'] === 1 && $values['empty_title'] === ''
+    && $values['empty_action_enabled'] === 1 && $values['empty_action_url'] === '',
+    'new localized settings are added and existing configuration preserved');
+gift_presentation_migration_expect(DB_getItem($_TABLES['conf_values'], 'fieldset', "name='empty_title'") == 1,
+    'empty settings grouped in dedicated fieldset');
+DB_query("UPDATE {$_TABLES['conf_values']} SET value=" . gift_sql(serialize('My gifts')) . " WHERE name='empty_title'");
+gift_presentation_migration_expect(gift_upgrade_051() && $c->get_config('gift')['empty_title'] === 'My gifts',
+    'repeated native update does not overwrite custom empty title');
+gift_presentation_test_site('new51_', 'after');
+gift_presentation_migration_expect(gift_enabled() && gift_presentation_rich_available()
+    && DB_getItem($_TABLES['gift_campaign'], 'title', 'id=1') === 'Original'
+    && gift_stats_report('2026-12-10', '2026-12-10', 'total')[0]['landings'] === 7,
+    'new marker preserves delivery, rich content and prior statistics');
+gift_presentation_test_site('sibling51_', 'after');
+gift_presentation_migration_expect(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.0',
+    '0.5.1 upgrade leaves sibling site unchanged');

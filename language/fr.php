@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | language/fr.php
+ * Gift 0.5.1 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -233,4 +233,9 @@ Lien de retour facultatif : [URL, si disponible]',
     'admin_back_campaigns' => 'Retour aux campagnes',
     'admin_ai_hint' => 'Générez les deux textes avec votre assistant IA, puis collez-les dans les éditeurs. Le guide s’ouvre dans un nouvel onglet.',
     'admin_open_prompt' => 'Afficher le prompt (nouvel onglet)',
+    'config_tooltip_empty_title' => 'Titre affiché sans cadeau actif. Laissez vide pour utiliser le titre traduit par défaut.',
+    'config_tooltip_empty_message' => 'Texte simple affiché sans cadeau actif. Laissez vide pour utiliser le message traduit par défaut.',
+    'config_tooltip_empty_action_enabled' => 'Affiche un lien sur la page sans cadeau.',
+    'config_tooltip_empty_action_label' => 'Libellé du bouton. Laissez vide pour utiliser le libellé traduit par défaut.',
+    'config_tooltip_empty_action_url' => 'URL absolue HTTP(S), sans identifiants. Laissez vide pour revenir à l’accueil du site.',
 );

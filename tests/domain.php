@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | tests/domain.php
+ * Gift 0.5.1 | tests/domain.php
  * Campaign rule regression tests, without the Geeklog runtime.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

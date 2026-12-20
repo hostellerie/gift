@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | tests/public-presentation.php
+ * Gift 0.5.1 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -92,7 +92,7 @@ function COM_getLanguageName()
  */
 function plugin_chkVersion_gift()
 {
-    return '0.5.0';
+    return '0.5.1';
 }
 
 /**
@@ -294,10 +294,36 @@ presentation_expect('?start=login', $mockLogin['values']['href']);
 $doc = gift_public_document('content', 'Gift');
 presentation_expect('none', $doc['documentOptions']['what']);
 presentation_expect(false, $doc['documentOptions']['rightblock']);
-presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.0')), $resourceCalls);
+presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.1')), $resourceCalls);
 $fixtureLanguage = 'french_utf-8';
 presentation_expect('fr', gift_public_language());
 $fr = json_decode(gift_render_public($offer, array('preview' => true)), true);
 presentation_expect('fr', $fr['values']['language']);
 presentation_expect('Donner un avis (facultatif)', gift_public_strings()['feedback']);
+$empty = gift_public_unavailable(array());
+$emptyValues = json_decode($empty['body'], true)['values'];
+presentation_expect('Nos cadeaux', $emptyValues['title']);
+presentation_expect('Retour à l’accueil', $emptyValues['action_label']);
+presentation_expect('https://gift.example/base/', $emptyValues['action_url']);
+presentation_expect(true, $emptyValues['empty']);
+presentation_expect(true, $emptyValues['action']);
+$custom = gift_public_unavailable(array('empty_title' => '<Guide>', 'empty_message' => '<script>unsafe</script>',
+    'empty_action_label' => 'Voir la newsletter', 'empty_action_url' => 'https://example.org/news'));
+$values = json_decode($custom['body'], true)['values'];
+presentation_expect('&lt;Guide&gt;', $values['title']);
+presentation_expect('&lt;Guide&gt;', $custom['documentOptions']['pagetitle']);
+presentation_expect('&lt;script&gt;unsafe&lt;/script&gt;', $values['message']);
+presentation_expect('https://example.org/news', $values['action_url']);
+presentation_expect('', gift_public_empty_settings(array('empty_action_enabled' => 0))['action_url']);
+presentation_expect('', gift_public_empty_settings(array(), true)['action_url']);
+presentation_expect('https://gift.example/base/', gift_public_empty_settings(array('empty_action_url' => 'javascript:alert(1)'))['action_url']);
+presentation_expect('https://gift.example/base/', gift_public_empty_settings(array('empty_action_url' => 'https://user:pass@example.org/'))['action_url']);
+$error = gift_public_message('Denied', 403);
+$values = json_decode($error['body'], true)['values'];
+presentation_expect(false, $values['action']);
+presentation_expect(false, $values['empty']);
+presentation_expect(403, $error['documentOptions']['httpstatus']);
+$css = file_get_contents(dirname(__DIR__) . '/public_html/css/public.css');
+presentation_expect(false, strpos($css, '--gift-padding: var(--gift-padding)'));
+presentation_expect(true, strpos($css, '--gift-padding: clamp(1.25rem, 4vw, 2.5rem)') !== false);
 echo 'Public presentation checks passed.' . PHP_EOL;

@@ -9,7 +9,7 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog
    MySQL/MariaDB driver. The version requirements are not a claim that every
    combination was tested. Download the latest development ZIP from [`dist/`](dist/)
-   (for example `gift_0.5.0_2.2.2.zip`). The name contains the Gift version
+   (for example `gift_0.5.1_2.2.2.zip`). The name contains the Gift version
    and minimum Geeklog version, both read from `plugin.json`. The ZIP contains
    a top-level `gift/` directory and is refreshed automatically on `main` only
    after all development checks pass. The adjacent SHA-256 file verifies it.
@@ -42,6 +42,14 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
    original publication even in another browser. Approval alone does not
    open a browser or authenticate the visitor. Anonymous and non-active
    accounts cannot retrieve private files.
+
+### Page without an active gift
+
+In **Configuration → Gift → Page without an active gift**, optionally customize the
+localized title, plain-text message, button visibility, label and HTTP(S) link.
+Blank text uses the visitor's language; a blank button URL returns to the site home.
+The fallback page never exposes campaign files and does not change error responses.
+Updating from 0.5.0 adds these settings without modifying campaign data.
 
 ### Administration and campaign presentation
 

@@ -2,7 +2,7 @@
     "schema": 1,
     "id": "gift",
     "name": "Gift",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "icon": "admin/gift-admin.svg",
     "requires": {"geeklog": "2.2.2", "php": "5.6.40"}
 }

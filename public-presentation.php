@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | public-presentation.php
+ * Gift 0.5.1 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -97,12 +97,12 @@ function gift_public_document($body, $title = 'Gift', $status = 200)
 {
     gift_register_public_assets();
     return COM_createHTMLDocument($body, array(
-        'pagetitle' => $title, 'what' => 'none', 'rightblock' => false, 'httpstatus' => $status
+        'pagetitle' => gift_h($title), 'what' => 'none', 'rightblock' => false, 'httpstatus' => $status
     ));
 }
 
 /**
- * Render an empty or error state without showing actions or campaign metadata.
+ * Render an error state without showing actions or campaign metadata.
  *
  * @param string $message Plain localized public status.
  * @param int $status Desired HTTP status.
@@ -110,11 +110,82 @@ function gift_public_document($body, $title = 'Gift', $status = 200)
  */
 function gift_public_message($message, $status = 200)
 {
+    $labels = gift_public_strings();
     return gift_public_document(gift_public_template('message', array(
         'message' => gift_h($message),
-        'title' => 'Gift',
+        'title' => gift_h($labels['empty_title']),
         'language' => gift_public_language(),
-    )), 'Gift', $status);
+        'empty' => false, 'action' => false, 'action_url' => '', 'action_label' => '',
+    )), $labels['empty_title'], $status);
+}
+
+/**
+ * Resolve plain localized empty-page copy, ignoring malformed stored data.
+ *
+ * @param mixed $value Optional configured text.
+ * @param string $fallback Language-specific default.
+ * @param int $limit Maximum UTF-8 byte length.
+ * @return string Valid plain text, not HTML.
+ */
+function gift_empty_text($value, $fallback, $limit)
+{
+    return is_string($value) && strlen($value) <= $limit && preg_match('//u', $value)
+        && !preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/', $value)
+        && trim($value) !== '' ? trim($value) : $fallback;
+}
+
+/**
+ * Resolve the public empty state without creating download or tracking actions.
+ *
+ * @param array $options Native site configuration.
+ * @param bool $preview Whether actions must be inert.
+ * @return array Resolved title, message and safe optional link.
+ */
+function gift_public_empty_settings(array $options, $preview = false)
+{
+    global $_CONF;
+    $labels = gift_public_strings();
+    $url = isset($options['empty_action_url']) ? gift_public_url(trim(is_string($options['empty_action_url'])
+        ? $options['empty_action_url'] : '')) : '';
+    if ($url === '') {
+        $url = gift_public_url(rtrim($_CONF['site_url'], '/') . '/');
+    }
+    $enabled = !array_key_exists('empty_action_enabled', $options)
+        || in_array($options['empty_action_enabled'], array(1, '1', true), true);
+    return array(
+        'title' => gift_empty_text(isset($options['empty_title']) ? $options['empty_title'] : '', $labels['empty_title'], 160),
+        'message' => gift_empty_text(isset($options['empty_message']) ? $options['empty_message'] : '', $labels['empty_message'], 1000),
+        'action_label' => gift_empty_text(isset($options['empty_action_label']) ? $options['empty_action_label'] : '', $labels['empty_action_label'], 100),
+        'action_url' => !$preview && $enabled ? $url : '',
+    );
+}
+
+/**
+ * Render the localized, configurable empty-state fragment, with safe text and URL.
+ *
+ * @param array $settings Resolved empty-state settings.
+ * @return string Rendered public fragment.
+ */
+function gift_public_empty_fragment(array $settings)
+{
+    return gift_public_template('message', array(
+        'language' => gift_public_language(), 'empty' => true,
+        'title' => gift_h($settings['title']), 'message' => gift_h($settings['message']),
+        'action' => $settings['action_url'] !== '', 'action_url' => gift_h($settings['action_url']),
+        'action_label' => gift_h($settings['action_label']),
+    ));
+}
+
+/**
+ * Render the empty page as a native document, distinct from error responses.
+ *
+ * @param array $options Resolved installation settings.
+ * @return string Complete document.
+ */
+function gift_public_unavailable(array $options)
+{
+    $settings = gift_public_empty_settings($options);
+    return gift_public_document(gift_public_empty_fragment($settings), $settings['title']);
 }
 
 /**
@@ -198,10 +269,8 @@ function gift_render_public(array $offer, array $view = array())
     $member = !empty($view['member']) && ($preview || gift_active_member() > 0);
     gift_register_public_assets();
     if (!$campaign) {
-        return gift_public_template('message', array(
-            'title' => 'Gift', 'message' => gift_h($base['unavailable']),
-            'language' => gift_public_language(),
-        ));
+        return gift_public_empty_fragment(gift_public_empty_settings(
+            isset($view['options']) && is_array($view['options']) ? $view['options'] : array(), $preview));
     }
     $presentation = gift_presentation($campaign);
     $design = in_array($presentation['design'], array('minimal', 'editorial', 'marketing'), true)

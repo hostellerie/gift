@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.0 | upgrade.php
+ * Gift 0.5.1 | upgrade.php
  * Native additive migrations from the 0.1.0 development schema.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -261,6 +261,51 @@ function gift_upgrade_050()
             return false;
         }
         return DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.0';
+    } finally {
+        DB_query("SELECT RELEASE_LOCK('$lock')", 1);
+    }
+}
+
+/**
+ * Add native empty-page settings without changing existing campaign or statistics tables.
+ *
+ * Keep 0.5.0 usable during a staggered upgrade; register the new configuration
+ * only within the selected site and publish the new version last.
+ *
+ * @return bool True when the native configuration and schema are verified.
+ */
+function gift_upgrade_051()
+{
+    global $_TABLES, $_DB_table_prefix;
+    if (!plugin_compatible_with_this_version_gift('gift')) {
+        return false;
+    }
+    $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+    if (in_array($version, array('0.1.0', '0.2.0', '0.3.0', '0.4.0'), true) && !gift_upgrade_050()) {
+        return false;
+    }
+    require_once __DIR__ . '/runtime.php';
+    $database = DB_getItem('information_schema.SCHEMATA', 'SCHEMA_NAME', 'SCHEMA_NAME = DATABASE()');
+    if (!is_string($database) || $database === '') {
+        return false;
+    }
+    $lock = 'gift-upgrade-' . substr(hash('sha256', $database . '|' . $_DB_table_prefix), 0, 32);
+    $result = DB_query("SELECT GET_LOCK('$lock', 5) AS acquired", 1);
+    $row = $result ? DB_fetchArray($result, false) : false;
+    if (!$row || (int) $row['acquired'] !== 1) {
+        return false;
+    }
+    try {
+        $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+        if (!in_array($version, array('0.5.0', '0.5.1'), true)
+            || !gift_schema_columns_present($version) || !plugin_load_configuration_gift('gift')) {
+            return false;
+        }
+        if ($version === '0.5.0' && DB_query("UPDATE {$_TABLES['plugins']} SET pi_version='0.5.1'
+                WHERE pi_name='gift' AND pi_version='0.5.0'", 1) === false) {
+            return false;
+        }
+        return DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.1';
     } finally {
         DB_query("SELECT RELEASE_LOCK('$lock')", 1);
     }
