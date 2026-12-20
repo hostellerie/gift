@@ -9,7 +9,7 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog
    MySQL/MariaDB driver. The version requirements are not a claim that every
    combination was tested. Download the latest development ZIP from [`dist/`](dist/)
-   (for example `gift_0.5.7_2.2.2.zip`). The name contains the Gift version
+   (for example `gift_0.5.8_2.2.2.zip`). The name contains the Gift version
    and minimum Geeklog version, both read from `plugin.json`. The ZIP contains
    a top-level `gift/` directory and is refreshed automatically on `main` only
    after all development checks pass. The adjacent SHA-256 file verifies it.
@@ -59,7 +59,7 @@ During staggered deployment, content editing is blocked until the two tables sup
 Gift explicitly requests both native Geeklog sidebars by default, even when
 Core's default right-block setting is off. In **Configuration → Gift →
 Measurement, links and display**, turn off **Show the site’s sidebar columns**
-to hide both sidebars on public Gift pages. Campaign content then fills the theme’s entire available content area, overriding the campaign width preset in this mode; compact empty/error cards retain their width. This site-wide setting does not affect
+to hide both sidebars on public Gift pages. The campaign panel then fills the theme’s entire available content area, but the reading column remains left-aligned and constrained by the selected width preset (narrow 58ch, standard 66ch, wide 70ch). Compact empty/error cards retain their width. This site-wide setting does not affect
 other Geeklog pages or the admin preview.
 
 If a sidebar is still absent, check the active theme (in Eclipse: Theme Studio →

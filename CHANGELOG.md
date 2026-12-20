@@ -3,6 +3,12 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.8 — comfortable reading width
+
+- Preserve the full-width campaign panel when sidebars are disabled, while restoring the selected reading width (58ch, 66ch or 70ch) for copy and the heading area.
+- Keep text and actions aligned to the reading edge, preserve the marketing image grid and compact empty/error cards.
+- Preserve saved campaign styles and settings; no new options or database columns.
+
 ## 0.5.7 — full-width public campaigns
 
 - When Gift sidebars are disabled, expand the campaign panel and content to the theme’s available width instead of retaining the narrow preset cap.

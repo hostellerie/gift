@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.7 | autoinstall.php
+ * Gift 0.5.8 | autoinstall.php
  * Native installer metadata, access mappings, preflight and configuration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -17,7 +17,7 @@ function plugin_autoinstall_gift($pi_name)
 {
     return array(
         'info' => array('pi_name' => 'gift', 'pi_display_name' => 'Gift',
-            'pi_version' => '0.5.7', 'pi_gl_version' => '2.2.2',
+            'pi_version' => '0.5.8', 'pi_gl_version' => '2.2.2',
             'pi_homepage' => 'https://github.com/hostellerie/gift'),
         'groups' => array('Gift Admin' => 'Administer Gift campaigns and reporting'),
         'features' => array('gift.admin' => 'Manage Gift campaigns and reporting',

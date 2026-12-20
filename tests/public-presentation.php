@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.7 | tests/public-presentation.php
+ * Gift 0.5.8 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -119,7 +119,7 @@ function COM_getLanguageName()
  */
 function plugin_chkVersion_gift()
 {
-    return '0.5.7';
+    return '0.5.8';
 }
 
 /**
@@ -333,7 +333,7 @@ $doc = gift_public_document('content', 'Gift');
 presentation_expect('menu', $doc['documentOptions']['what']);
 presentation_expect(true, $doc['documentOptions']['rightblock']);
 presentation_expect('content', $doc['body']);
-presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.7')), $resourceCalls);
+presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.8')), $resourceCalls);
 $fixtureConfig = array('public_columns' => 0);
 $focused = gift_public_document('content', 'Gift');
 presentation_expect('none', $focused['documentOptions']['what']);
@@ -378,7 +378,13 @@ presentation_expect(true, strpos($css, '--gift-padding: clamp(1.25rem, 4vw, 2.5r
 presentation_expect(true, strpos($css, ".gift-page .gift-page__head {\n    text-align: start;") !== false);
 presentation_expect(true, strpos($css, 'justify-content: flex-start;') !== false);
 presentation_expect(true, strpos($css, ".gift-page--message .gift-page__head {\n    text-align: center;") !== false);
-presentation_expect(true, strpos($css, ".gift-public--wide > .gift-page:not(.gift-page--message) {\n    --gift-panel-width: 100%;\n    --gift-copy-width: 100%;") !== false);
+presentation_expect(true, strpos($css, ".gift-public--wide > .gift-page:not(.gift-page--message) {\n    --gift-panel-width: 100%;\n    max-inline-size: 100%;") !== false);
+presentation_expect(false, strpos($css, '--gift-copy-width: 100%'));
+foreach (array('58ch', '66ch', '70ch') as $width) {
+    presentation_expect(true, strpos($css, '--gift-copy-width: ' . $width . ';') !== false);
+}
+presentation_expect(true, strpos($css, ".gift-page .gift-page__body {\n    max-inline-size: var(--gift-copy-width);") !== false);
+presentation_expect(true, strpos($css, ".gift-public--wide > .gift-page:not(.gift-page--message) .gift-page__intro {\n    max-inline-size: var(--gift-copy-width);") !== false);
 echo 'Public presentation checks passed.' . PHP_EOL;
 
 $frPublic = require dirname(__DIR__) . '/language/fr.php';

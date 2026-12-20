@@ -1,5 +1,5 @@
 /*
- * Gift 0.5.7 | public_html/css/public.css
+ * Gift 0.5.8 | public_html/css/public.css
  * Theme-independent styles scoped to the live and preview campaign container.
  * Copyright attribution and distribution licence are not declared in this repository.
  */
@@ -368,8 +368,8 @@
 .gift-page .gift-page__rich > :first-child {
     margin-block-start: 0;
 }
-/* The explicit no-sidebar mode uses the entire theme content area.
- * Width presets still apply with sidebars; compact status/error cards stay compact. */
+/* Use the full theme content area without stretching lines of copy.
+ * The selected reading-width preset remains active; status/error cards stay compact. */
 .gift-public--wide {
     box-sizing: border-box;
     inline-size: 100%;
@@ -377,9 +377,12 @@
 }
 .gift-public--wide > .gift-page:not(.gift-page--message) {
     --gift-panel-width: 100%;
-    --gift-copy-width: 100%;
     max-inline-size: 100%;
     margin-inline: 0;
+}
+/* Keep the heading and subtitle readable too, without shrinking the hero/image grid. */
+.gift-public--wide > .gift-page:not(.gift-page--message) .gift-page__intro {
+    max-inline-size: var(--gift-copy-width);
 }
 @container (min-width: 42rem) {
     .gift-page--marketing .gift-page__hero--with-media {

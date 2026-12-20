@@ -5,6 +5,10 @@
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
+### 0.5.8: comfortable reading width
+
+- Verify narrow, standard and wide reading presets in the full-width panel on desktop and mobile; keep the marketing hero responsive and text left-aligned.
+
 ### 0.5.7: full-width campaigns
 
 - Verify all three public layouts with sidebars enabled and disabled on desktop and mobile, retaining the compact empty/error state.

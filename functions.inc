@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.7 | functions.inc
+ * Gift 0.5.8 | functions.inc
  * Native Geeklog callbacks and per-installation table registration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -38,7 +38,7 @@ function plugin_chkVersion_gift()
 function plugin_upgrade_gift()
 {
     require_once __DIR__ . '/upgrade.php';
-    return gift_upgrade_051('0.5.7');
+    return gift_upgrade_051('0.5.8');
 }
 
 /**
