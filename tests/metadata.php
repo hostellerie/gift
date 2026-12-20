@@ -33,9 +33,9 @@ if (isset($manifest['icon']) && (!preg_match('~\Aadmin/[a-z0-9/_.-]+\z~iD', $man
 }
 foreach ($iterator as $file) {
     $relative = substr($file->getPathname(), strlen($root) + 1);
-    if (preg_match('~\.(?:css|thtml|svg)\z~D', $relative)) {
+    if (preg_match('~\.(?:css|js|thtml|svg)\z~D', $relative)) {
         $asset = file_get_contents($file->getPathname());
-        $pattern = substr($relative, -4) === '.css' ? '~\A\s*/\*(.*?)\*/~s' : '~\A\s*<!--(.*?)-->~s';
+        $pattern = preg_match('~\.(?:css|js)\z~D', $relative) ? '~\A\s*/\*(.*?)\*/~s' : '~\A\s*<!--(.*?)-->~s';
         if (!preg_match($pattern, $asset, $header) || strpos($header[1], 'Gift') === false
             || strpos($header[1], $manifest['version']) === false || strpos($header[1], $relative) === false) {
             $errors[] = $relative . ': missing versioned asset header';
