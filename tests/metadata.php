@@ -8,7 +8,13 @@
  */
 $root = dirname(__DIR__);
 $manifest = json_decode(file_get_contents($root . '/plugin.json'), true);
-$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+$sources = new RecursiveCallbackFilterIterator(
+    new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+    function ($file) {
+        return !$file->isDir() || (substr($file->getFilename(), 0, 1) !== '.' && $file->getFilename() !== 'dist');
+    }
+);
+$iterator = new RecursiveIteratorIterator($sources);
 $checked = 0;
 $functions = 0;
 $errors = array();
@@ -27,7 +33,16 @@ if (isset($manifest['icon']) && (!preg_match('~\Aadmin/[a-z0-9/_.-]+\z~iD', $man
 }
 foreach ($iterator as $file) {
     $relative = substr($file->getPathname(), strlen($root) + 1);
-    if (!preg_match('~\A(?:admin/|public_html/|language/|sql/|tests/)?[^/]+\.(?:php|inc)\z~D', $relative)) {
+    if (preg_match('~\.(?:css|thtml|svg)\z~D', $relative)) {
+        $asset = file_get_contents($file->getPathname());
+        $pattern = substr($relative, -4) === '.css' ? '~\A\s*/\*(.*?)\*/~s' : '~\A\s*<!--(.*?)-->~s';
+        if (!preg_match($pattern, $asset, $header) || strpos($header[1], 'Gift') === false
+            || strpos($header[1], $manifest['version']) === false || strpos($header[1], $relative) === false) {
+            $errors[] = $relative . ': missing versioned asset header';
+        }
+        continue;
+    }
+    if (!preg_match('~\.(?:php|inc)\z~D', $relative)) {
         continue;
     }
     $contents = file_get_contents($file->getPathname());
@@ -83,6 +98,17 @@ sort($enKeys);
 sort($frKeys);
 if ($enKeys !== $frKeys || array_filter($en, 'strlen') !== $en || array_filter($fr, 'strlen') !== $fr) {
     $errors[] = 'Gift locale keys differ or translations are empty.';
+}
+foreach (array('public-') as $catalogue) {
+    $extraEn = require $root . '/language/' . $catalogue . 'en.php';
+    $extraFr = require $root . '/language/' . $catalogue . 'fr.php';
+    $left = array_keys($extraEn);
+    $right = array_keys($extraFr);
+    sort($left);
+    sort($right);
+    if ($left !== $right || array_filter($extraEn, 'strlen') !== $extraEn || array_filter($extraFr, 'strlen') !== $extraFr) {
+        $errors[] = 'Gift ' . $catalogue . ' locale keys differ or translations are empty.';
+    }
 }
 if ($errors) {
     fwrite(STDERR, implode(PHP_EOL, $errors) . PHP_EOL);
