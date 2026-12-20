@@ -9,7 +9,8 @@ measurement contract.
 
 - [x] Native update from 0.3 on Beta 2 with Denim and Eclipse, and on Geeklog 2.2.2 / PHP 5.6.40 ARM64. Earlier campaign and measurement data preserved; older campaigns pick Minimal without rewriting.
 - [x] Existing browser signup and protected retrieval still work after a simulated 48-hour delay, with local mail only. Distinct registration, activation, login and delivery counters observed.
-- [x] Both new stylesheets delivered by Geeklog in the native install. Public campaign templates, CSS and assets are packaged; the public CSS uses a versioned URL.
+- [x] Native administration: six entries and a single Configuration destination; automatic first-use help for an empty setup, eleven installed help topics, context tooltips, current gift selection, and guest/member preview without delivery or attribution writes. Real French Eclipse forms retained rejected values without changing stored data.
+- [x] Public and administrative stylesheets delivered by Geeklog in the native install. Public campaign templates, CSS and assets are packaged; the public CSS uses a versioned URL.
 - [x] 23 statistical integration scenarios and eight presentation migration checks on MariaDB, including previous-schema operation, repeatability, prefix isolation and refusal of conflicting schema.
 - [x] Chromium 156 on Denim EN and Eclipse FR, 1280/390/320 CSS px, without page overflow or Gift JavaScript errors on the checked routes.
 
