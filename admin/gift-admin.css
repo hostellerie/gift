@@ -387,6 +387,11 @@
     outline: 2px solid var(--ga-focus);
     outline-offset: 2px;
 }
+/* Themes may force inline code to nowrap; tracked URLs must fit narrow screens. */
+.gift-admin [aria-labelledby="publication"] code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 .gift-admin .gift-admin__scroll {
     max-width: 100%;
     overflow-x: auto;
