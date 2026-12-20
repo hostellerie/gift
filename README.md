@@ -8,7 +8,12 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog
    MySQL/MariaDB driver. The version requirements are not a claim that every
-   combination was tested. For a development ZIP use `sh tools/build-zip.sh`.
+   combination was tested. Download the latest development ZIP from [`dist/`](dist/)
+   (for example `gift_0.5.0_2.2.2.zip`). The name contains the Gift version
+   and minimum Geeklog version, both read from `plugin.json`. The ZIP contains
+   a top-level `gift/` directory and is refreshed automatically on `main` only
+   after all development checks pass. The adjacent SHA-256 file verifies it.
+   For a local build use `sh tools/build-zip.sh`. This is not a stable release.
 2. Upload the ZIP from **Admin → Plugins**. The file must be recognized as
    `application/zip` by Geeklog's uploader. Open **Admin → Gift** as a Root
    administrator or a member of **Gift Admin**.

@@ -169,4 +169,10 @@ No automated social publishing, CRM, paid-product funnel, mass mailing or genera
 
 ## 8. Development and release policy
 
+The CI builds and verifies a reproducible `dist/gift_<version>_<minimum Geeklog>.zip`
+with its SHA-256 checksum after all tests succeed. Only a current tested `main`
+commit can publish the latest development package to `dist/`; archive-only
+commits do not retrigger CI. Pull requests build an artifact but never write
+back to the repository. This does not authorize a stable release or production deployment.
+
 Implement in small coherent increments on `main`, with reproducible tests and conservative failure handling. Resolve ordinary implementation decisions autonomously within this roadmap and record significant deviations. A development ZIP is not a stable release. Do not create a release/tag, publish to an upstream repository, deploy to production or claim unsupported compatibility without explicit approval and verified evidence.

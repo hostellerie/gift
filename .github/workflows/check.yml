@@ -5,7 +5,10 @@ name: Development checks
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'dist/**'
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -32,13 +35,6 @@ jobs:
       - run: php tests/schema-status.php
       - run: php tests/presentation.php
       - run: php tests/public-presentation.php
-      - if: matrix.php == '8.4'
-        run: sh tools/build-zip.sh
-      - if: matrix.php == '8.4'
-        uses: actions/upload-artifact@v4
-        with:
-          name: gift-development-zip
-          path: dist/
 
   statistics:
     runs-on: ubuntu-latest
@@ -82,3 +78,76 @@ jobs:
           persist-credentials: false
       - name: Verify rich content through the native filter
         run: GIFT_NATIVE_SYSTEM="$PWD/.native-core/system" php tests/presentation.php
+
+  package:
+    name: Build verified installable archive
+    needs: [php, statistics]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Build and verify reproducible ZIP
+        run: |
+          sh tools/build-zip.sh
+          # The checked-in dist may contain an older candidate; upload only this build.
+          filename=$(php -r '$m=json_decode(file_get_contents("plugin.json"),true); echo "gift_".$m["version"]."_".$m["requires"]["geeklog"].".zip";')
+          mkdir -p "$RUNNER_TEMP/gift-package"
+          cp "dist/$filename" "dist/$filename.sha256" "$RUNNER_TEMP/gift-package/"
+          sh tools/build-zip.sh
+          cmp "dist/$filename" "$RUNNER_TEMP/gift-package/$filename"
+          (cd "$RUNNER_TEMP/gift-package" && sha256sum -c "$filename.sha256")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gift-development-zip
+          path: ${{ runner.temp }}/gift-package/
+          if-no-files-found: error
+
+  publish-dist:
+    name: Update development ZIP in dist
+    needs: package
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: gift-development-zip
+          path: ${{ runner.temp }}/gift-package
+      - name: Commit current tested ZIP to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "Branch advanced; skip publishing this stale build."
+            exit 0
+          fi
+          set -- "$RUNNER_TEMP"/gift-package/gift_*.zip
+          test "$#" -eq 1
+          test -f "$1"
+          filename=$(basename "$1")
+          (cd "$RUNNER_TEMP/gift-package" && sha256sum -c "$filename.sha256")
+          mkdir -p dist
+          # Retain only the current development candidate (older ones remain in Git history).
+          find dist -maxdepth 1 -type f \( -name 'gift_*.zip' -o -name 'gift_*.zip.sha256' \) -delete
+          cp "$1" "$1.sha256" dist/
+          git add -A -- dist/
+          if git diff --cached --quiet; then
+            echo "Distribution already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: refresh installable Gift development ZIP"
+          # A non-fast-forward push fails safely if another source commit arrives.
+          git push origin HEAD:main

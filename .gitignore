@@ -1,2 +1,4 @@
 .local/
-/dist/
+/dist/*
+!/dist/gift_*.zip
+!/dist/gift_*.zip.sha256
