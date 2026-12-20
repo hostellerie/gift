@@ -82,6 +82,22 @@ function plugin_cclabel_gift()
 }
 
 /**
+ * Provide translated inline help for the three native Gift settings.
+ *
+ * @param string $id Native Configuration field identifier.
+ * @return string Localized tooltip text, or empty for an unknown setting.
+ */
+function plugin_getconfigtooltip_gift($id)
+{
+    if (!in_array($id, array('measure', 'retention_days', 'pretty_links'), true)) {
+        return '';
+    }
+    require_once __DIR__ . '/runtime.php';
+    $strings = gift_strings();
+    return $strings['config_tooltip_' . $id];
+}
+
+/**
  * Capture an eligible anonymous signup and its delivery return state.
  *
  * @param int $uid Geeklog UID allocated by the native signup.
