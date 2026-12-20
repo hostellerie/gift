@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.2.0 | tests/statistics.php
+ * Gift 0.3.0 | tests/statistics.php
  *
  * Integration tests for real MariaDB with a disposable database; no Geeklog bootstrap.
  *
@@ -14,8 +14,10 @@ if (PHP_SAPI !== 'cli' || !extension_loaded('mysqli')) {
 
 $dbName = getenv('GIFT_STATS_DB');
 $socket = getenv('GIFT_STATS_SOCKET');
-if (!is_string($dbName) || !preg_match('/\Agiftstats_[a-f0-9]{12}\z/D', $dbName) || !$socket) {
-    fwrite(STDERR, "Supply a fresh disposable GIFT_STATS_DB and GIFT_STATS_SOCKET.\n");
+$port = (int) getenv('GIFT_STATS_PORT');
+if (!is_string($dbName) || !preg_match('/\Agiftstats_[a-f0-9]{12}\z/D', $dbName)
+    || (!$socket && ($port < 1024 || $port > 65535))) {
+    fwrite(STDERR, "Supply a fresh disposable GIFT_STATS_DB and GIFT_STATS_SOCKET or GIFT_STATS_PORT.\n");
     exit(2);
 }
 mysqli_report(MYSQLI_REPORT_OFF);
@@ -27,8 +29,9 @@ mysqli_report(MYSQLI_REPORT_OFF);
  */
 function gift_stats_test_connect()
 {
-    global $dbName, $socket;
-    $db = new mysqli('localhost', 'root', '', $dbName, 0, $socket);
+    global $dbName, $socket, $port;
+    $db = new mysqli($socket ? 'localhost' : '127.0.0.1', 'root', (string) getenv('GIFT_STATS_PASSWORD'),
+        $dbName, $socket ? 0 : $port, $socket ? $socket : null);
     if ($db->connect_errno) {
         throw new RuntimeException('Disposable test database unavailable');
     }
@@ -134,7 +137,7 @@ require dirname(__DIR__) . '/stats.php';
 require dirname(__DIR__) . '/sql/statistics.php';
 $_TABLES = array();
 foreach (array('campaign', 'publication', 'options', 'visit', 'acquisition',
-    'retrieval', 'touch', 'return', 'stat_daily', 'stat_lifecycle', 'stat_meta') as $name) {
+    'retrieval', 'touch', 'return', 'stat_daily', 'stat_lifecycle', 'stat_meta', 'stat_touch') as $name) {
     $_TABLES['gift_' . $name] = 'qa_gift_' . $name;
 }
 $early = strtotime('2026-11-27 20:00:00 UTC');
@@ -146,7 +149,7 @@ foreach ($_SQL as $sql) {
     DB_query($sql);
 }
 // Simulate 0.1 exactly even after native 0.2 installer appends new tables.
-foreach (array('stat_daily', 'stat_lifecycle', 'stat_meta') as $newSuffix) {
+foreach (array('stat_daily', 'stat_lifecycle', 'stat_meta', 'stat_touch') as $newSuffix) {
     DB_query('DROP TABLE IF EXISTS ' . $_TABLES['gift_' . $newSuffix]);
 }
 DB_query("INSERT INTO qa_gift_publication (id,campaign_id,prefix,copy) VALUES (7,2,'fbp',''),(8,2,'nl','')");
@@ -154,10 +157,18 @@ DB_query("INSERT INTO qa_gift_visit (event_day,campaign_id,source_id,hits) VALUE
 DB_query("INSERT INTO qa_gift_acquisition (uid,source_id,captured_at,confirmed_at) VALUES (100,7,$early,$early)");
 DB_query("INSERT INTO qa_gift_retrieval (uid,campaign_id,source_id,first_at,repeats) VALUES (100,2,7,$early,3)");
 gift_stats_test_check(gift_stats_migrate() && gift_stats_migrate(), 'idempotent additive migration');
+// Exercise a populated 0.2 deployment and then its repeatable 0.3 upgrade.
+DB_query('ALTER TABLE qa_gift_stat_daily DROP attributable_visits, DROP visit_registrations, DROP visit_confirmed,
+    DROP visit_first_logins, DROP new_recipients, DROP existing_recipients');
+DB_query('ALTER TABLE qa_gift_stat_lifecycle DROP visit_day');
+gift_stats_test_check(gift_stats_upgrade_030() && gift_stats_upgrade_030(), '0.2 to 0.3 migration and safe re-run');
+
 $old = gift_stats_test_total('2026-11-28', '2026-11-28');
 gift_stats_test_check($old['landings'] === 10 && $old['registrations'] === 1 && $old['confirmed'] === 1
     && $old['confirmation_events'] === 0 && $old['first_logins'] === 0
-    && $old['unique_retrievals'] === 1 && $old['repeat_retrievals'] === 3,
+    && $old['unique_retrievals'] === 1 && $old['repeat_retrievals'] === 3
+    && $old['attributable_visits'] === 0 && $old['visit_registration_rate'] === null
+    && $old['unknown_recipients'] === 1,
     'legacy counts retained without inventing first login or confirmation date');
 
 gift_stats_test_check(gift_stats_landing(7, 2, $registered) && gift_stats_landing(8, 2, $registered)
@@ -191,6 +202,9 @@ gift_stats_test_check(count($campaignRows) === 1 && $campaignRows[0]['campaign_i
     && $channelRows[0]['confirmation_rate'] === null, 'four reports with coherent groupings and empty denominator');
 
 if (!function_exists('pcntl_fork')) {
+    if (getenv('GIFT_STATS_REQUIRE_PCNTL')) {
+        throw new RuntimeException('CI requires pcntl to verify concurrency');
+    }
     echo "SKIP concurrent retrievals; pcntl unavailable", PHP_EOL;
 } else {
     $db->close();
@@ -243,3 +257,77 @@ $check = DB_fetchArray($result);
 gift_stats_test_check((int) $check['lifecycle'] === 0 && (int) $check['legacy'] === 0 && (int) $check['retrieval'] === 0,
     'aggregate failure rolls back individual writes');
 DB_query('RENAME TABLE qa_gift_stat_backup TO qa_gift_stat_daily');
+
+$digest = str_repeat('a', 64);
+$noCohort = str_repeat('b', 64);
+$olderThanWindow = $registered - 31 * 86400;
+gift_stats_test_check(gift_stats_touch($digest, 2, 7, $registered)
+    && gift_stats_touch($digest, 2, 7, $registered + 60)
+    && gift_stats_touch($digest, 2, 8, $registered + 61)
+    && gift_stats_touch($digest, 2, 7, $registered + 62)
+    && gift_stats_touch($digest, 2, 0, $registered + 63)
+    && gift_stats_browser_known($digest, $registered + 64)
+    && !gift_stats_browser_known(str_repeat('d', 64), $registered + 64), 'cookie repeat dedupes across reference switches');
+gift_stats_test_check(gift_stats_register(201, 0, 0, $later, $digest)
+    && gift_stats_register(202, 0, 0, $later, $digest)
+    && gift_stats_confirm(201, $later + 86400)
+    && gift_stats_first_login(201, $later + 2 * 86400),
+    'one delayed registration claims the selected qualified visit once');
+$day3 = gift_stats_report('2026-12-03', '2026-12-03', 'publication');
+$byPublication = array();
+foreach ($day3 as $item) {
+    $byPublication[(int) $item['source_id']] = $item;
+}
+gift_stats_test_check($byPublication[7]['attributable_visits'] === 1
+    && $byPublication[7]['visit_registrations'] === 1 && $byPublication[7]['visit_confirmed'] === 1
+    && $byPublication[7]['visit_first_logins'] === 1 && $byPublication[7]['registrations'] === 2
+    && $byPublication[7]['visit_registration_rate'] == 100.0 && $byPublication[7]['visit_confirmation_rate'] == 100.0
+    && $byPublication[8]['attributable_visits'] === 1 && $byPublication[8]['visit_registrations'] === 0
+    && $byPublication[0]['attributable_visits'] === 0 && $byPublication[0]['visit_registrations'] === 0,
+    'true visit cohorts retain observed dates and direct does not override a tracked publication');
+gift_stats_test_check(gift_stats_touch($noCohort, 2, 7, $olderThanWindow)
+    && gift_stats_register(203, 0, 0, $registered, $noCohort), 'expired visit does not attribute a subsequent registration');
+$expired = DB_fetchArray(DB_query('SELECT COUNT(*) AS count FROM qa_gift_stat_lifecycle WHERE uid IN (202,203)'));
+gift_stats_test_check((int) $expired['count'] === 0, 'duplicate/expired account attribution has no ledger record');
+
+gift_stats_test_check(gift_stats_recipient_kind('2026-12-03 01:00:00', $later) === 1
+    && gift_stats_recipient_kind('2020-12-03 01:00:00', $later) === 2
+    && gift_stats_recipient_kind('invalid', $later) === 0
+    && gift_stats_retrieval(210, 2, 8, $later, 1)
+    && gift_stats_retrieval(210, 2, 8, $later + 3, 2)
+    && gift_stats_retrieval(211, 2, 8, $later + 4, 2), 'recipient category is fixed at the first unique delivery');
+$final = gift_stats_test_total('2026-12-04', '2026-12-04');
+gift_stats_test_check($final['new_recipients'] === 1 && $final['existing_recipients'] === 1
+    && $final['unique_retrievals'] === $final['unknown_recipients'] + 2, 'recipient split reconciles with unique counts');
+
+if (function_exists('pcntl_fork')) {
+    $race = str_repeat('c', 64);
+    gift_stats_test_check(gift_stats_touch($race, 4, 7, $registered), 'qualified visit created for concurrent claim');
+    $db->close();
+    unset($db);
+    $start = microtime(true) + 1;
+    $pids = array();
+    foreach (array(220, 221, 222) as $candidateUid) {
+        $pid = pcntl_fork();
+        if ($pid < 0) {
+            throw new RuntimeException('Cannot fork enrollment workers');
+        }
+        if (!$pid) {
+            $db = gift_stats_test_connect();
+            while (microtime(true) < $start) {
+                usleep(1000);
+            }
+            exit(gift_stats_register($candidateUid, 0, 0, $later, $race) ? 0 : 1);
+        }
+        $pids[] = $pid;
+    }
+    foreach ($pids as $pid) {
+        pcntl_waitpid($pid, $status);
+        if (!pcntl_wifexited($status) || pcntl_wexitstatus($status) !== 0) {
+            throw new RuntimeException('Concurrent enrollment failed');
+        }
+    }
+    $db = gift_stats_test_connect();
+    $n = DB_fetchArray(DB_query('SELECT COUNT(*) AS count FROM qa_gift_stat_lifecycle WHERE uid IN (220,221,222)'));
+    gift_stats_test_check((int) $n['count'] === 1, 'three concurrent accounts can claim the same visit only once');
+}

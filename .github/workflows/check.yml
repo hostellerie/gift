@@ -1,4 +1,4 @@
-# Gift 0.2.0 | .github/workflows/check.yml
+# Gift 0.3.0 | .github/workflows/check.yml
 # Development checks only; no release or deployment.
 # Copyright attribution and distribution licence are not declared in this repository.
 name: Development checks
@@ -27,6 +27,7 @@ jobs:
       - run: php tests/domain.php
       - run: php tests/auth.php
       - run: php tests/metadata.php
+      - run: php tests/admin_resources.php
       - if: matrix.php == '8.4'
         run: sh tools/build-zip.sh
       - if: matrix.php == '8.4'
@@ -34,3 +35,35 @@ jobs:
         with:
           name: gift-development-zip
           path: dist/
+
+  statistics:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: gift-ci-fixture
+          MARIADB_ROOT_HOST: '%'
+          MARIADB_DATABASE: giftstats_000000000000
+        ports:
+          - '33306:3306'
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=4s
+          --health-retries=15
+    env:
+      GIFT_STATS_DB: giftstats_000000000000
+      GIFT_STATS_PORT: '33306'
+      GIFT_STATS_PASSWORD: gift-ci-fixture
+      GIFT_STATS_REQUIRE_PCNTL: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mysqli, pcntl
+          coverage: none
+      - run: php tests/statistics.php

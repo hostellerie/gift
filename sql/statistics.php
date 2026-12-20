@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.2.0 | sql/statistics.php
+ * Gift 0.3.0 | sql/statistics.php
  *
  * MySQL/MariaDB aggregate and lifecycle schema, owned by Gift alone.
  *
@@ -32,6 +32,12 @@ function gift_stats_install_sql($retry = false)
             repeat_retrievals BIGINT UNSIGNED NOT NULL DEFAULT 0,
             confirmation_events BIGINT UNSIGNED NOT NULL DEFAULT 0,
             first_login_events BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            attributable_visits BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            visit_registrations BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            visit_confirmed BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            visit_first_logins BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            new_recipients BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            existing_recipients BIGINT UNSIGNED NOT NULL DEFAULT 0,
             PRIMARY KEY (event_day,campaign_id,source_id)
         ) ENGINE=InnoDB",
         "$create{$_TABLES['gift_stat_lifecycle']} (
@@ -39,6 +45,7 @@ function gift_stats_install_sql($retry = false)
             campaign_id INT UNSIGNED NOT NULL,
             source_id BIGINT UNSIGNED NOT NULL,
             cohort_day DATE NOT NULL,
+            visit_day DATE NULL,
             registered_at BIGINT NOT NULL,
             confirmed_at BIGINT NULL,
             first_login_at BIGINT NULL,
@@ -153,4 +160,68 @@ function gift_stats_migrate()
     }
     return gift_stats_finish(gift_stats_import_acquisitions() && gift_stats_import_usage()
         && DB_query("UPDATE {$_TABLES['gift_stat_meta']} SET seeded=1 WHERE id=1", 1) !== false);
+}
+
+/**
+ * Build the schema for individual expiring visits; daily totals live elsewhere.
+ *
+ * @param bool $retry Permit already-created tables when a migration is resumed.
+ * @return string MySQL/MariaDB CREATE TABLE statement.
+ */
+function gift_stats_touch_sql($retry)
+{
+    global $_TABLES;
+    return 'CREATE TABLE ' . ($retry ? 'IF NOT EXISTS ' : '') . $_TABLES['gift_stat_touch'] . " (
+        token_hash CHAR(64) NOT NULL,
+        campaign_id INT UNSIGNED NOT NULL,
+        source_id BIGINT UNSIGNED NOT NULL,
+        visit_day DATE NOT NULL,
+        expires_at BIGINT NOT NULL,
+        claimed TINYINT UNSIGNED NOT NULL DEFAULT 0,
+        PRIMARY KEY (token_hash,campaign_id,source_id),
+        KEY gift_stat_touch_expiry (expires_at)
+    ) ENGINE=InnoDB";
+}
+
+/**
+ * Add missing 0.3 fields idempotently; old counters remain unchanged.
+ *
+ * The native upgrade caller serializes DDL and only writes the version after
+ * all requested upgrades succeed. Historical visits cannot be reconstructed.
+ *
+ * @return bool True if every additive change is present.
+ */
+function gift_stats_upgrade_030()
+{
+    global $_TABLES;
+    if (DB_query(gift_stats_touch_sql(true), 1) === false) {
+        return false;
+    }
+    $maps = array(
+        'gift_stat_daily' => array_fill_keys(array('attributable_visits', 'visit_registrations',
+            'visit_confirmed', 'visit_first_logins', 'new_recipients', 'existing_recipients'),
+            'BIGINT UNSIGNED NOT NULL DEFAULT 0'),
+        'gift_stat_lifecycle' => array('visit_day' => 'DATE NULL'),
+    );
+    foreach ($maps as $key => $columns) {
+        $table = $_TABLES[$key];
+        $result = DB_query("SELECT COLUMN_NAME FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=" . gift_sql($table), 1);
+        if ($result === false) {
+            return false;
+        }
+        while ($row = DB_fetchArray($result, false)) {
+            unset($columns[$row['COLUMN_NAME']]);
+        }
+        if ($columns) {
+            $alter = array();
+            foreach ($columns as $column => $type) {
+                $alter[] = "ADD COLUMN $column $type";
+            }
+            if (DB_query("ALTER TABLE $table " . implode(', ', $alter), 1) === false) {
+                return false;
+            }
+        }
+    }
+    return true;
 }

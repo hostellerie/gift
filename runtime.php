@@ -176,7 +176,7 @@ function gift_touch($now)
 }
 
 /**
- * Count one eligible landing request and remember its last eligible source for 30 days.
+ * Count a landing and issue one qualifying first-party acquisition window per source.
  *
  * @param array $options Site measurement settings.
  * @param array $offer Resolved campaign and publication.
@@ -198,36 +198,36 @@ function gift_record_landing($options, $offer, $now, $anonymous)
     $cid = (int) $offer['campaign']['id'];
     $source = $offer['source'] ? (int) $offer['source']['id'] : 0;
     gift_stats_landing($source, $cid, $now);
-    if (!$anonymous || ($source === 0 && gift_touch($now))) {
+    if (!$anonymous) {
         return;
     }
-    $bytes = false;
+    $name = gift_cookie_name();
+    $previous = isset($_COOKIE[$name]) && is_string($_COOKIE[$name])
+        && preg_match('/\A[0-9a-f]{48}\z/D', $_COOKIE[$name]) ? $_COOKIE[$name] : null;
     try {
-        if (function_exists('random_bytes')) {
-            $bytes = random_bytes(24);
-        } elseif (function_exists('openssl_random_pseudo_bytes')) {
-            $bytes = openssl_random_pseudo_bytes(24, $strong);
-            if (!$strong) {
-                $bytes = false;
+        if ($previous !== null && gift_stats_browser_known(hash('sha256', $previous), $now)) {
+            $token = $previous;
+        } else {
+            $bytes = function_exists('random_bytes') ? random_bytes(24) : false;
+            if ($bytes === false && function_exists('openssl_random_pseudo_bytes')) {
+                $bytes = openssl_random_pseudo_bytes(24, $strong);
+                if (!$strong) {
+                    return;
+                }
             }
+            if ($bytes === false) {
+                return;
+            }
+            $token = bin2hex($bytes);
         }
     } catch (Exception $error) {
         return;
     }
-    if ($bytes === false) {
-        return;
-    }
-    $token = bin2hex($bytes);
-    $hash = gift_sql(hash('sha256', $token));
-    $expiry = $now + 2592000;
-    DB_query("INSERT INTO {$_TABLES['gift_touch']} (token_hash, source_id, campaign_id, expires_at)
-        VALUES ($hash, $source, $cid, $expiry)", 1);
-    if (!DB_error()) {
-        $path = parse_url($_CONF['site_url'], PHP_URL_PATH);
-        $path = is_string($path) && $path !== '' ? rtrim($path, '/') . '/' : '/';
-        $secure = parse_url($_CONF['site_url'], PHP_URL_SCHEME) === 'https';
-        // setcookie's options array (SameSite) is unavailable on PHP 5.6.
-        setcookie(gift_cookie_name(), $token, $expiry, $path, '', $secure, true);
+    $path = parse_url($_CONF['site_url'], PHP_URL_PATH);
+    $path = is_string($path) && $path !== '' ? rtrim($path, '/') . '/' : '/';
+    $secure = parse_url($_CONF['site_url'], PHP_URL_SCHEME) === 'https';
+    if (setcookie($name, $token, $now + 2592000, $path, '', $secure, true)) {
+        gift_stats_touch(hash('sha256', $token), $cid, $source, $now);
     }
 }
 
@@ -250,12 +250,7 @@ function gift_capture_registration($uid)
     if (!$touch) {
         return;
     }
-    $source = (int) $touch['source_id'];
-    if (!gift_stats_register($uid, $source, (int) $touch['campaign_id'], $time)) {
-        return;
-    }
-    $hash = gift_sql($touch['token_hash']);
-    DB_query("DELETE FROM {$_TABLES['gift_touch']} WHERE token_hash = $hash", 1);
+    gift_stats_register($uid, $touch['source_id'], $touch['campaign_id'], $time, $touch['token_hash']);
 }
 
 /**
@@ -324,7 +319,10 @@ function gift_record_retrieval($options, $offer, $uid, $now)
     gift_confirm_registration((int) $uid);
     $cid = (int) $offer['campaign']['id'];
     $source = $offer['source'] ? (int) $offer['source']['id'] : 0;
-    gift_stats_retrieval((int) $uid, $cid, $source, $now);
+    global $_TABLES;
+    $regdate = DB_getItem($_TABLES['users'], 'regdate', 'uid = ' . (int) $uid);
+    $memberKind = gift_stats_recipient_kind($regdate, $now);
+    gift_stats_retrieval((int) $uid, $cid, $source, $now, $memberKind);
 }
 
 /**

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.2.0 | stats.php
+ * Gift 0.3.0 | stats.php
  *
  * Atomic MySQL/MariaDB measurement and site-local, anonymous aggregate reports.
  *
@@ -49,7 +49,9 @@ function gift_stats_bump($day, $campaignId, $sourceId, $metric, $count = 1, $sec
 {
     global $_TABLES;
     $metrics = array('landings', 'registrations', 'confirmed', 'first_logins',
-        'unique_retrievals', 'repeat_retrievals', 'confirmation_events', 'first_login_events');
+        'unique_retrievals', 'repeat_retrievals', 'confirmation_events', 'first_login_events',
+        'attributable_visits', 'visit_registrations', 'visit_confirmed', 'visit_first_logins',
+        'new_recipients', 'existing_recipients');
     if (!in_array($metric, $metrics, true) || ($second !== null
         && ($second === $metric || !in_array($second, $metrics, true)))) {
         return false;
@@ -106,9 +108,10 @@ function gift_stats_landing($sourceId, $campaignId, $now)
  * @param int|string $sourceId Tracked publication or direct zero.
  * @param int|string $campaignId Campaign shown at acquisition; zero if unknown.
  * @param int $now Unix timestamp of native registration.
+ * @param string|null $tokenHash Browser touch digest for atomic cohort attribution.
  * @return bool True on committed write or already captured account.
  */
-function gift_stats_register($uid, $sourceId, $campaignId, $now)
+function gift_stats_register($uid, $sourceId, $campaignId, $now, $tokenHash = null)
 {
     global $_TABLES;
     $uid = gift_stats_id($uid);
@@ -118,10 +121,40 @@ function gift_stats_register($uid, $sourceId, $campaignId, $now)
     if ($uid === '0' || $uid === '1' || DB_query('START TRANSACTION', 1) === false) {
         return false;
     }
+    $visitDay = null;
+    $token = 'NULL';
+    if ($tokenHash !== null) {
+        if (!is_string($tokenHash) || !preg_match('/\A[a-f0-9]{64}\z/D', $tokenHash)) {
+            return gift_stats_finish(false);
+        }
+        $token = gift_sql($tokenHash);
+        $touch = DB_query("SELECT source_id,campaign_id FROM {$_TABLES['gift_touch']}
+            WHERE token_hash=$token AND expires_at>$now FOR UPDATE", 1);
+        if ($touch === false) {
+            return gift_stats_finish(false);
+        }
+        $selected = DB_fetchArray($touch, false);
+        if (!$selected) {
+            return gift_stats_finish(true);
+        }
+        $source = gift_stats_id($selected['source_id']);
+        $cid = gift_stats_id($selected['campaign_id']);
+        $result = DB_query("SELECT visit_day,claimed FROM {$_TABLES['gift_stat_touch']}
+            WHERE token_hash=$token AND campaign_id=$cid AND source_id=$source AND expires_at>$now FOR UPDATE", 1);
+        if ($result === false) {
+            return gift_stats_finish(false);
+        }
+        $known = DB_fetchArray($result, false);
+        if ($known && (int) $known['claimed']) {
+            return gift_stats_finish(true);
+        }
+        $visitDay = $known ? $known['visit_day'] : null; // Any legacy touch has no attributable visit cohort.
+    }
+    $visit = $visitDay === null ? 'NULL' : gift_sql($visitDay);
     // The only ignored conflict for these sanitized values is the account primary key.
     $insert = DB_query("INSERT IGNORE INTO {$_TABLES['gift_stat_lifecycle']}
-        (uid,campaign_id,source_id,registered_at,cohort_day)
-        VALUES ($uid,$cid,$source,$now," . gift_sql(gift_stats_day($now)) . ')', 1);
+        (uid,campaign_id,source_id,registered_at,cohort_day,visit_day)
+        VALUES ($uid,$cid,$source,$now," . gift_sql(gift_stats_day($now)) . ",$visit)", 1);
     if ($insert === false) {
         return gift_stats_finish(false);
     }
@@ -130,8 +163,25 @@ function gift_stats_register($uid, $sourceId, $campaignId, $now)
     }
     $legacy = DB_query("INSERT INTO {$_TABLES['gift_acquisition']} (uid,source_id,captured_at)
         VALUES ($uid,$source,$now) ON DUPLICATE KEY UPDATE uid=uid", 1);
-    return gift_stats_finish($legacy !== false
-        && gift_stats_bump(gift_stats_day($now), $cid, $source, 'registrations'));
+    $today = gift_stats_day($now);
+    $ok = $legacy !== false;
+    if ($ok && $visitDay !== null) {
+        $ok = DB_query("UPDATE {$_TABLES['gift_stat_touch']} SET claimed=1
+            WHERE token_hash=$token AND campaign_id=$cid AND source_id=$source", 1) !== false;
+    }
+    if ($ok && $visitDay === $today) {
+        $ok = gift_stats_bump($today, $cid, $source, 'registrations', 1, 'visit_registrations');
+    } else {
+        // Acquire cohort and event day in chronological order to match delayed updates.
+        if ($ok && $visitDay !== null) {
+            $ok = gift_stats_bump($visitDay, $cid, $source, 'visit_registrations');
+        }
+        $ok = $ok && gift_stats_bump($today, $cid, $source, 'registrations');
+    }
+    if ($ok && $tokenHash !== null) {
+        $ok = DB_query("DELETE FROM {$_TABLES['gift_touch']} WHERE token_hash=$token", 1) !== false;
+    }
+    return gift_stats_finish($ok);
 }
 
 /**
@@ -173,12 +223,22 @@ function gift_stats_lifecycle_event($uid, $now, $confirmed)
     if ($write === false) {
         return gift_stats_finish(false);
     }
-    if ($row['cohort_day'] === $day) {
-        return gift_stats_finish(gift_stats_bump($day, $row['campaign_id'], $row['source_id'], $metric, 1, $event));
+    $dates = array();
+    $dates[$row['cohort_day']] = array($metric);
+    $dates[$day][] = $event;
+    if ($row['visit_day'] !== null) {
+        $dates[$row['visit_day']][] = $confirmed ? 'visit_confirmed' : 'visit_first_logins';
     }
-    // All lifecycle writers acquire daily aggregate rows in chronological order.
-    return gift_stats_finish(gift_stats_bump($row['cohort_day'], $row['campaign_id'], $row['source_id'], $metric)
-        && gift_stats_bump($day, $row['campaign_id'], $row['source_id'], $event));
+    // Consistent row-lock ordering even when a conversion crosses three reporting dates.
+    ksort($dates);
+    foreach ($dates as $localDate => $measures) {
+        foreach ($measures as $measure) {
+            if (!gift_stats_bump($localDate, $row['campaign_id'], $row['source_id'], $measure)) {
+                return gift_stats_finish(false);
+            }
+        }
+    }
+    return gift_stats_finish(true);
 }
 
 /**
@@ -216,9 +276,10 @@ function gift_stats_first_login($uid, $now)
  * @param int|string $campaignId Campaign delivered.
  * @param int|string $sourceId Publication used for this request or direct zero.
  * @param int $now Unix timestamp.
+ * @param int $memberKind 0 unknown, 1 new native account, 2 existing native account.
  * @return bool True on successful commit.
  */
-function gift_stats_retrieval($uid, $campaignId, $sourceId, $now)
+function gift_stats_retrieval($uid, $campaignId, $sourceId, $now, $memberKind = 0)
 {
     global $_TABLES;
     $uid = gift_stats_id($uid);
@@ -228,8 +289,9 @@ function gift_stats_retrieval($uid, $campaignId, $sourceId, $now)
     if ($uid === '0' || $uid === '1' || $cid === '0' || DB_query('START TRANSACTION', 1) === false) {
         return false;
     }
+    $memberKind = in_array($memberKind, array(1, 2), true) ? $memberKind : 0;
     $insert = DB_query("INSERT INTO {$_TABLES['gift_retrieval']}
-        (uid,campaign_id,source_id,member_kind,first_at) VALUES ($uid,$cid,$source,0,$now)
+        (uid,campaign_id,source_id,member_kind,first_at) VALUES ($uid,$cid,$source,$memberKind,$now)
         ON DUPLICATE KEY UPDATE repeats=repeats+1", 1);
     if ($insert === false) {
         return gift_stats_finish(false);
@@ -240,7 +302,9 @@ function gift_stats_retrieval($uid, $campaignId, $sourceId, $now)
         return gift_stats_finish(false);
     }
     $metric = $changed === 1 ? 'unique_retrievals' : 'repeat_retrievals';
-    return gift_stats_finish(gift_stats_bump(gift_stats_day($now), $cid, $source, $metric));
+    $split = $changed !== 1 || $memberKind === 0 ? null
+        : ($memberKind === 1 ? 'new_recipients' : 'existing_recipients');
+    return gift_stats_finish(gift_stats_bump(gift_stats_day($now), $cid, $source, $metric, 1, $split));
 }
 
 /**
@@ -255,7 +319,9 @@ function gift_stats_prune($options, $now)
     global $_TABLES;
     $days = min(365, max(30, (int) $options['retention_days']));
     $cutoff = (int) $now - 86400 * $days;
-    return DB_query("DELETE FROM {$_TABLES['gift_stat_lifecycle']} WHERE registered_at < $cutoff", 1) !== false;
+    $now = (int) $now;
+    return DB_query("DELETE FROM {$_TABLES['gift_stat_lifecycle']} WHERE registered_at < $cutoff", 1) !== false
+        && DB_query("DELETE FROM {$_TABLES['gift_stat_touch']} WHERE expires_at <= $now", 1) !== false;
 }
 
 /**
@@ -310,11 +376,20 @@ function gift_stats_report($from, $to, $group)
     }
     list($campaign, $source, $channel, $groups) = $dims[$group];
     $join = $group === 'channel' ? " LEFT JOIN {$_TABLES['gift_publication']} p ON p.id=a.source_id" : '';
+    $extra = array('attributable_visits', 'visit_registrations', 'visit_confirmed',
+        'visit_first_logins', 'new_recipients', 'existing_recipients');
+    $has030 = !function_exists('gift_schema_has_030') || gift_schema_has_030();
+    $sums = array();
+    foreach ($extra as $name) {
+        $sums[] = ($has030 ? "SUM(a.$name)" : '0') . " AS $name";
+    }
+    $extraFields = implode(',', $sums);
     $result = DB_query("SELECT $campaign AS campaign_id,$source AS source_id,$channel AS channel,
         SUM(a.landings) AS landings,SUM(a.registrations) AS registrations,
         SUM(a.confirmed) AS confirmed,SUM(a.first_logins) AS first_logins,
         SUM(a.unique_retrievals) AS unique_retrievals,SUM(a.repeat_retrievals) AS repeat_retrievals,
-        SUM(a.confirmation_events) AS confirmation_events,SUM(a.first_login_events) AS first_login_events
+        SUM(a.confirmation_events) AS confirmation_events,SUM(a.first_login_events) AS first_login_events,
+        $extraFields
         FROM {$_TABLES['gift_stat_daily']} a$join WHERE a.event_day BETWEEN "
         . gift_sql($from) . ' AND ' . gift_sql($to) . $groups
         . ' ORDER BY campaign_id,source_id,channel', 1);
@@ -322,15 +397,122 @@ function gift_stats_report($from, $to, $group)
     if ($result !== false) {
         while ($row = DB_fetchArray($result, false)) {
             foreach (array('landings', 'registrations', 'confirmed', 'first_logins', 'unique_retrievals',
-                'repeat_retrievals', 'confirmation_events', 'first_login_events') as $key) {
+                'repeat_retrievals', 'confirmation_events', 'first_login_events', 'attributable_visits',
+                'visit_registrations', 'visit_confirmed', 'visit_first_logins', 'new_recipients', 'existing_recipients') as $key) {
                 $row[$key] = (int) $row[$key];
             }
             $row['confirmation_rate'] = $row['registrations'] > 0
                 ? 100.0 * $row['confirmed'] / $row['registrations'] : null;
             $row['first_login_rate'] = $row['registrations'] > 0
                 ? 100.0 * $row['first_logins'] / $row['registrations'] : null;
+            $row['unknown_recipients'] = $row['unique_retrievals'] - $row['new_recipients'] - $row['existing_recipients'];
+            $row['visit_registration_rate'] = $row['attributable_visits'] > 0
+                ? 100.0 * $row['visit_registrations'] / $row['attributable_visits'] : null;
+            $row['visit_confirmation_rate'] = $row['attributable_visits'] > 0
+                ? 100.0 * $row['visit_confirmed'] / $row['attributable_visits'] : null;
             $rows[] = $row;
         }
     }
     return $rows;
+}
+
+/**
+ * Record a qualified visit only when the browser presents an established first-party cookie.
+ *
+ * Each cookie/campaign/source combination starts at most one 30-day cohort.
+ * A direct hit must never overwrite an active tracked selection.
+ *
+ * @param string $tokenHash Digest of the established browser token.
+ * @param int|string $campaignId Actual campaign rendered.
+ * @param int|string $sourceId Actual reference resolved, or zero for direct.
+ * @param int $now When the qualifying visit occurred.
+ * @return bool True upon commit.
+ */
+function gift_stats_touch($tokenHash, $campaignId, $sourceId, $now)
+{
+    global $_TABLES;
+    if (!is_string($tokenHash) || !preg_match('/\A[a-f0-9]{64}\z/D', $tokenHash)) {
+        return false;
+    }
+    $key = gift_sql($tokenHash);
+    $cid = gift_stats_id($campaignId);
+    $source = gift_stats_id($sourceId);
+    $now = (int) $now;
+    $end = $now + 2592000;
+    if ($cid === '0' || DB_query('START TRANSACTION', 1) === false) {
+        return false;
+    }
+    // The selector holds the first row lock for all writes associated with this cookie.
+    if (DB_query("INSERT INTO {$_TABLES['gift_touch']} (token_hash,source_id,campaign_id,expires_at)
+        VALUES ($key,$source,$cid,$end) ON DUPLICATE KEY UPDATE token_hash=token_hash", 1) === false) {
+        return gift_stats_finish(false);
+    }
+    $selector = DB_query("SELECT source_id,expires_at FROM {$_TABLES['gift_touch']} WHERE token_hash=$key FOR UPDATE", 1);
+    $selected = $selector ? DB_fetchArray($selector, false) : false;
+    if (!$selected) {
+        return gift_stats_finish(false);
+    }
+    if ($source === '0' && (int) $selected['source_id'] > 0 && (int) $selected['expires_at'] > $now) {
+        return gift_stats_finish(true);
+    }
+    $window = DB_query("SELECT expires_at FROM {$_TABLES['gift_stat_touch']}
+        WHERE token_hash=$key AND campaign_id=$cid AND source_id=$source FOR UPDATE", 1);
+    if ($window === false) {
+        return gift_stats_finish(false);
+    }
+    $row = DB_fetchArray($window, false);
+    if ($row && (int) $row['expires_at'] > $now) {
+        $end = (int) $row['expires_at'];
+    } else {
+        $day = gift_stats_day($now);
+        $sqlDay = gift_sql($day);
+        if (DB_query("INSERT INTO {$_TABLES['gift_stat_touch']}
+            (token_hash,campaign_id,source_id,visit_day,expires_at,claimed)
+            VALUES ($key,$cid,$source,$sqlDay,$end,0)
+            ON DUPLICATE KEY UPDATE visit_day=$sqlDay,expires_at=$end,claimed=0", 1) === false
+            || !gift_stats_bump($day, $cid, $source, 'attributable_visits')) {
+            return gift_stats_finish(false);
+        }
+    }
+    return gift_stats_finish(DB_query("UPDATE {$_TABLES['gift_touch']}
+        SET source_id=$source,campaign_id=$cid,expires_at=$end WHERE token_hash=$key", 1) !== false);
+}
+
+/**
+ * Classify a unique recipient by the measured age of the native Geeklog account.
+ *
+ * @param mixed $regdate Native Geeklog registration date in site time.
+ * @param int $now Actual first delivery instant.
+ * @return int 0 unknown, 1 under 30 days since native registration, 2 existing.
+ */
+function gift_stats_recipient_kind($regdate, $now)
+{
+    if (!is_string($regdate)) {
+        return 0;
+    }
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $regdate, gift_timezone());
+    if (!$date || $date->format('Y-m-d H:i:s') !== $regdate || $date->getTimestamp() > (int) $now) {
+        return 0;
+    }
+    return (int) $now - $date->getTimestamp() < 2592000 ? 1 : 2;
+}
+
+/**
+ * Check that an expiring browser token was issued by this installation.
+ *
+ * @param string $tokenHash Browser ID digest; never used for account access.
+ * @param int $now Unix timestamp of the current visit.
+ * @return bool True if a legacy or 0.3 cookie association remains unexpired.
+ */
+function gift_stats_browser_known($tokenHash, $now)
+{
+    global $_TABLES;
+    if (!is_string($tokenHash) || !preg_match('/\A[a-f0-9]{64}\z/D', $tokenHash)) {
+        return false;
+    }
+    $key = gift_sql($tokenHash);
+    $now = (int) $now;
+    $result = DB_query("SELECT 1 FROM {$_TABLES['gift_touch']} WHERE token_hash=$key AND expires_at>$now
+        UNION ALL SELECT 1 FROM {$_TABLES['gift_stat_touch']} WHERE token_hash=$key AND expires_at>$now LIMIT 1", 1);
+    return $result !== false && (bool) DB_fetchArray($result, false);
 }
