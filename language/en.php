@@ -123,7 +123,7 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'feedback_label' => 'Optional feedback link label',
     'feedback_url' => 'Optional feedback link URL',
     'presentation_help' => 'Leave optional text blank to use the defaults. The feedback link is separate from the gift download.',
-    'presentation_invalid' => 'The presentation was not saved. Check the layout and palette, subtitle (up to 220 characters), action and feedback labels (up to 80 each), and the complete HTTP(S) feedback URL.',
+    'presentation_invalid' => 'The presentation was not saved. Check the layout and palette, subtitle (220 characters), image alternative (180), action and feedback labels (80 each), thank-you message (300), and the complete HTTP(S) feedback URL.',
     'help_setup' => '1. Prepare files and general settings',
     'help_setup_body' => 'In Files, upload a resource to the private library. Gift never publishes its storage directory. The Configuration tab opens native Geeklog settings for measurement, retention and short links. Keep portable links until your server handles the short routes.',
     'help_create' => '2. Create and preview a campaign',
@@ -149,4 +149,6 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'config_tooltip_measure' => 'Enable Gift statistics only when appropriate for your site privacy settings. Disabling measurement does not disable campaigns or downloads.',
     'config_tooltip_retention_days' => 'Number of days to keep individual activity records, from 30 to 365. Aggregate results are retained separately.',
     'config_tooltip_pretty_links' => 'Enable human-readable Gift URLs only after your web server handles them. Portable URLs remain available.',
+    'image_alt' => 'Optional hero image alternative text',
+    'thank_you' => 'Optional message after requesting a download',
 );

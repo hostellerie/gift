@@ -123,7 +123,7 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'feedback_label' => 'Libellé facultatif du lien de retour',
     'feedback_url' => 'URL facultative du lien de retour',
     'presentation_help' => 'Laissez les textes facultatifs vides pour utiliser les valeurs par défaut. Le lien de retour est indépendant du téléchargement du cadeau.',
-    'presentation_invalid' => 'Présentation non enregistrée. Vérifiez la mise en page, la palette, le sous-titre (220 caractères maximum), les libellés d’action et de retour (80 chacun) et l’URL complète HTTP(S) du lien de retour.',
+    'presentation_invalid' => 'Présentation non enregistrée. Vérifiez la mise en page, la palette, le sous-titre (220 caractères maximum), le texte alternatif (180), les libellés d’action et de retour (80 chacun), le remerciement (300) et l’URL complète HTTP(S) du lien de retour.',
     'help_setup' => '1. Préparer les fichiers et les réglages généraux',
     'help_setup_body' => 'Dans Fichiers, téléversez une ressource dans la bibliothèque privée. Gift ne publie pas son répertoire de stockage. L’onglet Configuration ouvre les réglages natifs Geeklog de mesure, de conservation et de liens courts. Gardez les liens de secours tant que le serveur ne traite pas les liens courts.',
     'help_create' => '2. Créer et prévisualiser une campagne',
@@ -149,4 +149,6 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'config_tooltip_measure' => 'Activez les statistiques Gift uniquement si les règles de confidentialité du site le permettent. Désactiver la mesure ne désactive ni les campagnes ni les téléchargements.',
     'config_tooltip_retention_days' => 'Nombre de jours de conservation des événements individuels, de 30 à 365. Les résultats agrégés sont conservés séparément.',
     'config_tooltip_pretty_links' => 'Activez les liens Gift lisibles uniquement lorsque votre serveur sait les traiter. Les liens de secours restent disponibles.',
+    'image_alt' => 'Texte alternatif facultatif de l’image principale',
+    'thank_you' => 'Message facultatif après la demande de téléchargement',
 );

@@ -135,7 +135,7 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
         <?php if (isset($formErrors['presentation'])): ?><p role="alert"><?= gift_h($t['presentation_invalid']) ?></p><?php endif; ?>
         <?= gift_admin_select($t['design'], 'design', array('minimal' => $t['design_minimal'], 'editorial' => $t['design_editorial'], 'marketing' => $t['design_marketing']), $campaignForm['design'], $formErrors, $t['invalid_value']) ?>
         <?= gift_admin_select($t['palette'], 'palette', array('slate' => $t['palette_slate'], 'teal' => $t['palette_teal'], 'indigo' => $t['palette_indigo']), $campaignForm['palette'], $formErrors, $t['invalid_value']) ?>
-        <?php foreach (array('subtitle', 'cta_guests', 'cta_members', 'feedback_label', 'feedback_url') as $field): ?>
+        <?php foreach (array('subtitle', 'image_alt', 'cta_guests', 'cta_members', 'thank_you', 'feedback_label', 'feedback_url') as $field): ?>
         <?= gift_admin_field($t[$field], $field, $campaignForm[$field], $field === 'feedback_url' ? 'url' : 'text', $formErrors, $t['invalid_value']) ?>
         <?php endforeach; ?>
         <p><?= gift_h($t['presentation_help']) ?></p>

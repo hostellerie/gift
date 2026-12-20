@@ -147,7 +147,7 @@ function gift_admin_save_campaign($id, array $input, array $states, array &$erro
         $errors['resources'] = true;
     }
     $presentation = null;
-    $presentationFields = array('design','palette','subtitle','cta_guests','cta_members','feedback_label','feedback_url');
+    $presentationFields = array('design','palette','subtitle','cta_guests','cta_members','feedback_label','feedback_url','image_alt','thank_you');
     $provided = array_intersect($presentationFields, array_keys($input));
     if ($provided) {
         if (!gift_presentation_sql_available()) {
