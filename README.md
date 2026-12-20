@@ -114,9 +114,9 @@ qualifying the same concurrency and native-upgrade scenarios. Wait for a
 target installation to require it before taking on a second driver.
 
 Run the native upgrade on **each** site after updating shared files. Where
-only the previous 0.2 schema is present, Gift keeps the gift/navigation
-flows available while qualifying the site independently; the new cohort
-instrumentation is not backfilled over that transition. Do not bypass the
+only the previous 0.2 schema is present, Gift keeps protected delivery, account return and existing reports available.
+Measurement pauses on that site until its native upgrade; the pause is not
+backfilled. Do not bypass the
 site-level upgrade screen. An unsupported version or incomplete schema is
 not treated as current. Table names use the site prefix; private files,
 settings and cookies are isolated by site identity. A site URL change can
