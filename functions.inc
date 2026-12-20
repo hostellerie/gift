@@ -38,7 +38,7 @@ function plugin_chkVersion_gift()
 function plugin_upgrade_gift()
 {
     require_once __DIR__ . '/upgrade.php';
-    return gift_upgrade_020();
+    return gift_upgrade_030();
 }
 
 /**
@@ -137,15 +137,13 @@ function plugin_user_delete_gift($uid)
     global $_TABLES;
     require_once __DIR__ . '/runtime.php';
     $uid = (int) $uid;
-    if ($uid <= 1) {
+    if ($uid <= 1 || !gift_enabled()) {
         return;
     }
     DB_query("DELETE FROM {$_TABLES['gift_acquisition']} WHERE uid = $uid", 1);
     DB_query("DELETE FROM {$_TABLES['gift_retrieval']} WHERE uid = $uid", 1);
-    if (gift_enabled()) {
-        DB_query("DELETE FROM {$_TABLES['gift_return']} WHERE uid = $uid", 1);
-        gift_stats_forget($uid);
-    }
+    DB_query("DELETE FROM {$_TABLES['gift_return']} WHERE uid = $uid", 1);
+    gift_stats_forget($uid);
 }
 
 /**
@@ -157,7 +155,10 @@ function plugin_runScheduledTask_gift()
 {
     require_once __DIR__ . '/runtime.php';
     $options = gift_options();
-    if ($options) {
+    if ($options && gift_schema_has_030()) {
         gift_prune($options, time());
+    } elseif ($options) {
+        require_once __DIR__ . '/auth.php';
+        gift_auth_prune();
     }
 }

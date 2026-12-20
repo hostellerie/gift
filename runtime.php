@@ -13,21 +13,104 @@ require_once __DIR__ . '/domain.php';
 require_once __DIR__ . '/stats.php';
 
 /**
- * Fail closed when disabled or not installed.
+ * Read the active installation's exact schema readiness without running repairs.
  *
- * @return bool
+ * Shared source may serve a verified 0.2 installation for protected gifts and
+ * continuation while it awaits native upgrade. Only verified 0.3 allows new
+ * measurements. Older, newer or incomplete data fails closed.
+ *
+ * @return string 'current', 'legacy' or 'unavailable'.
+ */
+function gift_schema_state()
+{
+    global $_PLUGINS, $_TABLES, $_DB_dbms, $_DB_name, $_CONF;
+    static $readiness = array();
+    if ($_DB_dbms !== 'mysql' || !is_array($_PLUGINS) || !in_array('gift', $_PLUGINS, true)
+        || empty($_TABLES['plugins'])) {
+        return 'unavailable';
+    }
+    $key = $_DB_name . '|' . $_TABLES['plugins'] . '|' . $_CONF['site_url'];
+    if (isset($readiness[$key])) {
+        return $readiness[$key];
+    }
+    $readiness[$key] = 'unavailable';
+    $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'");
+    if ($version !== '0.2.0' && $version !== '0.3.0') {
+        return $readiness[$key];
+    }
+
+    if (gift_schema_columns_present($version)) {
+        $readiness[$key] = $version === '0.3.0' ? 'current' : 'legacy';
+    }
+    return $readiness[$key];
+}
+
+/**
+ * Validate structure through metadata only, avoiding SQL against absent tables.
+ *
+ * @param string $version Supported persisted version to check ('0.2.0' or '0.3.0').
+ * @return bool Whether every required column in the mapped site schema exists.
+ */
+function gift_schema_columns_present($version)
+{
+    global $_TABLES;
+    if ($version !== '0.2.0' && $version !== '0.3.0') {
+        return false;
+    }
+    $columns = array(
+        'gift_campaign' => array('id', 'state', 'resources'),
+        'gift_publication' => array('id', 'campaign_id', 'enabled'),
+        'gift_options' => array('id', 'current_id'),
+        'gift_acquisition' => array('uid', 'captured_at', 'confirmed_at'),
+        'gift_retrieval' => array('uid', 'campaign_id', 'first_at'),
+        'gift_return' => array('uid', 'reference', 'expires_at'),
+        'gift_touch' => array('token_hash', 'source_id', 'campaign_id', 'expires_at'),
+        'gift_visit' => array('event_day', 'source_id', 'campaign_id'),
+        'gift_stat_daily' => array('event_day', 'campaign_id', 'source_id'),
+        'gift_stat_lifecycle' => array('uid', 'campaign_id', 'source_id'),
+        'gift_stat_meta' => array('id', 'seeded'),
+    );
+    if ($version === '0.3.0') {
+        $columns['gift_stat_daily'] = array_merge($columns['gift_stat_daily'], array(
+            'attributable_visits', 'visit_registrations', 'visit_confirmed', 'visit_first_logins',
+            'new_recipients', 'existing_recipients',
+        ));
+        $columns['gift_stat_lifecycle'][] = 'visit_day';
+        $columns['gift_stat_touch'] = array('token_hash', 'campaign_id', 'source_id', 'visit_day', 'expires_at', 'claimed');
+    }
+    $conditions = array();
+    $required = 0;
+    foreach ($columns as $table => $fields) {
+        if (empty($_TABLES[$table])) {
+            return false;
+        }
+        $conditions[] = '(TABLE_NAME=' . gift_sql($_TABLES[$table]) . ' AND COLUMN_NAME IN ('
+            . implode(',', array_map('gift_sql', $fields)) . '))';
+        $required += count($fields);
+    }
+    $check = gift_row('SELECT COUNT(*) AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ('
+        . implode(' OR ', $conditions) . ')');
+    return $check && (int) $check['found'] === $required;
+}
+
+/**
+ * Allow only current installations or the documented 0.2 compatibility window.
+ *
+ * @return bool Whether existing protected delivery and account flow are safe.
  */
 function gift_enabled()
 {
-    global $_PLUGINS, $_TABLES;
-    static $ready;
-    if (!is_array($_PLUGINS) || !in_array('gift', $_PLUGINS, true)) {
-        return false;
-    }
-    if ($ready === null) {
-        $ready = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'") === '0.2.0';
-    }
-    return $ready;
+    return gift_schema_state() !== 'unavailable';
+}
+
+/**
+ * Require the 0.3 version and its actual structural additions before measurement.
+ *
+ * @return bool Whether 0.3-only statistics may run on this installation.
+ */
+function gift_schema_has_030()
+{
+    return gift_schema_state() === 'current';
 }
 
 /**
@@ -152,7 +235,7 @@ function gift_cookie_name()
  */
 function gift_measures($options)
 {
-    return !empty($options['measure']) && empty($_SERVER['HTTP_SEC_GPC'])
+    return gift_schema_has_030() && !empty($options['measure']) && empty($_SERVER['HTTP_SEC_GPC'])
         && (!isset($_SERVER['HTTP_DNT']) || $_SERVER['HTTP_DNT'] !== '1');
 }
 

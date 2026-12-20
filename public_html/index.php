@@ -19,6 +19,11 @@ require_once $_CONF['path'] . 'plugins/gift/auth.php';
 header('Cache-Control: private, no-store');
 header('X-Robots-Tag: noindex');
 $strings = gift_strings();
+if (!gift_enabled()) {
+    http_response_code(503);
+    echo COM_createHTMLDocument('<p>' . gift_h($strings['upgrade_required']) . '</p>', array('pagetitle' => 'Gift'));
+    exit;
+}
 $reference = gift_request_reference($_SERVER, $_GET);
 if ($reference === null) {
     http_response_code(404);

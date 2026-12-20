@@ -68,3 +68,4 @@ require_once dirname(__DIR__) . '/upgrade.php';
 require_once __DIR__ . '/statistics.php';
 $_SQL[] = gift_return_sql(false);
 $_SQL = array_merge($_SQL, gift_stats_install_sql());
+$_SQL[] = gift_stats_touch_sql(false);

@@ -88,3 +88,59 @@ function gift_upgrade_020()
         DB_query("SELECT RELEASE_LOCK('$lock')", 1);
     }
 }
+
+
+/**
+ * Migrate the active site's durable metrics without rewriting other installations.
+ *
+ * The 0.2 bridge remains read/delivery-compatible while this site's native
+ * update is pending. Only publish 0.3 in Geeklog after its schema is verified.
+ *
+ * @return bool Whether this site has the verified 0.3 schema and version.
+ */
+function gift_upgrade_030()
+{
+    global $_TABLES, $_DB_table_prefix;
+    if (!plugin_compatible_with_this_version_gift('gift')) {
+        return false;
+    }
+    $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+    if ($version === '0.1.0' && !gift_upgrade_020()) {
+        // A concurrent native update may already have completed the legacy step.
+        $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+        if ($version !== '0.2.0' && $version !== '0.3.0') {
+            return false;
+        }
+    } elseif ($version !== '0.1.0' && $version !== '0.2.0' && $version !== '0.3.0') {
+        return false;
+    }
+    require_once __DIR__ . '/runtime.php';
+    require_once __DIR__ . '/sql/statistics.php';
+    $database = DB_getItem('information_schema.SCHEMATA', 'SCHEMA_NAME', 'SCHEMA_NAME = DATABASE()');
+    if (!is_string($database) || $database === '') {
+        return false;
+    }
+    $lock = 'gift-upgrade-' . substr(hash('sha256', $database . '|' . $_DB_table_prefix), 0, 32);
+    $result = DB_query("SELECT GET_LOCK('$lock', 5) AS acquired", 1);
+    $row = $result ? DB_fetchArray($result, false) : false;
+    if (!$row || (int) $row['acquired'] !== 1) {
+        return false;
+    }
+    try {
+        $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+        if ($version === '0.3.0') {
+            return gift_schema_columns_present('0.3.0');
+        }
+        if ($version !== '0.2.0' || !gift_schema_columns_present('0.2.0')
+            || !gift_stats_upgrade_030() || !gift_schema_columns_present('0.3.0')) {
+            return false;
+        }
+        if (DB_query("UPDATE {$_TABLES['plugins']} SET pi_version='0.3.0'
+            WHERE pi_name='gift' AND pi_version='0.2.0'", 1) === false) {
+            return false;
+        }
+        return DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.3.0';
+    } finally {
+        DB_query("SELECT RELEASE_LOCK('$lock')", 1);
+    }
+}

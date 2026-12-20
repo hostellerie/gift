@@ -1,0 +1,121 @@
+<?php
+/**
+ * Gift 0.3.0 | tests/schema-status.php
+ * Check runtime compatibility and schema scope with a metadata-only DB stub.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ *
+ * @package Gift
+ */
+
+define('VERSION', '2.2.3b2');
+require_once dirname(__DIR__) . '/autoinstall.php';
+require_once dirname(__DIR__) . '/runtime.php';
+
+/**
+ * Return the selected test installation's registered version.
+ *
+ * @param string $table Site-prefixed plugin table.
+ * @param string $column Column requested by the application.
+ * @param string $where Requested Gift row restriction.
+ * @return string The fixed fixture version.
+ */
+function DB_getItem($table, $column, $where)
+{
+    return $GLOBALS['fixture_versions'][$table];
+}
+
+/**
+ * Escape known test table names without needing a database connection.
+ *
+ * @param string $value Text to quote in the runtime metadata query.
+ * @return string Escaped text.
+ */
+function DB_escapeString($value)
+{
+    return str_replace("'", "''", $value);
+}
+
+/**
+ * Emulate column introspection and reject non-metadata queries.
+ *
+ * @param string $sql Metadata SQL to inspect.
+ * @param int $quiet Core quiet-error flag.
+ * @return array Single result with the fixture's actual column count.
+ */
+function DB_query($sql, $quiet)
+{
+    global $_TABLES;
+    if (strpos($sql, 'information_schema.COLUMNS') === false) {
+        throw new RuntimeException('Unexpected runtime write or table read: ' . $sql);
+    }
+    ++$GLOBALS['fixture_schema_queries'];
+    foreach ($GLOBALS['fixture_prefixes'] as $prefix) {
+        if (strpos($_TABLES['plugins'], $prefix) === 0 || strpos($sql, "'" . $prefix . "gift_") === false) {
+            continue;
+        }
+        throw new RuntimeException('Metadata query crossed site scope: ' . $prefix);
+    }
+    preg_match_all('/COLUMN_NAME IN \(([^)]*)\)/', $sql, $groups);
+    $count = 0;
+    foreach ($groups[1] as $group) {
+        $count += count(explode(',', $group));
+    }
+    if (strpos($_TABLES['plugins'], 'incomplete_') === 0) {
+        --$count;
+    }
+    return array('found' => $count);
+}
+
+/**
+ * Return the metadata row from the stub.
+ *
+ * @param array $result Stub result row.
+ * @param bool $both Whether both numeric and associative keys were requested.
+ * @return array Fixture result.
+ */
+function DB_fetchArray($result, $both)
+{
+    return $result;
+}
+
+/**
+ * Configure one test site's Core context and check its runtime decisions.
+ *
+ * @param string $prefix Test site table prefix.
+ * @param string $version Version currently registered in the plugin table.
+ * @param string $expected Expected readiness state.
+ * @return void Throws if the runtime decision is inconsistent.
+ */
+function gift_check_schema($prefix, $version, $expected)
+{
+    global $_DB_dbms, $_DB_name, $_TABLES, $_CONF, $_PLUGINS;
+    $_DB_dbms = 'mysql';
+    $_DB_name = 'test_shared';
+    $_PLUGINS = array('gift');
+    $_CONF = array('site_url' => 'http://localhost/' . $prefix);
+    $_TABLES = array('plugins' => $prefix . 'plugins');
+    foreach (plugin_autoinstall_gift('gift')['tables'] as $table) {
+        $_TABLES[$table] = $prefix . $table;
+    }
+    $GLOBALS['fixture_versions'][$_TABLES['plugins']] = $version;
+    $before = $GLOBALS['fixture_schema_queries'];
+    if (gift_schema_state() !== $expected || gift_enabled() !== ($expected !== 'unavailable')
+        || gift_schema_has_030() !== ($expected === 'current')
+        || gift_measures(array('measure' => 1)) !== ($expected === 'current')) {
+        throw new RuntimeException('Unexpected Gift result for ' . $prefix . $version);
+    }
+    $used = $GLOBALS['fixture_schema_queries'] - $before;
+    $countExpected = in_array($version, array('0.2.0', '0.3.0'), true) ? 1 : 0;
+    if ($used !== $countExpected) {
+        throw new RuntimeException('Unexpected/repeated metadata check for ' . $version);
+    }
+}
+
+$GLOBALS['fixture_schema_queries'] = 0;
+$GLOBALS['fixture_prefixes'] = array('alpha_', 'bravo_', 'incomplete_', 'ahead_', 'old_');
+gift_check_schema('alpha_', '0.3.0', 'current');
+gift_check_schema('bravo_', '0.2.0', 'legacy');
+gift_check_schema('incomplete_', '0.3.0', 'unavailable');
+gift_check_schema('ahead_', '0.4.0', 'unavailable');
+gift_check_schema('old_', '0.1.0', 'unavailable');
+echo "Gift schema and site scope checks passed.\n";
