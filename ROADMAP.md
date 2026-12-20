@@ -10,6 +10,7 @@ development branch. Not a stable release or a production deployment.
 - [x] Real Geeklog 2.2.2 / PHP 5.6.40 ARM64: native ZIP upload and explicit native data update from 0.2.0. Native Beta 2 data update also passed.
 - [x] Visit, registration and confirmation are distinct. A real Chromium signup using synthetic data and a simulated 48-hour delay resumed the original gift and downloaded the fixture. The visit cohort preserved separate signup, confirmation and first-login stages.
 - [x] Twenty-three MariaDB integration scenarios passed, including concurrent claims and deliveries, retries, purge, historical data and classification of new versus existing members. The suite is configured as a mandatory development CI job.
+- [x] Private library selection from native administration: accepted and rejected selections, saved attachment order, retained values on error, and intentional clearing on draft campaigns. The separate reports and Core Configuration link were exercised in the browser.
 - [x] Chromium 156 (desktop 1280 and mobile emulation at 390/320 CSS px): short/portable links, labeled forms, keyboard access, visible focus and no horizontal overflow in the public routes checked. This is a targeted accessibility check, not WCAG certification.
 
 ### Verified for 0.2.0 in the Chromebook laboratories
