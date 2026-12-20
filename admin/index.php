@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | admin/index.php
+ * Gift 0.5.5 | admin/index.php
  *
  * Native Gift administration entry point, protected by Gift ACL and CSRF.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -84,8 +84,10 @@ if (isset($redirectAnchor[$op])) {
     $activeSection = 'reports';
 }
 
-$campaigns = gift_admin_rows("SELECT * FROM {$_TABLES['gift_campaign']} ORDER BY id DESC");
-$publications = gift_admin_rows("SELECT * FROM {$_TABLES['gift_publication']} ORDER BY id DESC");
+$unicodeWarning = !gift_unicode_storage_ready() ? 'unicode_upgrade_required'
+    : (!gift_unicode_connection_ready() ? 'unicode_connection_notice' : '');
+$campaigns = gift_admin_rows("SELECT " . gift_unicode_select('gift_campaign') . " FROM {$_TABLES['gift_campaign']} ORDER BY id DESC");
+$publications = gift_admin_rows("SELECT " . gift_unicode_select('gift_publication') . " FROM {$_TABLES['gift_publication']} ORDER BY id DESC");
 if ($campaigns === null || $publications === null) {
     http_response_code(503);
     echo COM_createHTMLDocument('<p>' . gift_h($t['database_unavailable']) . '</p>', array('pagetitle' => 'Gift'));

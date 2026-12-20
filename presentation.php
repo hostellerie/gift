@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | presentation.php
+ * Gift 0.5.5 | presentation.php
  * Validate presentation-only campaign options and provide a safe legacy read model.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

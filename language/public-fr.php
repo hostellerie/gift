@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | language/public-fr.php
+ * Gift 0.5.5 | language/public-fr.php
  * French labels specific to campaign layouts.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

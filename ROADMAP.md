@@ -5,6 +5,11 @@
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
+### 0.5.5: Unicode and emoji preservation
+
+- Verify migration of declared source charsets, repeatability, site isolation and exact UTF-8 read/write with legacy connection charsets.
+- Verify real installations and re-enter emojis previously lost in the database.
+
 ### 0.5.4: campaign alignment
 
 - Use left-aligned campaign headings, content and actions across all layouts, preserving the centered empty state.

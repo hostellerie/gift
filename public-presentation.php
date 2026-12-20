@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | public-presentation.php
+ * Gift 0.5.5 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

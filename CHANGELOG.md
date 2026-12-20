@@ -3,6 +3,12 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.5 — full Unicode content
+
+- Set utf8mb4 on fresh Gift tables; migrate the two existing content tables without widening text fields or touching other plugins.
+- Preserve emoji bytes through publication and campaign writes and reads even with a legacy Core connection charset.
+- Block content edits until compatible storage is verified, with localized admin notices. No global charset changes.
+
 ## 0.5.4 — campaign alignment
 
 - Align campaign headings, subtitles, descriptions and action groups to the reading edge; keep the compact empty/error state centered.

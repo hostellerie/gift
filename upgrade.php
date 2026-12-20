@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | upgrade.php
+ * Gift 0.5.5 | upgrade.php
  * Native additive migrations from the 0.1.0 development schema.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -21,7 +21,7 @@ function gift_return_sql($retry)
         reference VARCHAR(24) NOT NULL DEFAULT '',
         expires_at BIGINT NOT NULL,
         KEY gift_return_expiry (expires_at)
-    ) ENGINE=InnoDB";
+    ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
 }
 
 /**
@@ -267,18 +267,59 @@ function gift_upgrade_050()
 }
 
 /**
- * Add native empty-page settings without changing existing campaign or statistics tables.
+ * Convert only the two Gift content tables using their declared source charsets.
+ * MODIFY preserves TEXT/VARCHAR types; CONVERT TABLE could widen TEXT columns.
+ * Retry safely after a partial migration; do not modify Core or statistics tables.
+ *
+ * @return bool True after all mapped text columns are verified as utf8mb4.
+ */
+function gift_upgrade_unicode()
+{
+    global $_TABLES;
+    if (gift_unicode_storage_ready(true)) {
+        return true;
+    }
+    // Refuse rather than truncate a legacy TEXT value whose converted bytes exceed TEXT capacity.
+    foreach (gift_unicode_columns() as $table => $fields) {
+        $oversize = array();
+        foreach ($fields as $column => $definition) {
+            if (strpos($definition, 'TEXT ') === 0) {
+                $oversize[] = 'OCTET_LENGTH(CONVERT(' . $column . ' USING utf8mb4)) > 65535';
+            }
+        }
+        $row = gift_row("SELECT COUNT(*) AS oversized FROM {$_TABLES[$table]} WHERE " . implode(' OR ', $oversize));
+        if (!$row || (int) $row['oversized'] !== 0) {
+            return false;
+        }
+    }
+    foreach (gift_unicode_columns() as $table => $fields) {
+        $alter = array('DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+        foreach ($fields as $column => $definition) {
+            // Insert the charset after the type, preserving original nullability/defaults.
+            $parts = explode(' ', $definition, 2);
+            $alter[] = 'MODIFY ' . $column . ' ' . $parts[0]
+                . ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ' . $parts[1];
+        }
+        if (DB_query("ALTER TABLE {$_TABLES[$table]} " . implode(', ', $alter), 1) === false) {
+            return false;
+        }
+    }
+    return gift_unicode_storage_ready(true);
+}
+
+/**
+ * Add native settings and migrate Gift content to full Unicode when requested.
  *
  * Keep 0.5.0 usable during a staggered upgrade; register the new configuration
  * only within the selected site and publish the new version last.
  *
- * @param string $target Target version, 0.5.1 through 0.5.4 (same schema).
+ * @param string $target Target version, 0.5.1 through 0.5.5 (additive configuration and Unicode storage).
  * @return bool True when the native configuration and schema are verified.
  */
 function gift_upgrade_051($target = '0.5.1')
 {
     global $_TABLES, $_DB_table_prefix;
-    if (!in_array($target, array('0.5.1', '0.5.2', '0.5.3', '0.5.4'), true)) {
+    if (!in_array($target, array('0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true)) {
         return false;
     }
     if (!plugin_compatible_with_this_version_gift('gift')) {
@@ -301,9 +342,10 @@ function gift_upgrade_051($target = '0.5.1')
     }
     try {
         $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
-        if (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4'), true)
+        if (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true)
             || version_compare($version, $target, '>')
-            || !gift_schema_columns_present($version) || !plugin_load_configuration_gift('gift')) {
+            || !gift_schema_columns_present($version) || !plugin_load_configuration_gift('gift')
+            || ($target === '0.5.5' && !gift_upgrade_unicode())) {
             return false;
         }
         if ($version !== $target && DB_query("UPDATE {$_TABLES['plugins']} SET pi_version='$target'

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | admin/actions.php
+ * Gift 0.5.5 | admin/actions.php
  *
  * Process validated administrative writes under native ACL and CSRF checks.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -114,6 +114,9 @@ function gift_admin_campaign_resources(array $input, array &$errors)
 function gift_admin_save_campaign($id, array $input, array $states, array &$errors)
 {
     global $_CONF, $_TABLES;
+    if (!gift_unicode_storage_ready()) {
+        return 'unicode_upgrade_required';
+    }
     $existing = $id > 0 ? gift_campaign($id) : false;
     if ($id > 0 && !$existing) {
         $errors['id'] = true;
@@ -206,14 +209,14 @@ function gift_admin_save_campaign($id, array $input, array $states, array &$erro
             return 'invalid';
         }
     }
-    $fields = 'title=' . gift_sql($title) . ', description=' . gift_sql($description)
-        . ', resources=' . gift_sql(json_encode($resources)) . ', image_url=' . gift_sql($image)
+    $fields = 'title=' . gift_unicode_sql($title) . ', description=' . gift_unicode_sql($description)
+        . ', resources=' . gift_unicode_sql(json_encode($resources)) . ', image_url=' . gift_unicode_sql($image)
         . ', starts_at=' . ($begins === null ? 'NULL' : (string) $begins)
-        . ', ends_at=' . ($closes === null ? 'NULL' : (string) $closes) . ', state=' . gift_sql($state);
+        . ', ends_at=' . ($closes === null ? 'NULL' : (string) $closes) . ', state=' . gift_unicode_sql($state);
     if (is_array($presentation)) {
-        $fields .= ', presentation=' . gift_sql($presentation['presentation']);
+        $fields .= ', presentation=' . gift_unicode_sql($presentation['presentation']);
         if (gift_presentation_rich_available()) {
-            $fields .= ', presentation_v050=' . gift_sql($presentation['presentation_v050']);
+            $fields .= ', presentation_v050=' . gift_unicode_sql($presentation['presentation_v050']);
         }
     }
     $sql = $id ? "UPDATE {$_TABLES['gift_campaign']} SET $fields WHERE id=$id"
@@ -236,6 +239,9 @@ function gift_admin_save_campaign($id, array $input, array $states, array &$erro
 function gift_admin_save_publication($id, array $input, array &$errors)
 {
     global $_TABLES;
+    if (!gift_unicode_storage_ready()) {
+        return 'unicode_upgrade_required';
+    }
     if ($id > 0) {
         foreach (array('copy', 'original_url', 'published_at') as $key) {
             if (!array_key_exists($key, $input)) {
@@ -274,10 +280,10 @@ function gift_admin_save_publication($id, array $input, array &$errors)
     if ($errors) {
         return 'invalid';
     }
-    $fields = 'copy=' . gift_sql($copy) . ', original_url=' . gift_sql($url) . ', enabled=' . $enabled
+    $fields = 'copy=' . gift_unicode_sql($copy) . ', original_url=' . gift_unicode_sql($url) . ', enabled=' . $enabled
         . ', published_at=' . ($when === null ? 'NULL' : (string) $when);
     $sql = $id ? "UPDATE {$_TABLES['gift_publication']} SET $fields WHERE id=$id"
-        : "INSERT INTO {$_TABLES['gift_publication']} SET $fields, campaign_id=$cid, prefix=" . gift_sql($prefix);
+        : "INSERT INTO {$_TABLES['gift_publication']} SET $fields, campaign_id=$cid, prefix=" . gift_unicode_sql($prefix);
     return gift_admin_write($sql) ? null : 'save_failed';
 }
 
@@ -328,7 +334,8 @@ function gift_admin_action($op, array $input, array $uploads, array $states, arr
                 return 'confirm_file_delete';
             }
             $name = gift_admin_read($input, 'resource', 150, $errors);
-            $rows = !$errors && $name !== '' ? gift_admin_rows("SELECT resources FROM {$_TABLES['gift_campaign']}") : null;
+            $rows = !$errors && $name !== '' ? gift_admin_rows("SELECT " . (gift_unicode_storage_ready() ? 'CAST(resources AS BINARY) AS resources' : 'resources')
+                . " FROM {$_TABLES['gift_campaign']}") : null;
             $error = $errors || $name === '' ? 'file_invalid_name'
                 : gift_admin_delete_file($directory, $name, $rows === null ? null : gift_admin_references($rows));
         }

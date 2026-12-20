@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | language/fr.php
+ * Gift 0.5.5 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -146,6 +146,8 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'help_download_body' => 'Avec un compte actif, le membre connecté utilise le bouton de téléchargement. Gift revérifie l’offre et la disponibilité du fichier avant de le servir. Les récupérations répétées sont distinguées des remises uniques par membre et campagne.',
     'help_verify' => '11. Vérifier avant diffusion',
     'help_verify_body' => 'Testez le lien court ou de secours dans une fenêtre déconnectée, puis le parcours membre avec un compte de test. Si aucun cadeau n’apparaît, vérifiez l’état enregistré, la période, les fichiers sélectionnés et le cadeau en cours. Le lien facultatif de retour ne donne pas accès aux téléchargements.',
+    'unicode_upgrade_required' => 'La sauvegarde est bloquée : mettez Gift à jour pour activer le stockage Unicode complet et éviter la perte de texte.',
+    'unicode_connection_notice' => 'Gift conserve les emojis même avec la connexion MySQL actuelle. Pour les autres fonctions du site, faites vérifier la compatibilité utf8mb4 de Geeklog.',
     'config_tooltip_measure' => 'Activez les statistiques Gift uniquement si les règles de confidentialité du site le permettent. Désactiver la mesure ne désactive ni les campagnes ni les téléchargements.',
     'config_tooltip_retention_days' => 'Nombre de jours de conservation des événements individuels, de 30 à 365. Les résultats agrégés sont conservés séparément.',
     'config_tooltip_pretty_links' => 'Activez les liens Gift lisibles uniquement lorsque votre serveur sait les traiter. Les liens de secours restent disponibles.',

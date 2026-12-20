@@ -9,7 +9,7 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog
    MySQL/MariaDB driver. The version requirements are not a claim that every
    combination was tested. Download the latest development ZIP from [`dist/`](dist/)
-   (for example `gift_0.5.4_2.2.2.zip`). The name contains the Gift version
+   (for example `gift_0.5.5_2.2.2.zip`). The name contains the Gift version
    and minimum Geeklog version, both read from `plugin.json`. The ZIP contains
    a top-level `gift/` directory and is refreshed automatically on `main` only
    after all development checks pass. The adjacent SHA-256 file verifies it.
@@ -42,6 +42,17 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
    original publication even in another browser. Approval alone does not
    open a browser or authenticate the visitor. Anonymous and non-active
    accounts cannot retrieve private files.
+
+### Unicode and emojis
+
+Gift 0.5.5 stores campaign and publication text in utf8mb4. Upgrade the existing
+installation through Geeklog after backing up its database. The upgrade converts only
+Gift’s two content tables using their declared source character sets, retaining field
+types, identifiers and measurements. Incorrectly encoded historical data or previously
+lost emojis cannot be reconstructed automatically. Gift transfers content as UTF-8 bytes
+without changing the site's MySQL connection charset. A notice identifies older connection
+settings; the site's other features may still need their own utf8mb4 migration.
+During staggered deployment, content editing is blocked until the two tables support full Unicode.
 
 ### Site columns and landing pages
 

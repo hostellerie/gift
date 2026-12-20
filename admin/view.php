@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | admin/view.php
+ * Gift 0.5.5 | admin/view.php
  *
  * Render the admin controller's prepared campaigns, file library and reports.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -29,6 +29,9 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     </div>
 </nav>
 <?= $actionMenu ?>
+<?php if (!empty($unicodeWarning) && in_array($activeSection, array('campaign', 'publication'), true)): ?>
+<p class="gift-admin__notice" role="status"><?= gift_h($t[$unicodeWarning]) ?></p>
+<?php endif; ?>
 <?php if ($message !== ''): ?>
 <p class="gift-admin__notice<?= $_SERVER['REQUEST_METHOD'] === 'POST' ? ' gift-admin__notice--error' : '' ?>" role="<?= $_SERVER['REQUEST_METHOD'] === 'POST' ? 'alert' : 'status' ?>"><?= gift_h($message) ?></p>
 <?php endif; ?>

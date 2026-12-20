@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | runtime.php
+ * Gift 0.5.5 | runtime.php
  * Native campaign, protected delivery, measurement and retention services.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -36,12 +36,12 @@ function gift_schema_state()
     }
     $readiness[$key] = 'unavailable';
     $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'");
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true)) {
         return $readiness[$key];
     }
 
     if (gift_schema_columns_present($version)) {
-        $states = array('0.5.4' => 'current', '0.5.3' => 'current', '0.5.2' => 'current', '0.5.1' => 'current', '0.5.0' => 'current', '0.4.0' => 'legacy_040',
+        $states = array('0.5.5' => 'current', '0.5.4' => 'current', '0.5.3' => 'current', '0.5.2' => 'current', '0.5.1' => 'current', '0.5.0' => 'current', '0.4.0' => 'legacy_040',
             '0.3.0' => 'legacy_030', '0.2.0' => 'legacy');
         $readiness[$key] = $states[$version];
     }
@@ -51,13 +51,13 @@ function gift_schema_state()
 /**
  * Validate structure through metadata only, avoiding SQL against absent tables.
  *
- * @param string $version Supported persisted version (0.2.0 through 0.5.4).
+ * @param string $version Supported persisted version (0.2.0 through 0.5.5).
  * @return bool Whether every required column in the mapped site schema exists.
  */
 function gift_schema_columns_present($version)
 {
     global $_TABLES;
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true)) {
         return false;
     }
     $columns = array(
@@ -97,8 +97,8 @@ function gift_schema_columns_present($version)
     $check = gift_row('SELECT COUNT(*) AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ('
         . implode(' OR ', $conditions) . ')');
     return $check && (int) $check['found'] === $required
-        && (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4'), true) || gift_presentation_column_present())
-        && (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4'), true) || gift_presentation_column_present('presentation_v050'));
+        && (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true) || gift_presentation_column_present())
+        && (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true) || gift_presentation_column_present('presentation_v050'));
 }
 
 /**
@@ -161,6 +161,99 @@ function gift_row($sql)
 function gift_sql($value)
 {
     return "'" . DB_escapeString($value) . "'";
+}
+
+/**
+ * Text columns owned by Gift, with their exact native types and defaults.
+ *
+ * @return array Trusted table keys, column names and definitions.
+ */
+function gift_unicode_columns()
+{
+    return array(
+        'gift_campaign' => array('title' => 'VARCHAR(180) NOT NULL', 'description' => 'TEXT NOT NULL',
+            'resources' => 'TEXT NOT NULL', 'presentation' => 'TEXT NULL', 'presentation_v050' => 'TEXT NULL',
+            'image_url' => "VARCHAR(500) NOT NULL DEFAULT ''", 'state' => 'VARCHAR(12) NOT NULL'),
+        'gift_publication' => array('prefix' => 'CHAR(3) NOT NULL', 'copy' => 'TEXT NOT NULL',
+            'original_url' => "VARCHAR(500) NOT NULL DEFAULT ''"),
+    );
+}
+
+/**
+ * Verify the character set of every Gift text column for this site.
+ *
+ * @param bool $refresh Ignore the request-local cache after DDL.
+ * @return bool True only when every expected column uses full UTF-8.
+ */
+function gift_unicode_storage_ready($refresh = false)
+{
+    global $_TABLES, $_DB_name, $_CONF;
+    static $cache = array();
+    $key = $_DB_name . '|' . $_TABLES['gift_campaign'] . '|' . $_TABLES['gift_publication'] . '|' . $_CONF['site_url'];
+    if (!$refresh && isset($cache[$key])) {
+        return $cache[$key];
+    }
+    $conditions = array();
+    $count = 0;
+    foreach (gift_unicode_columns() as $table => $fields) {
+        $conditions[] = '(TABLE_NAME=' . gift_sql($_TABLES[$table]) . ' AND COLUMN_NAME IN ('
+            . implode(',', array_map('gift_sql', array_keys($fields))) . '))';
+        $count += count($fields);
+    }
+    $row = gift_row("SELECT COUNT(*) AS found FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA=DATABASE() AND CHARACTER_SET_NAME='utf8mb4' AND (" . implode(' OR ', $conditions) . ')');
+    return $cache[$key] = $row && (int) $row['found'] === $count;
+}
+
+/**
+ * Determine whether Core's session also supports native four-byte Unicode.
+ *
+ * @return bool True when client, connection and result charsets are utf8mb4.
+ */
+function gift_unicode_connection_ready()
+{
+    $row = gift_row('SELECT @@character_set_client AS client_charset, @@character_set_connection AS connection_charset,
+        @@character_set_results AS results_charset');
+    return $row && $row['client_charset'] === 'utf8mb4'
+        && $row['connection_charset'] === 'utf8mb4' && $row['results_charset'] === 'utf8mb4';
+}
+
+/**
+ * Transport verified UTF-8 as ASCII SQL syntax rather than through Core's charset.
+ * Only use for Gift's verified utf8mb4 text columns.
+ *
+ * @param string $value Valid UTF-8 bytes.
+ * @return string SQL expression yielding a utf8mb4 value, including empty text.
+ */
+function gift_unicode_sql($value)
+{
+    return "CONVERT(X'" . bin2hex($value) . "' USING utf8mb4)";
+}
+
+/**
+ * Select Gift text as binary UTF-8 bytes, avoiding connection result conversion.
+ * Legacy staggered sites retain their original read path before migration.
+ *
+ * @param string $table Trusted table key (gift_campaign or gift_publication).
+ * @return string SQL projection, with original field names.
+ */
+function gift_unicode_select($table)
+{
+    if (!gift_unicode_storage_ready()) {
+        return '*';
+    }
+    $utf8 = gift_unicode_columns();
+    if ($table === 'gift_campaign') {
+        $numeric = array('id', 'starts_at', 'ends_at');
+    } elseif ($table === 'gift_publication') {
+        $numeric = array('id', 'campaign_id', 'published_at', 'enabled');
+    } else {
+        return '*';
+    }
+    foreach (array_keys($utf8[$table]) as $column) {
+        $numeric[] = 'CAST(' . $column . ' AS BINARY) AS ' . $column;
+    }
+    return implode(',', $numeric);
 }
 
 /**
@@ -228,7 +321,7 @@ function gift_campaign($id)
 {
     global $_TABLES;
     $id = (int) $id;
-    return $id > 0 ? gift_row("SELECT * FROM {$_TABLES['gift_campaign']} WHERE id = $id") : null;
+    return $id > 0 ? gift_row("SELECT " . gift_unicode_select('gift_campaign') . " FROM {$_TABLES['gift_campaign']} WHERE id = $id") : null;
 }
 
 /**
@@ -245,7 +338,7 @@ function gift_publication($reference)
     }
     $prefix = gift_sql($match[1]);
     $id = $match[2];
-    return gift_row("SELECT * FROM {$_TABLES['gift_publication']} WHERE id = $id AND prefix = $prefix");
+    return gift_row("SELECT " . gift_unicode_select('gift_publication') . " FROM {$_TABLES['gift_publication']} WHERE id = $id AND prefix = $prefix");
 }
 
 /**

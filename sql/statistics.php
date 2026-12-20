@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | sql/statistics.php
+ * Gift 0.5.5 | sql/statistics.php
  *
  * MySQL/MariaDB aggregate and lifecycle schema, owned by Gift alone.
  *
@@ -39,7 +39,7 @@ function gift_stats_install_sql($retry = false)
             new_recipients BIGINT UNSIGNED NOT NULL DEFAULT 0,
             existing_recipients BIGINT UNSIGNED NOT NULL DEFAULT 0,
             PRIMARY KEY (event_day,campaign_id,source_id)
-        ) ENGINE=InnoDB",
+        ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
         "$create{$_TABLES['gift_stat_lifecycle']} (
             uid INT UNSIGNED NOT NULL PRIMARY KEY,
             campaign_id INT UNSIGNED NOT NULL,
@@ -50,11 +50,11 @@ function gift_stats_install_sql($retry = false)
             confirmed_at BIGINT NULL,
             first_login_at BIGINT NULL,
             KEY gift_stat_registration (registered_at)
-        ) ENGINE=InnoDB",
+        ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
         "$create{$_TABLES['gift_stat_meta']} (
             id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
             seeded TINYINT UNSIGNED NOT NULL DEFAULT 0
-        ) ENGINE=InnoDB",
+        ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
     );
 }
 
@@ -180,7 +180,7 @@ function gift_stats_touch_sql($retry)
         claimed TINYINT UNSIGNED NOT NULL DEFAULT 0,
         PRIMARY KEY (token_hash,campaign_id,source_id),
         KEY gift_stat_touch_expiry (expires_at)
-    ) ENGINE=InnoDB";
+    ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
 }
 
 /**

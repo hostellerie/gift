@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | tests/presentation-migration.php
+ * Gift 0.5.5 | tests/presentation-migration.php
  * Verify the real MySQL/MariaDB native migration over three isolated site prefixes.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -139,10 +139,10 @@ function gift_presentation_test_fixture($prefix, $version, $conflict = false)
     }
     DB_query("CREATE TABLE {$_TABLES['plugins']} (pi_name VARCHAR(30) PRIMARY KEY, pi_version VARCHAR(12)) ENGINE=InnoDB");
     DB_query("INSERT INTO {$_TABLES['plugins']} VALUES ('gift'," . gift_sql($version) . ')');
-    if (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4'), true)) {
+    if (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true)) {
         DB_query("ALTER TABLE {$_TABLES['gift_campaign']} DROP COLUMN presentation_v050");
     }
-    if (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4'), true)) {
+    if (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true)) {
         DB_query("ALTER TABLE {$_TABLES['gift_campaign']} DROP COLUMN presentation");
     }
     if ($conflict) {
@@ -381,3 +381,74 @@ gift_presentation_migration_expect(gift_upgrade_051('0.5.4') && gift_upgrade_051
     && $c->get_config('gift')['public_columns'] === 0
     && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.4'
     && !gift_upgrade_051('0.5.3'), '0.5.4 preserves layout configuration on repeated upgrades');
+
+/** @return int Current native adapter error code. */
+function DB_error()
+{
+    return $GLOBALS['db']->errno;
+}
+
+require_once dirname(__DIR__) . '/admin/helpers.php';
+require_once dirname(__DIR__) . '/admin/actions.php';
+
+// Use real legacy character sets, distinct from the current fresh-install DDL.
+gift_presentation_test_site('new51_', 'unicode-before');
+DB_query("ALTER TABLE {$_TABLES['gift_campaign']} CONVERT TO CHARACTER SET latin1");
+DB_query("ALTER TABLE {$_TABLES['gift_publication']} CONVERT TO CHARACTER SET utf8");
+DB_query("UPDATE {$_TABLES['gift_campaign']} SET title='Écologie', description='Déjà enregistré' WHERE id=1");
+DB_query("INSERT INTO {$_TABLES['gift_publication']} (id,campaign_id,prefix,copy) VALUES (1,1,'fbp','Déjà publié')");
+gift_presentation_migration_expect(!gift_unicode_storage_ready(true), 'legacy content storage is detected');
+$errors = array();
+gift_presentation_migration_expect(gift_admin_save_publication(1, array('copy' => '🎁',
+    'original_url' => '', 'published_at' => ''), $errors) === 'unicode_upgrade_required',
+    'legacy storage rejects editing instead of losing emoji bytes');
+
+gift_presentation_test_site('sibling51_', 'unicode-before');
+DB_query("ALTER TABLE {$_TABLES['gift_publication']} CONVERT TO CHARACTER SET latin1");
+gift_presentation_test_site('new51_', 'unicode-migration');
+$db->set_charset('utf8');
+gift_presentation_migration_expect(!gift_unicode_connection_ready()
+    && gift_upgrade_051('0.5.5') && gift_upgrade_051('0.5.5')
+    && gift_unicode_storage_ready(true) && gift_presentation_column_present()
+    && gift_presentation_column_present('presentation_v050')
+    && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.5'
+    && !gift_upgrade_051('0.5.4')
+    && gift_campaign(1)['title'] === 'Écologie'
+    && gift_campaign(1)['description'] === 'Déjà enregistré'
+    && gift_publication('fbp1')['copy'] === 'Déjà publié'
+    && $c->get_config('gift')['public_columns'] === 0,
+    'upgrade preserves declared legacy text, schema, settings and identifiers');
+
+$copy = "🎁 Écologie 🌱\n👩🏽‍🌾 — l’année 2027 & <texte> ' \\";
+$errors = array();
+gift_presentation_migration_expect(gift_admin_save_publication(1, array('copy' => $copy,
+    'original_url' => '', 'published_at' => '', 'enabled' => '1'), $errors) === null
+    && gift_publication('fbp1')['copy'] === $copy,
+    'publication edit preserves emoji, accents, quotes, markup and backslashes under utf8mb3');
+$errors = array();
+gift_presentation_migration_expect(gift_admin_save_publication(0, array('campaign' => '1',
+    'channel' => 'facebook/post', 'copy' => $copy, 'original_url' => '',
+    'published_at' => '', 'enabled' => '1'), $errors) === null
+    && gift_publication('fbp2')['copy'] === $copy,
+    'new publication preserves exact Unicode under utf8mb3');
+$db->set_charset('latin1');
+$errors = array();
+gift_presentation_migration_expect(gift_admin_save_campaign(1, array('title' => '🎁 Écologie',
+    'description' => $copy, 'image_url' => '', 'state' => 'draft', 'starts' => '',
+    'ends' => '', 'resources' => ''), array('draft'), $errors) === null
+    && gift_campaign(1)['title'] === '🎁 Écologie' && gift_campaign(1)['description'] === $copy
+    && gift_publication('fbp1')['copy'] === $copy
+    && !gift_unicode_connection_ready(),
+    'campaign editing and publication reads preserve exact Unicode under latin1 without changing the connection');
+$list = gift_admin_rows("SELECT " . gift_unicode_select('gift_publication') . " FROM {$_TABLES['gift_publication']} ORDER BY id");
+gift_presentation_migration_expect($list[0]['copy'] === $copy && $list[1]['copy'] === $copy,
+    'admin publication list and form reload receive original UTF-8 bytes');
+$db->set_charset('utf8mb4');
+gift_presentation_migration_expect(gift_unicode_connection_ready()
+    && gift_publication('fbp1')['copy'] === $copy
+    && gift_stats_report('2026-12-10', '2026-12-10', 'total')[0]['landings'] === 7,
+    'native utf8mb4 read and statistics remain intact');
+gift_presentation_test_site('sibling51_', 'unicode-after');
+gift_presentation_migration_expect(!gift_unicode_storage_ready(true)
+    && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.0',
+    'Unicode migration did not change the sibling site');

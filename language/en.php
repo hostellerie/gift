@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.4 | language/en.php
+ * Gift 0.5.5 | language/en.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -146,6 +146,8 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'help_download_body' => 'An active signed-in member uses the download button. Gift checks the current offer and file availability again before serving it. Repeated retrievals are distinct from unique member-and-campaign deliveries.',
     'help_verify' => '11. Check before sharing',
     'help_verify_body' => 'Test the portable or short link in a signed-out window, then verify the member journey with a test account. If no gift appears, check the saved campaign state, time window, file selection and current gift. An optional feedback link does not grant access to downloads.',
+    'unicode_upgrade_required' => 'Saving is blocked: upgrade Gift to enable full Unicode storage and prevent text loss.',
+    'unicode_connection_notice' => 'Gift preserves emojis even with the current MySQL connection. For other site features, have Geeklog’s utf8mb4 compatibility checked.',
     'config_tooltip_measure' => 'Enable Gift statistics only when appropriate for your site privacy settings. Disabling measurement does not disable campaigns or downloads.',
     'config_tooltip_retention_days' => 'Number of days to keep individual activity records, from 30 to 365. Aggregate results are retained separately.',
     'config_tooltip_pretty_links' => 'Enable human-readable Gift URLs only after your web server handles them. Portable URLs remain available.',
