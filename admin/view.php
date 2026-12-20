@@ -82,7 +82,7 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
         <p><?= gift_h($t['library_selector_empty']) ?></p>
         <?php endif; ?>
         <?php foreach ($resourceNames as $resourceName): ?>
-        <div><label>
+        <div class="gift-admin__resource"><label>
             <input type="checkbox" name="resources[]" value="<?= gift_h($resourceName) ?>"<?= in_array($resourceName, $selectedResources, true) ? ' checked' : '' ?>>
             <code><?= gift_h($resourceName) ?></code>
             <?= isset($files[$resourceName]) || array_key_exists($resourceName, $files) ? '' : gift_h($t['library_selector_missing']) ?>

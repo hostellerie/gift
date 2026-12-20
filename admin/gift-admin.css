@@ -52,6 +52,15 @@
     outline-offset: 2px;
 }
 
+.gift-admin__resource label {
+    display: inline-block;
+}
+
+.gift-admin__resource label:focus-within {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
 .gift-admin section > form,
 .gift-admin section > details {
     margin-block: 1rem;
