@@ -171,24 +171,14 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <?= gift_admin_select($t['report_group'], 'group', $reportGroups, $periodInput['group'], $reportErrors, $t['invalid_value']) ?>
     <p><button type="submit"><?= gift_h($t['filter']) ?></button></p>
 </form>
-<p><?= gift_h($t['report_method']) ?></p>
 <?php if (!$reportErrors): ?>
     <?php if (!is_array($report)): ?>
     <p><?= gift_h($t['database_unavailable']) ?></p>
     <?php else: ?>
-    <?php $metrics = array('landings' => 'visits', 'registrations' => 'registrations', 'confirmed' => 'confirmed',
-        'first_logins' => 'first_logins', 'unique_retrievals' => 'unique', 'repeat_retrievals' => 'repeats'); ?>
-    <div style="overflow-x:auto">
-    <table>
-        <caption><?= gift_h($reportGroups[$group] . ': ' . $from . ' – ' . $to) ?></caption>
-        <thead><tr><th scope="col"><?= gift_h($t['report_group']) ?></th>
-        <?php foreach ($metrics as $label): ?><th scope="col"><?= gift_h($t[$label]) ?></th><?php endforeach; ?>
-        <th scope="col"><?= gift_h($t['confirmation_rate']) ?></th>
-        <th scope="col"><?= gift_h($t['login_rate']) ?></th>
-        </tr></thead>
-        <tbody>
-        <?php foreach ($report as $row): ?>
-        <?php
+    <p><?= gift_h($reportGroups[$group] . ': ' . $from . ' – ' . $to) ?></p>
+    <?php
+    $reportRows = array();
+    foreach ($report as $row) {
         $name = $t['total'];
         if ($group === 'campaign') {
             $id = (int) $row['campaign_id'];
@@ -200,17 +190,45 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
             $channel = $row['channel'];
             $name = isset($t['channel_' . $channel]) ? $t['channel_' . $channel] : $t['unknown'];
         }
-        $loginRate = $row['first_login_rate'];
-        ?>
+        $reportRows[] = array($name, $row);
+    }
+    $reportTables = array(
+        array('report_activity', 'report_activity_method', array(
+            'landings' => 'visits', 'unique_retrievals' => 'unique', 'repeat_retrievals' => 'repeats',
+            'new_recipients' => 'report_new_recipients', 'existing_recipients' => 'report_existing_recipients',
+            'unknown_recipients' => 'report_unknown_recipients'), array()),
+        array('report_registration_cohort', 'report_method', array(
+            'registrations' => 'registrations', 'confirmed' => 'confirmed', 'first_logins' => 'first_logins'),
+            array('confirmation_rate' => 'confirmation_rate', 'first_login_rate' => 'login_rate')),
+        array('report_visit_cohort', 'report_visit_method', array(
+            'attributable_visits' => 'report_qualifying_visits', 'visit_registrations' => 'registrations',
+            'visit_confirmed' => 'confirmed', 'visit_first_logins' => 'first_logins'),
+            array('visit_registration_rate' => 'report_visit_registration_rate',
+                'visit_confirmation_rate' => 'report_visit_confirmation_rate')),
+    );
+    ?>
+    <?php foreach ($reportTables as $table): ?>
+    <div style="overflow-x:auto">
+    <table>
+        <caption><?= gift_h($t[$table[0]]) ?></caption>
+        <thead><tr><th scope="col"><?= gift_h($t['report_group']) ?></th>
+        <?php foreach ($table[2] as $label): ?><th scope="col"><?= gift_h($t[$label]) ?></th><?php endforeach; ?>
+        <?php foreach ($table[3] as $label): ?><th scope="col"><?= gift_h($t[$label]) ?></th><?php endforeach; ?>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($reportRows as list($name, $row)): ?>
         <tr><th scope="row"><?= gift_h($name) ?></th>
-        <?php foreach ($metrics as $key => $label): ?><td><?= (int) $row[$key] ?></td><?php endforeach; ?>
-        <td><?= $row['confirmation_rate'] === null ? '–' : gift_h(number_format($row['confirmation_rate'], 1, $t['decimal'], '') . '%') ?></td>
-        <td><?= $loginRate === null ? '–' : gift_h(number_format($loginRate, 1, $t['decimal'], '') . '%') ?></td>
+        <?php foreach ($table[2] as $key => $label): ?><td><?= (int) $row[$key] ?></td><?php endforeach; ?>
+        <?php foreach ($table[3] as $key => $label): ?>
+        <td><?= $row[$key] === null ? '–' : gift_h(number_format($row[$key], 1, $t['decimal'], '') . '%') ?></td>
+        <?php endforeach; ?>
         </tr>
         <?php endforeach; ?>
         </tbody>
     </table>
     </div>
+    <p><?= gift_h($t[$table[1]]) ?></p>
+    <?php endforeach; ?>
     <?php endif; ?>
 <?php endif; ?>
 </section>
