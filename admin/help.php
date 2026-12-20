@@ -13,7 +13,7 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 <section aria-labelledby="help">
     <h2 id="help" tabindex="-1"><?= gift_h($t['help']) ?></h2>
     <p><?= gift_h($t['admin_intro']) ?></p>
-    <details class="gift-admin__guide" id="help-ai-prompt">
+    <details class="gift-admin__guide" id="help-ai-prompt"<?= isset($_GET['prompt']) && $_GET['prompt'] === '1' ? ' open' : '' ?>>
         <summary><?= gift_h($t['help_ai_prompt']) ?></summary>
         <p><?= gift_h($t['help_ai_prompt_body']) ?></p>
         <p><label for="gift-ai-prompt"><?= gift_h($t['help_ai_prompt_copy']) ?></label></p>

@@ -92,6 +92,9 @@
         if (unavailable) {
             unavailable.hidden = true;
         }
+        if (group.hasAttribute('data-gift-prefer-visual')) {
+            formats.value = 'html';
+        }
         formats.addEventListener('change', update);
         inherit.addEventListener('change', update);
         content.form.addEventListener('submit', function () {

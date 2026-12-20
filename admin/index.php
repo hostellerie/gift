@@ -128,6 +128,13 @@ $campaignForm = array('id' => $c['id'], 'title' => $c['title'], 'description' =>
 if ($presentationReady) {
     $campaignForm += gift_presentation($c);
 }
+$newAudience = $richPresentationReady && (int) $campaignForm['id'] === 0 && $op !== 'campaign';
+if ($newAudience) {
+    // Old NULL values inherit their historic description. New campaigns start with
+    // visible, empty editors (plain text without the native JavaScript adapter).
+    $campaignForm['guest_content'] = '';
+    $campaignForm['member_content'] = '';
+}
 if ($op === 'campaign') {
     // Failed requests may contain unfiltered markup, which must never enter the visual editor.
     $safeRefill = $_POST;

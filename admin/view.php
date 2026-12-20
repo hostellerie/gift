@@ -98,7 +98,7 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 <?php endif; ?>
 <?php $formErrors = $op === 'campaign' ? $errors : array(); ?>
 <h3 id="campaign-form" tabindex="-1"><?= gift_h((int) $campaignForm['id'] > 0 ? $t['edit_campaign'] : $t['new_campaign']) ?></h3>
-<p><a href="<?= gift_h($admin . '?section=help#help-ai-prompt') ?>"><?= gift_h($t['help_ai_prompt']) ?></a></p>
+<p><a href="<?= gift_h($admin . '?section=help&prompt=1#help-ai-prompt') ?>"><?= gift_h($t['help_ai_prompt']) ?></a></p>
 <form class="gift-admin__form" method="post" action="<?= gift_h($admin) ?>">
     <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
     <input type="hidden" name="op" value="campaign">
