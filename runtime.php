@@ -16,11 +16,11 @@ require_once __DIR__ . '/presentation.php';
 /**
  * Read the active installation's exact schema readiness without running repairs.
  *
- * Verified 0.3 sites keep protected gifts and measurements under shared source;
- * verified 0.2 sites keep delivery and continuation only. Presentation writes
- * require verified 0.4. Unknown versions or incomplete schemas fail closed.
+ * Verified 0.4 sites keep their existing presentation and measurements under
+ * shared source. Verified 0.3 preserves measurements; 0.2 keeps delivery only.
+ * 0.5 rich content requires its verified storage. Unknown/incomplete fails closed.
  *
- * @return string 'current', 'legacy_030', 'legacy' or 'unavailable'.
+ * @return string 'current', 'legacy_040', 'legacy_030', 'legacy' or 'unavailable'.
  */
 function gift_schema_state()
 {
@@ -36,13 +36,14 @@ function gift_schema_state()
     }
     $readiness[$key] = 'unavailable';
     $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'");
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0'), true)) {
         return $readiness[$key];
     }
 
     if (gift_schema_columns_present($version)) {
-        $readiness[$key] = $version === '0.4.0' ? 'current'
-            : ($version === '0.3.0' ? 'legacy_030' : 'legacy');
+        $states = array('0.5.0' => 'current', '0.4.0' => 'legacy_040',
+            '0.3.0' => 'legacy_030', '0.2.0' => 'legacy');
+        $readiness[$key] = $states[$version];
     }
     return $readiness[$key];
 }
@@ -50,13 +51,13 @@ function gift_schema_state()
 /**
  * Validate structure through metadata only, avoiding SQL against absent tables.
  *
- * @param string $version Supported persisted version ('0.2.0', '0.3.0', or '0.4.0').
+ * @param string $version Supported persisted version (0.2.0 through 0.5.0).
  * @return bool Whether every required column in the mapped site schema exists.
  */
 function gift_schema_columns_present($version)
 {
     global $_TABLES;
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0'), true)) {
         return false;
     }
     $columns = array(
@@ -96,28 +97,31 @@ function gift_schema_columns_present($version)
     $check = gift_row('SELECT COUNT(*) AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ('
         . implode(' OR ', $conditions) . ')');
     return $check && (int) $check['found'] === $required
-        && ($version !== '0.4.0' || gift_presentation_column_present());
+        && (!in_array($version, array('0.4.0', '0.5.0'), true) || gift_presentation_column_present())
+        && ($version !== '0.5.0' || gift_presentation_column_present('presentation_v050'));
 }
 
 /**
- * Verify the exact storage contract for a native 0.4 installation.
+ * Verify the exact storage contract for a presentation column.
  *
+ * @param string $column 'presentation' (0.4) or 'presentation_v050' (0.5).
  * @return bool True only for a nullable TEXT column in the mapped campaign table.
  */
-function gift_presentation_column_present()
+function gift_presentation_column_present($column = 'presentation')
 {
     global $_TABLES;
-    if (empty($_TABLES['gift_campaign'])) {
+    if (!in_array($column, array('presentation', 'presentation_v050'), true)
+        || empty($_TABLES['gift_campaign'])) {
         return false;
     }
     $actual = gift_row('SELECT DATA_TYPE AS field_type, IS_NULLABLE AS nullable
         FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='
-        . gift_sql($_TABLES['gift_campaign']) . " AND COLUMN_NAME='presentation'");
+        . gift_sql($_TABLES['gift_campaign']) . ' AND COLUMN_NAME=' . gift_sql($column));
     return $actual && $actual['field_type'] === 'text' && $actual['nullable'] === 'YES';
 }
 
 /**
- * Allow only current installations or the documented 0.2 and 0.3 compatibility windows.
+ * Allow current installations and the documented staggered compatibility windows.
  *
  * @return bool Whether existing protected delivery and account flow are safe.
  */
@@ -127,13 +131,13 @@ function gift_enabled()
 }
 
 /**
- * Require a verified 0.3/0.4 schema before measurement, not presentation storage.
+ * Require at least a verified 0.3 schema before measurement.
  *
  * @return bool Whether 0.3 statistics may run on this installation.
  */
 function gift_schema_has_030()
 {
-    return in_array(gift_schema_state(), array('current', 'legacy_030'), true);
+    return in_array(gift_schema_state(), array('current', 'legacy_040', 'legacy_030'), true);
 }
 
 /**

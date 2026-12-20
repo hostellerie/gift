@@ -17,7 +17,7 @@ function plugin_autoinstall_gift($pi_name)
 {
     return array(
         'info' => array('pi_name' => 'gift', 'pi_display_name' => 'Gift',
-            'pi_version' => '0.4.0', 'pi_gl_version' => '2.2.2',
+            'pi_version' => '0.5.0', 'pi_gl_version' => '2.2.2',
             'pi_homepage' => 'https://github.com/hostellerie/gift'),
         'groups' => array('Gift Admin' => 'Administer Gift campaigns and reporting'),
         'features' => array('gift.admin' => 'Manage Gift campaigns and reporting',

@@ -38,7 +38,7 @@ function plugin_chkVersion_gift()
 function plugin_upgrade_gift()
 {
     require_once __DIR__ . '/upgrade.php';
-    return gift_upgrade_040();
+    return gift_upgrade_050();
 }
 
 /**

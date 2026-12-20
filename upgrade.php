@@ -205,3 +205,63 @@ function gift_upgrade_040()
         DB_query("SELECT RELEASE_LOCK('$lock')", 1);
     }
 }
+
+/**
+ * Add the 0.5 presentation fields without rewriting legacy text or measurements.
+ *
+ * Preserve the campaign's original description and presentation JSON exactly.
+ * A NULL extension is the lossless legacy sentinel, interpreted in the reader.
+ *
+ * @return bool True only after this site verifies its 0.5 structure and marker.
+ */
+function gift_upgrade_050()
+{
+    global $_TABLES, $_DB_table_prefix;
+    if (!plugin_compatible_with_this_version_gift('gift')) {
+        return false;
+    }
+    $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+    if (in_array($version, array('0.1.0', '0.2.0', '0.3.0'), true)) {
+        if (!gift_upgrade_040()) {
+            $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+            if ($version !== '0.4.0' && $version !== '0.5.0') {
+                return false;
+            }
+        }
+    } elseif ($version !== '0.4.0' && $version !== '0.5.0') {
+        return false;
+    }
+    require_once __DIR__ . '/runtime.php';
+    $database = DB_getItem('information_schema.SCHEMATA', 'SCHEMA_NAME', 'SCHEMA_NAME = DATABASE()');
+    if (!is_string($database) || $database === '') {
+        return false;
+    }
+    $lock = 'gift-upgrade-' . substr(hash('sha256', $database . '|' . $_DB_table_prefix), 0, 32);
+    $result = DB_query("SELECT GET_LOCK('$lock', 5) AS acquired", 1);
+    $row = $result ? DB_fetchArray($result, false) : false;
+    if (!$row || (int) $row['acquired'] !== 1) {
+        return false;
+    }
+    try {
+        $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+        if ($version === '0.5.0') {
+            return gift_schema_columns_present('0.5.0');
+        }
+        if ($version !== '0.4.0' || !gift_schema_columns_present('0.4.0')) {
+            return false;
+        }
+        if (!gift_presentation_column_present('presentation_v050')
+            && DB_query("ALTER TABLE {$_TABLES['gift_campaign']}
+                ADD COLUMN presentation_v050 TEXT NULL", 1) === false) {
+            return false;
+        }
+        if (!gift_schema_columns_present('0.5.0')
+            || DB_query("UPDATE {$_TABLES['plugins']} SET pi_version='0.5.0'
+                WHERE pi_name='gift' AND pi_version='0.4.0'", 1) === false) {
+            return false;
+        }
+        return DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.0';
+    } finally {
+        DB_query("SELECT RELEASE_LOCK('$lock')", 1);
+    }
+}

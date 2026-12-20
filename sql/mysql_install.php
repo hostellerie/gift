@@ -12,6 +12,7 @@ $_SQL[] = "CREATE TABLE {$_TABLES['gift_campaign']} (
     description TEXT NOT NULL,
     resources TEXT NOT NULL,
     presentation TEXT NULL,
+    presentation_v050 TEXT NULL,
     image_url VARCHAR(500) NOT NULL DEFAULT '',
     starts_at BIGINT NULL,
     ends_at BIGINT NULL,

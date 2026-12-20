@@ -139,7 +139,10 @@ function gift_presentation_test_fixture($prefix, $version, $conflict = false)
     }
     DB_query("CREATE TABLE {$_TABLES['plugins']} (pi_name VARCHAR(30) PRIMARY KEY, pi_version VARCHAR(12)) ENGINE=InnoDB");
     DB_query("INSERT INTO {$_TABLES['plugins']} VALUES ('gift'," . gift_sql($version) . ')');
-    if ($version !== '0.4.0') {
+    if ($version !== '0.5.0') {
+        DB_query("ALTER TABLE {$_TABLES['gift_campaign']} DROP COLUMN presentation_v050");
+    }
+    if (!in_array($version, array('0.4.0', '0.5.0'), true)) {
         DB_query("ALTER TABLE {$_TABLES['gift_campaign']} DROP COLUMN presentation");
     }
     if ($conflict) {
@@ -213,3 +216,47 @@ gift_presentation_migration_expect(!gift_upgrade_040()
     && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.3.0'
     && DB_getItem($_TABLES['gift_campaign'], 'presentation', 'id=1') === 'untouched',
     'conflicting column leaves native version and prior data unchanged');
+
+gift_presentation_test_fixture('one50_', '0.4.0');
+gift_presentation_test_fixture('sibling50_', '0.4.0');
+gift_presentation_test_fixture('wrong50_', '0.4.0');
+gift_presentation_test_fixture('fresh50_', '0.5.0');
+gift_presentation_test_site('fresh50_', 'fresh');
+gift_presentation_migration_expect(gift_presentation_rich_available()
+    && gift_presentation_column_present('presentation_v050'),
+    'fresh 0.5 supports separate nullable portrait and audience storage');
+
+gift_presentation_test_site('wrong50_', 'before');
+DB_query("ALTER TABLE {$_TABLES['gift_campaign']} ADD COLUMN presentation_v050 VARCHAR(30) NOT NULL DEFAULT 'older'");
+gift_presentation_migration_expect(!gift_upgrade_050()
+    && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.4.0'
+    && DB_getItem($_TABLES['gift_campaign'], 'presentation_v050', 'id=1') === 'older',
+    'invalid pre-existing extension column is neither overwritten nor marked upgraded');
+
+gift_presentation_test_site('one50_', 'before');
+$original = str_repeat("Premiers pas {sans interpolation} <article>\n", 350);
+$base = json_encode(array('design' => 'editorial', 'palette' => 'teal', 'subtitle' => 'Texte à garder'));
+DB_query("UPDATE {$_TABLES['gift_campaign']} SET description=" . gift_sql($original)
+    . ',presentation=' . gift_sql($base) . ' WHERE id=1');
+$before = gift_stats_report('2026-12-10', '2026-12-10', 'total')[0];
+gift_presentation_migration_expect(gift_enabled() && gift_schema_has_030() && gift_presentation_sql_available()
+    && !gift_presentation_rich_available(), '0.4 has its own editable base and unchanged measurement eligibility');
+gift_presentation_migration_expect(gift_upgrade_050() && gift_upgrade_050(), 'native 0.4 to 0.5 upgrade is repeatable');
+gift_presentation_test_site('one50_', 'after');
+$row = gift_row("SELECT * FROM {$_TABLES['gift_campaign']} WHERE id=1");
+$preserved = gift_presentation($row);
+gift_presentation_migration_expect(gift_presentation_rich_available() && $row['presentation_v050'] === null
+    && $row['description'] === $original && $row['presentation'] === $base
+    && $preserved['design'] === 'editorial' && $preserved['accent'] === 'teal'
+    && $preserved['guest_content'] === null && $preserved['member_content'] === null
+    && gift_stats_report('2026-12-10', '2026-12-10', 'total')[0] === $before,
+    'legacy byte content and measured counters identical after 0.5 upgrade');
+gift_presentation_test_site('sibling50_', 'after');
+gift_presentation_migration_expect(gift_schema_has_030() && gift_presentation_sql_available()
+    && !gift_presentation_rich_available() && !gift_presentation_column_present('presentation_v050')
+    && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.4.0',
+    'shared-code 0.4 sibling is not altered by another site upgrade');
+gift_presentation_test_site('old40_', 'after');
+gift_presentation_migration_expect(gift_upgrade_050()
+    && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.0',
+    'verified historical 0.2 through 0.5 path retains each migration');
