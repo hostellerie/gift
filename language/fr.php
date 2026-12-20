@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.1 | language/fr.php
+ * Gift 0.5.2 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -8,8 +8,8 @@
  * @package Gift
  */
 return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'signin'=>'Se connecter', 'register'=>'Créer un compte gratuit',
-    'member'=>'Connectez-vous avec un compte actif pour récupérer le cadeau. Aucun abonnement à la newsletter n’est requis.',
-    'retrieve'=>'Récupérer le cadeau', 'not_found'=>'Cadeau introuvable.', 'denied'=>'Accès refusé.',
+    'member'=>'Connectez-vous avec un compte actif pour récupérer votre cadeau.',
+    'retrieve'=>'Récupérer votre cadeau', 'not_found'=>'Cadeau introuvable.', 'denied'=>'Accès refusé.',
     'campaigns'=>'Campagnes', 'publications'=>'Publications', 'reports'=>'Résultats', 'settings'=>'Paramètres',
     'title'=>'Titre', 'description'=>'Description (texte brut)', 'resources'=>'Noms des fichiers privés (un par ligne)',
     'image'=>'URL de l’illustration (facultatif)', 'start'=>'Début', 'end'=>'Fin', 'state'=>'État',

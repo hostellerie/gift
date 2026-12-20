@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.1 | tests/public-presentation.php
+ * Gift 0.5.2 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -92,7 +92,7 @@ function COM_getLanguageName()
  */
 function plugin_chkVersion_gift()
 {
-    return '0.5.1';
+    return '0.5.2';
 }
 
 /**
@@ -243,7 +243,8 @@ presentation_expect('', $preview['values']['early_primary']);
 $mock = json_decode($preview['values']['body_primary'], true);
 presentation_expect('', $mock['values']['target']);
 presentation_expect('', $mock['values']['csrf']);
-presentation_expect('guide.pdf', $mock['values']['filename']);
+presentation_expect(false, isset($mock['values']['filename']));
+presentation_expect('Get the PDF', $mock['values']['label']);
 presentation_expect(0, $csrfCreated);
 
 $inactive = json_decode(gift_render_public($offer, array('member' => true,
@@ -260,6 +261,15 @@ presentation_expect('<h2>Private instructions</h2><a href="https://info.example/
 presentation_expect('', $member['values']['early_primary']);
 $live = json_decode($member['values']['body_primary'], true);
 presentation_expect('Get the PDF', $live['values']['label']);
+presentation_expect(false, isset($live['values']['filename']));
+$multi = gift_public_files(array('id' => 7, 'resources' => '["first.pdf","../unsafe","second.zip"]'),
+    array('preview' => true), array('cta_members' => ''), array('retrieve' => 'Récupérer votre cadeau'));
+presentation_expect(false, strpos($multi, 'first.pdf'));
+presentation_expect(false, strpos($multi, 'second.zip'));
+presentation_expect(true, strpos($multi, '(1/2)') !== false && strpos($multi, '(2/2)') !== false);
+presentation_expect(true, strpos($multi, '"file_index":0') !== false && strpos($multi, '"file_index":2') !== false);
+$template = file_get_contents(dirname(__DIR__) . '/templates/default/public/download.thtml');
+presentation_expect(false, strpos($template, '{filename}'));
 presentation_expect('secret-test-token', $live['values']['csrf']);
 presentation_expect(1, $csrfCreated);
 presentation_expect('https://feedback.example/form', $member['values']['feedback']);
@@ -294,7 +304,7 @@ presentation_expect('?start=login', $mockLogin['values']['href']);
 $doc = gift_public_document('content', 'Gift');
 presentation_expect('none', $doc['documentOptions']['what']);
 presentation_expect(false, $doc['documentOptions']['rightblock']);
-presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.1')), $resourceCalls);
+presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.2')), $resourceCalls);
 $fixtureLanguage = 'french_utf-8';
 presentation_expect('fr', gift_public_language());
 $fr = json_decode(gift_render_public($offer, array('preview' => true)), true);
@@ -327,3 +337,10 @@ $css = file_get_contents(dirname(__DIR__) . '/public_html/css/public.css');
 presentation_expect(false, strpos($css, '--gift-padding: var(--gift-padding)'));
 presentation_expect(true, strpos($css, '--gift-padding: clamp(1.25rem, 4vw, 2.5rem)') !== false);
 echo 'Public presentation checks passed.' . PHP_EOL;
+
+$frPublic = require dirname(__DIR__) . '/language/fr.php';
+$enPublic = require dirname(__DIR__) . '/language/en.php';
+presentation_expect('Récupérer votre cadeau', $frPublic['retrieve']);
+presentation_expect('Retrieve your gift', $enPublic['retrieve']);
+presentation_expect(false, stripos($frPublic['member'], 'newsletter'));
+presentation_expect(false, stripos($enPublic['member'], 'newsletter'));

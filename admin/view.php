@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.1 | admin/view.php
+ * Gift 0.5.2 | admin/view.php
  *
  * Render the admin controller's prepared campaigns, file library and reports.
  * Copyright attribution and distribution licence are not declared in this repository.

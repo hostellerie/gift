@@ -1,7 +1,7 @@
 # Gift for Geeklog
 
 Gift manages digital gifts, tracks the publications that promote them, and uses
-Geeklog accounts to authorize file retrieval. It neither manages a mailing list
+Geeklog accounts to authorize file retrieval. Existing site email and newsletter features remain independent of Gift. Download buttons use the campaign member-action label (or the localized default); multiple resources are numbered without exposing their filenames in the button. It neither manages a mailing list
 nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 
 ## Installation and first campaign
@@ -9,7 +9,7 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog
    MySQL/MariaDB driver. The version requirements are not a claim that every
    combination was tested. Download the latest development ZIP from [`dist/`](dist/)
-   (for example `gift_0.5.1_2.2.2.zip`). The name contains the Gift version
+   (for example `gift_0.5.2_2.2.2.zip`). The name contains the Gift version
    and minimum Geeklog version, both read from `plugin.json`. The ZIP contains
    a top-level `gift/` directory and is refreshed automatically on `main` only
    after all development checks pass. The adjacent SHA-256 file verifies it.

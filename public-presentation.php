@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.1 | public-presentation.php
+ * Gift 0.5.2 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -203,16 +203,29 @@ function gift_public_files(array $campaign, array $view, array $presentation, ar
     if (!is_array($files) || !$files) {
         return '';
     }
-    $preview = !empty($view['preview']);
-    $token = $preview ? '' : SEC_createToken();
-    $result = '';
+    $valid = array();
     foreach ($files as $index => $filename) {
         // Invalid records cannot acquire a working form/button in public or preview.
         if (!is_string($filename) || !ctype_digit((string) $index)
             || !preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,149}\z/D', $filename)) {
             continue;
         }
+        $valid[$index] = true;
+    }
+    if (!$valid) {
+        return '';
+    }
+    $preview = !empty($view['preview']);
+    $token = $preview ? '' : SEC_createToken();
+    $result = '';
+    $position = 0;
+    $total = count($valid);
+    foreach ($valid as $index => $unused) {
+        ++$position;
         $label = $presentation['cta_members'] !== '' ? $presentation['cta_members'] : $base['retrieve'];
+        if ($total > 1) {
+            $label .= ' (' . $position . '/' . $total . ')';
+        }
         $result .= gift_public_template('download', array(
             'preview' => $preview,
             'target' => !$preview && isset($view['target']) ? gift_h($view['target']) : '',
@@ -221,7 +234,6 @@ function gift_public_files(array $campaign, array $view, array $presentation, ar
             'campaign_id' => (int) $campaign['id'],
             'file_index' => (int) $index,
             'label' => gift_h($label),
-            'filename' => gift_h($filename),
         ));
     }
     return $result;

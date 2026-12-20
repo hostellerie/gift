@@ -5,6 +5,11 @@
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
+### 0.5.2: French and English public copy
+
+- Simplify sign-in copy and avoid implying restrictions on the site's email or newsletter features. Keep subscriber management independent of gift retrieval.
+- Hide technical filenames in download actions; use the localized default or the saved campaign call to action and number multiple valid resources.
+
 ### 0.5.1: default public presentation
 
 - Fix the public CSS padding variable across all layout presets and make the no-active-gift state centered, localized and configurable through native Configuration. Add an idempotent configuration-only 0.5.0 → 0.5.1 upgrade; preserve previous data and public error semantics.

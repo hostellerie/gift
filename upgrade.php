@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.1 | upgrade.php
+ * Gift 0.5.2 | upgrade.php
  * Native additive migrations from the 0.1.0 development schema.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -272,11 +272,15 @@ function gift_upgrade_050()
  * Keep 0.5.0 usable during a staggered upgrade; register the new configuration
  * only within the selected site and publish the new version last.
  *
+ * @param string $target Target version, 0.5.1 or 0.5.2 (same schema).
  * @return bool True when the native configuration and schema are verified.
  */
-function gift_upgrade_051()
+function gift_upgrade_051($target = '0.5.1')
 {
     global $_TABLES, $_DB_table_prefix;
+    if (!in_array($target, array('0.5.1', '0.5.2'), true)) {
+        return false;
+    }
     if (!plugin_compatible_with_this_version_gift('gift')) {
         return false;
     }
@@ -297,15 +301,15 @@ function gift_upgrade_051()
     }
     try {
         $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
-        if (!in_array($version, array('0.5.0', '0.5.1'), true)
+        if (!in_array($version, array('0.5.0', '0.5.1', $target), true)
             || !gift_schema_columns_present($version) || !plugin_load_configuration_gift('gift')) {
             return false;
         }
-        if ($version === '0.5.0' && DB_query("UPDATE {$_TABLES['plugins']} SET pi_version='0.5.1'
-                WHERE pi_name='gift' AND pi_version='0.5.0'", 1) === false) {
+        if ($version !== $target && DB_query("UPDATE {$_TABLES['plugins']} SET pi_version='$target'
+                WHERE pi_name='gift' AND pi_version='$version'", 1) === false) {
             return false;
         }
-        return DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.1';
+        return DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === $target;
     } finally {
         DB_query("SELECT RELEASE_LOCK('$lock')", 1);
     }

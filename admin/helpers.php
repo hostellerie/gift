@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.1 | admin/helpers.php
+ * Gift 0.5.2 | admin/helpers.php
  *
  * Strict form parsing and presentation helpers for the Gift administration.
  * Copyright attribution and distribution licence are not declared in this repository.

@@ -1,4 +1,4 @@
-<!-- Gift 0.5.1 | templates/default/public/primary-action.thtml. Guest primary navigation or its inert preview.
+<!-- Gift 0.5.2 | templates/default/public/primary-action.thtml. Guest primary navigation or its inert preview.
     Copyright attribution and distribution licence are not declared in this repository. -->
 {!if preview}
 <button type="button" class="gift-button gift-button--primary" disabled>{label}</button>

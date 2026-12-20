@@ -3,6 +3,12 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.2 — public copy and download labels
+
+- Simplify the member sign-in message and leave newsletter and email management to the site.
+- Show “Récupérer votre cadeau” / “Retrieve your gift” by default, retain custom member call-to-action labels, and number multiple downloadable files without exposing technical filenames in buttons or previews.
+- Preserve file authorization, download filenames, tracking, settings and all existing campaign data. Native upgrade advances the version marker without changing the schema.
+
 ## 0.5.1 — public presentation candidate
 
 - Fix the default public padding for all three campaign layouts. Center and localize the empty-state card with a neutral background, gift icon and optional action.

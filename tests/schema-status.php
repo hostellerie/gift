@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.1 | tests/schema-status.php
+ * Gift 0.5.2 | tests/schema-status.php
  * Check runtime compatibility and schema scope with a metadata-only DB stub.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -116,7 +116,7 @@ function gift_check_schema($prefix, $version, $expected)
         throw new RuntimeException('Unexpected Gift result for ' . $prefix . $version);
     }
     $used = $GLOBALS['fixture_schema_queries'] - $before;
-    $countExpected = in_array($version, array('0.5.0', '0.5.1'), true) ? ($expected === 'unavailable' ? 2 : 3)
+    $countExpected = in_array($version, array('0.5.0', '0.5.1', '0.5.2'), true) ? ($expected === 'unavailable' ? 2 : 3)
         : ($version === '0.4.0' ? 2 : (in_array($version, array('0.2.0', '0.3.0'), true) ? 1 : 0));
     if ($used !== $countExpected) {
         throw new RuntimeException('Unexpected/repeated metadata check for ' . $version);
@@ -124,9 +124,10 @@ function gift_check_schema($prefix, $version, $expected)
 }
 
 $GLOBALS['fixture_schema_queries'] = 0;
-$GLOBALS['fixture_prefixes'] = array('current_', 'current51_', 'legacy040_', 'alpha_', 'bravo_', 'incomplete_', 'malformed_', 'ahead_', 'old_');
+$GLOBALS['fixture_prefixes'] = array('current_', 'current51_', 'current52_', 'legacy040_', 'alpha_', 'bravo_', 'incomplete_', 'malformed_', 'ahead_', 'old_');
 gift_check_schema('current_', '0.5.0', 'current');
 gift_check_schema('current51_', '0.5.1', 'current');
+gift_check_schema('current52_', '0.5.2', 'current');
 gift_check_schema('legacy040_', '0.4.0', 'legacy_040');
 gift_check_schema('alpha_', '0.3.0', 'legacy_030');
 gift_check_schema('bravo_', '0.2.0', 'legacy');

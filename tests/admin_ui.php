@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.1 | tests/admin_ui.php
+ * Gift 0.5.2 | tests/admin_ui.php
  * Render isolated campaign list and editor fixtures without Geeklog services.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

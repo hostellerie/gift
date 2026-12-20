@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.1 | tests/presentation-migration.php
+ * Gift 0.5.2 | tests/presentation-migration.php
  * Verify the real MySQL/MariaDB native migration over three isolated site prefixes.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -139,10 +139,10 @@ function gift_presentation_test_fixture($prefix, $version, $conflict = false)
     }
     DB_query("CREATE TABLE {$_TABLES['plugins']} (pi_name VARCHAR(30) PRIMARY KEY, pi_version VARCHAR(12)) ENGINE=InnoDB");
     DB_query("INSERT INTO {$_TABLES['plugins']} VALUES ('gift'," . gift_sql($version) . ')');
-    if (!in_array($version, array('0.5.0', '0.5.1'), true)) {
+    if (!in_array($version, array('0.5.0', '0.5.1', '0.5.2'), true)) {
         DB_query("ALTER TABLE {$_TABLES['gift_campaign']} DROP COLUMN presentation_v050");
     }
-    if (!in_array($version, array('0.4.0', '0.5.0', '0.5.1'), true)) {
+    if (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2'), true)) {
         DB_query("ALTER TABLE {$_TABLES['gift_campaign']} DROP COLUMN presentation");
     }
     if ($conflict) {
@@ -355,3 +355,12 @@ gift_presentation_migration_expect(gift_enabled() && gift_presentation_rich_avai
 gift_presentation_test_site('sibling51_', 'after');
 gift_presentation_migration_expect(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.0',
     '0.5.1 upgrade leaves sibling site unchanged');
+
+gift_presentation_test_site('new51_', 'upgrade52');
+gift_presentation_migration_expect(gift_upgrade_051('0.5.2') && gift_upgrade_051('0.5.2')
+    && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.2'
+    && $c->get_config('gift')['empty_title'] === 'My gifts'
+    && gift_presentation_rich_available(),
+    '0.5.2 advances marker without changing the existing configuration or schema');
+gift_presentation_migration_expect(!gift_upgrade_051() && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.2',
+    'older upgrade cannot downgrade 0.5.2');
