@@ -1,11 +1,11 @@
 # Gift — development roadmap
 
-**Status (20 December 2026):** 0.4.0 experience qualification on the
+**Status (20 December 2026):** 0.5.0 authoring qualification on the
 `main` development branch. Not a stable release or a production deployment.
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
-### Next development target — 0.5.0: paste-ready campaign content and styling
+### 0.5.0: paste-ready campaign content and styling
 
 This is a scoped UX enhancement, not a page builder. Preserve the campaign, native account, protected delivery, attribution and reporting contracts of 0.4.0.
 
@@ -21,8 +21,26 @@ The installed bilingual prompt is maintained with the Gift help translations
 (`help_ai_prompt_example` in `language/fr.php` and `language/en.php`); use the
 UI rather than maintaining a second prompt here.
 
-- [ ] Migrate existing 0.4.0 plain-text descriptions safely and losslessly into the public field (escape text, preserve paragraphs/newlines); member content is initially empty. Retain all existing campaign presentation settings, files and measurement data. Support installed older schemas during shared-code upgrades as required by Memorandum; version changes and migration must be retry-safe.
+- [ ] Preserve existing 0.4.0 plain-text descriptions losslessly as the escaped visitor fallback, with no bulk rewrite; member instructions are initially empty. Retain all existing campaign presentation settings, files and measurement data. Support installed older schemas during shared-code upgrades as required by Memorandum; version changes and migration must be retry-safe.
 - [ ] Validate the real editor and paste workflow on supported Geeklog versions and themes, including native editor availability, preview parity, private access, mobile layouts, keyboard access, CSS cache versioning, ZIP contents, migration/retry and existing end-to-end acquisition/reporting tests. Record actual local/CI coverage and known limitations. No new stable release or deployment without separate approval.
+
+### Verified during 0.5.0 qualification on Chromebook
+
+- [x] Native 0.4 → 0.5 installation update on Beta 2 with Denim and Eclipse,
+  and Geeklog 2.2.2 with PHP 5.6.40 ARM64. Settings, campaigns, publications,
+  daily measurements and private file hashes preserved. The legacy site bridge
+  keeps the old presentation usable until each site's native update.
+- [x] Real Chromium clipboard with normal Ctrl+V into both live TinyMCE 8.11.1
+  editors in Denim EN and Eclipse FR: plain text and separate rich visitor and
+  member content. Headings, lists, emphasis and a quotation persisted after
+  save and re-open; authorized local test campaigns received tracked links.
+- [x] Fixed server-side editorial allowlist with Geeklog's supplied filter on
+  2.2.2 and Beta 2, including PHP 5.6.40. Invalid unsupported content cannot
+  become active HTML; legacy text and protected delivery still use their
+  existing rules. 15 integration migration groups and 23 statistics groups
+  passed against MariaDB.
+- [x] No change to the three layouts' legacy behavior in 18 Chromium public
+  checks across the two themes and 320/390/1280 CSS px.
 
 ### Verified during 0.4.0 qualification on Chromebook
 
