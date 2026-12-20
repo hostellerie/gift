@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.3.0 | admin/actions.php
+ * Gift 0.4.0 | admin/actions.php
  *
  * Process validated administrative writes under native ACL and CSRF checks.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -146,6 +146,20 @@ function gift_admin_save_campaign($id, array $input, array $states, array &$erro
     if (count($resources) > 15 || ($state !== 'draft' && !$resources)) {
         $errors['resources'] = true;
     }
+    $presentation = null;
+    $presentationFields = array('design','palette','subtitle','cta_guests','cta_members','feedback_label','feedback_url');
+    $provided = array_intersect($presentationFields, array_keys($input));
+    if ($provided) {
+        if (!gift_presentation_sql_available()) {
+            return 'upgrade_required';
+        }
+        $presentation = count($provided) === count($presentationFields) ? gift_presentation_validate($input) : false;
+        if ($presentation === false) {
+            $errors['presentation'] = true;
+        }
+    } elseif ($id === 0 && gift_presentation_sql_available()) {
+        $presentation = gift_presentation(array());
+    }
     if ($errors) {
         return 'invalid';
     }
@@ -171,6 +185,9 @@ function gift_admin_save_campaign($id, array $input, array $states, array &$erro
         . ', resources=' . gift_sql(json_encode($resources)) . ', image_url=' . gift_sql($image)
         . ', starts_at=' . ($begins === null ? 'NULL' : (string) $begins)
         . ', ends_at=' . ($closes === null ? 'NULL' : (string) $closes) . ', state=' . gift_sql($state);
+    if (is_array($presentation)) {
+        $fields .= ', presentation=' . gift_sql(json_encode($presentation));
+    }
     $sql = $id ? "UPDATE {$_TABLES['gift_campaign']} SET $fields WHERE id=$id"
         : "INSERT INTO {$_TABLES['gift_campaign']} SET $fields";
     $ok = gift_admin_write($sql);
@@ -255,13 +272,16 @@ function gift_admin_action($op, array $input, array $uploads, array $states, arr
             ? gift_admin_save_campaign($id, $input, $states, $errors)
             : gift_admin_save_publication($id, $input, $errors);
     }
-    if ($op === 'settings') {
+    if ($op === 'current' || $op === 'settings') {
         $current = gift_admin_id($input, 'current', $errors);
-        if ($current !== 0 && !gift_campaign($current)) {
-            $errors['current'] = true;
-        }
         if ($errors) {
             return 'invalid';
+        }
+        if ($current > 0) {
+            $candidate = gift_campaign($current);
+            if (!$candidate || !in_array(gift_campaign_state($candidate, time()), array('active', 'scheduled'), true)) {
+                return 'current_invalid';
+            }
         }
         return gift_admin_write("UPDATE {$_TABLES['gift_options']} SET current_id=$current WHERE id=1") ? null : 'save_failed';
     }

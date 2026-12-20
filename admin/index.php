@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.3.0 | admin/index.php
+ * Gift 0.4.0 | admin/index.php
  *
  * Native Gift administration entry point, protected by Gift ACL and CSRF.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -31,6 +31,8 @@ if (!$options) {
 
 require_once $_CONF['path'] . 'plugins/gift/auth.php';
 require_once $_CONF['path'] . 'plugins/gift/stats.php';
+require_once $_CONF['path'] . 'plugins/gift/presentation.php';
+require_once $_CONF['path'] . 'plugins/gift/public-presentation.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/files.php';
 require_once __DIR__ . '/actions.php';
@@ -42,11 +44,13 @@ $states = array('draft', 'scheduled', 'active', 'ended', 'archived');
 $channels = array('facebook/post', 'facebook/reel', 'instagram/post', 'instagram/story', 'instagram/reel',
     'telegram/message', 'newsletter/newsletter', 'website/article');
 $errors = array();
-$message = isset($_GET['saved']) ? $t['saved'] : '';
+$success = isset($_GET['saved']) && is_string($_GET['saved']) ? $_GET['saved'] : '';
+$feedbackKeys = array('saved', 'uploaded', 'deleted', 'current_saved');
+$message = $success === '1' ? $t['saved'] : (in_array($success, $feedbackKeys, true) ? $t[$success] : '');
 $op = '';
 $sectionLabels = array('campaign' => 'campaigns', 'publication' => 'publications',
-    'files' => 'files', 'reports' => 'reports', 'settings' => 'settings');
-$redirectAnchor = array('campaign' => 'campaign', 'publication' => 'publication', 'settings' => 'settings',
+    'files' => 'files', 'reports' => 'reports', 'configuration' => 'native_configuration', 'help' => 'help');
+$redirectAnchor = array('campaign' => 'campaign', 'publication' => 'publication', 'current' => 'campaign', 'settings' => 'campaign',
     'upload' => 'files', 'delete_file' => 'files');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!SEC_checkToken()) {
@@ -57,7 +61,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $op = gift_admin_read($_POST, 'op', 20, $errors);
     $result = gift_admin_action($op, $_POST, $_FILES, $states, $errors);
     if ($result === null && isset($redirectAnchor[$op])) {
-        COM_redirect($admin . '?section=' . $redirectAnchor[$op] . '&saved=1#' . $redirectAnchor[$op]);
+        $resultLabels = array('upload' => 'uploaded', 'delete_file' => 'deleted', 'current' => 'current_saved',
+            'settings' => 'current_saved');
+        $feedback = isset($resultLabels[$op]) ? $resultLabels[$op] : 'saved';
+        COM_redirect($admin . '?section=' . $redirectAnchor[$op] . '&saved=' . $feedback . '#' . $redirectAnchor[$op]);
         exit;
     }
     $message = isset($t[$result]) ? $t[$result] : $t['invalid'];
@@ -69,7 +76,7 @@ $requested = gift_admin_read($_GET, 'section', 12, $sectionErrors);
 $activeSection = 'campaign';
 if (isset($redirectAnchor[$op])) {
     $activeSection = $redirectAnchor[$op];
-} elseif (!$sectionErrors && isset($sectionLabels[$requested])) {
+} elseif (!$sectionErrors && $requested !== 'configuration' && isset($sectionLabels[$requested])) {
     $activeSection = $requested;
 } elseif (isset($_GET['publication'])) {
     $activeSection = 'publication';
@@ -104,7 +111,11 @@ $reportGroups = array('total' => $t['total'], 'campaign' => $t['campaigns'],
     'publication' => $t['publications'], 'channel' => $t['channel']);
 
 $preview = gift_campaign(gift_admin_query_id('preview'));
-$c = gift_campaign(gift_admin_query_id('campaign'));
+$previewMember = isset($_GET['audience']) && $_GET['audience'] === 'member';
+$presentationReady = gift_presentation_sql_available();
+$lookupErrors = array();
+$campaignId = $op === 'campaign' ? gift_admin_id($_POST, 'id', $lookupErrors) : gift_admin_query_id('campaign');
+$c = gift_campaign($campaignId);
 $c = $c ?: array('id' => 0, 'title' => '', 'description' => '', 'resources' => '[]', 'image_url' => '',
     'starts_at' => null, 'ends_at' => null, 'state' => 'draft');
 $savedResources = json_decode($c['resources'], true);
@@ -113,6 +124,9 @@ $selectedResources = $savedResources;
 $campaignForm = array('id' => $c['id'], 'title' => $c['title'], 'description' => $c['description'],
     'image_url' => $c['image_url'], 'starts' => gift_admin_datetime($c['starts_at']),
     'ends' => gift_admin_datetime($c['ends_at']), 'state' => $c['state']);
+if ($presentationReady) {
+    $campaignForm += gift_presentation($c);
+}
 if ($op === 'campaign') {
     $campaignForm = gift_admin_refill($campaignForm, $_POST);
     $resourceErrors = array();
@@ -131,7 +145,7 @@ if ($op === 'campaign') {
 
 $publicationForm = array('id' => 0, 'copy' => '', 'original_url' => '', 'enabled' => 1,
     'published_at' => '', 'campaign' => 0, 'channel' => 'facebook/post');
-$publicationId = gift_admin_query_id('publication');
+$publicationId = $op === 'publication' ? gift_admin_id($_POST, 'id', $lookupErrors) : gift_admin_query_id('publication');
 foreach ($publications as $row) {
     if ($publicationId === (int) $row['id']) {
         $publicationForm = array('id' => $row['id'], 'copy' => $row['copy'], 'original_url' => $row['original_url'],
@@ -146,8 +160,7 @@ if ($op === 'publication') {
     $publicationForm = gift_admin_refill($publicationForm, $_POST);
 }
 
-$current = $op === 'settings' && isset($_POST['current']) && is_string($_POST['current'])
-    ? $_POST['current'] : $options['current_id'];
+$currentCampaign = gift_campaign((int) $options['current_id']);
 $directory = gift_admin_storage();
 $files = gift_admin_files($directory);
 $references = gift_admin_references($campaigns);

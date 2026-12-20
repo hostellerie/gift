@@ -1,5 +1,5 @@
 /*
- * Gift 0.3.0 | admin/gift-admin.css
+ * Gift 0.4.0 | admin/gift-admin.css
  * Theme-neutral admin navigation, focus markers and narrow-screen layout.
  * Copyright attribution and distribution licence are not declared in this repository.
  */
@@ -101,4 +101,53 @@
     .gift-admin select {
         display: block;
     }
+}
+
+.gift-admin__status,
+.gift-admin__card,
+.gift-admin__form,
+.gift-admin__preview {
+    padding: .75rem;
+    margin-block: .75rem;
+    border: 1px solid currentColor;
+    border-radius: .3rem;
+}
+
+.gift-admin__list {
+    list-style: none;
+    padding-inline-start: 0;
+}
+
+.gift-admin__badge {
+    display: inline-block;
+    border: 1px solid currentColor;
+    border-radius: .3rem;
+    margin-inline-start: .3rem;
+    padding: .08rem .4rem;
+}
+
+.gift-admin__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem .9rem;
+}
+
+.gift-admin__actions form {
+    margin: 0;
+}
+
+.gift-admin__actions a[aria-current="true"] {
+    font-weight: bold;
+    text-decoration-thickness: .15em;
+}
+
+.gift-admin__guide + .gift-admin__guide {
+    margin-block-start: 1rem;
+}
+
+.gift-admin__actions button,
+.gift-admin__status button,
+.gift-admin__form button {
+    min-height: 44px;
 }

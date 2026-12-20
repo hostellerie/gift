@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.3.0 | admin/view.php
+ * Gift 0.4.0 | admin/view.php
  *
  * Render the admin controller's prepared campaigns, file library and reports.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -16,13 +16,16 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 <nav class="plugin-admin-nav" aria-label="<?= gift_h($t['navigation']) ?>">
     <div class="plugin-admin-nav__primary">
     <?php foreach ($sectionLabels as $section => $label): ?>
-        <a class="plugin-admin-nav__item<?= $activeSection === $section ? ' is-active' : '' ?>"
-           href="<?= gift_h($admin . '?section=' . $section . '#' . $section) ?>"<?= $activeSection === $section ? ' aria-current="page"' : '' ?>><?= gift_h($t[$label]) ?></a>
-    <?php endforeach; ?>
+        <?php if ($section === 'configuration'): ?>
         <form class="plugin-admin-nav__form" method="post" action="<?= gift_h($configuration) ?>">
             <input type="hidden" name="conf_group" value="gift">
-            <button class="plugin-admin-nav__item" type="submit"><?= gift_h($t['native_configuration']) ?></button>
+            <button class="plugin-admin-nav__item" type="submit"><?= gift_h($t[$label]) ?></button>
         </form>
+        <?php else: ?>
+        <a class="plugin-admin-nav__item<?= $activeSection === $section ? ' is-active' : '' ?>"
+           href="<?= gift_h($admin . '?section=' . $section . '#' . $section) ?>"<?= $activeSection === $section ? ' aria-current="page"' : '' ?>><?= gift_h($t[$label]) ?></a>
+        <?php endif; ?>
+    <?php endforeach; ?>
     </div>
 </nav>
 <?= $actionMenu ?>
@@ -33,7 +36,7 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 <?php if ($activeSection === 'campaign'): ?>
 <section aria-labelledby="campaign">
 <h2 id="campaign" tabindex="-1"><?= gift_h($t['campaigns']) ?></h2>
-<details>
+<details<?= !$campaigns ? ' open' : '' ?>>
     <summary><?= gift_h($t['admin_start']) ?></summary>
     <p><?= gift_h($t['admin_intro']) ?></p>
     <ol>
@@ -41,29 +44,61 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
         <li><?= gift_h($t['admin_step_campaign']) ?></li>
         <li><?= gift_h($t['admin_step_publish']) ?></li>
     </ol>
+    <p><a href="<?= gift_h($admin . '?section=help#help') ?>"><?= gift_h($t['admin_full_help']) ?></a></p>
 </details>
-<p><?= gift_h($t['current'] . ': ' . (isset($choices[$options['current_id']]) ? $choices[$options['current_id']] : $t['none'])) ?></p>
+<div class="gift-admin__status">
+    <p><strong><?= gift_h($t['current']) ?></strong>
+    <?= gift_h($currentCampaign ? $currentCampaign['title'] : $t['none']) ?>
+    <?php if ($currentCampaign): ?>
+    · <?= gift_h($t[gift_campaign_state($currentCampaign, time())]) ?>
+    <?php endif; ?></p>
+    <?php if ((int) $options['current_id'] > 0): ?>
+    <form method="post" action="<?= gift_h($admin) ?>">
+        <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
+        <input type="hidden" name="op" value="current">
+        <input type="hidden" name="current" value="0">
+        <button type="submit"><?= gift_h($t['current_clear']) ?></button>
+    </form>
+    <?php endif; ?>
+</div>
 <?php if (!$campaigns): ?><p><?= gift_h($t['admin_empty_campaigns']) ?></p><?php endif; ?>
-<ul>
+<ul class="gift-admin__list">
 <?php foreach ($campaigns as $row): ?>
-    <li>
-        <?= gift_h($row['title']) ?> (<?= gift_h($t[gift_campaign_state($row, time())]) ?>)
-        <a href="<?= gift_h('?campaign=' . $row['id'] . '&section=campaign#campaign') ?>"><?= gift_h($t['edit']) ?></a> |
-        <a href="<?= gift_h('?preview=' . $row['id'] . '&section=campaign#campaign') ?>"><?= gift_h($t['preview']) ?></a>
+    <?php $status = gift_campaign_state($row, time()); $currentRow = (string) $row['id'] === (string) $options['current_id']; ?>
+    <li class="gift-admin__card">
+        <p><strong><?= gift_h($row['title']) ?></strong>
+            <span class="gift-admin__badge"><?= gift_h($t[$status]) ?></span>
+            <?php if ($currentRow): ?><span class="gift-admin__badge"><?= gift_h($t['current']) ?></span><?php endif; ?>
+        </p>
+        <div class="gift-admin__actions">
+            <a href="<?= gift_h('?campaign=' . $row['id'] . '&section=campaign#campaign-form') ?>"><?= gift_h($t['edit']) ?></a>
+            <a href="<?= gift_h('?preview=' . $row['id'] . '&section=campaign#campaign-preview') ?>"><?= gift_h($t['preview']) ?></a>
+            <?php if (!$currentRow && in_array($status, array('active', 'scheduled'), true)): ?>
+            <form method="post" action="<?= gift_h($admin) ?>">
+                <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
+                <input type="hidden" name="op" value="current">
+                <input type="hidden" name="current" value="<?= gift_h($row['id']) ?>">
+                <button type="submit"><?= gift_h($t['current_set']) ?></button>
+            </form>
+            <?php endif; ?>
+        </div>
     </li>
 <?php endforeach; ?>
 </ul>
 <?php if ($preview): ?>
-<section>
-    <h3><?= gift_h($t['preview'] . ': ' . $preview['title']) ?></h3>
-    <?php if ($preview['image_url'] !== ''): ?>
-    <img alt="" style="max-width:100%;height:auto" src="<?= gift_h($preview['image_url']) ?>">
-    <?php endif; ?>
-    <p><?= nl2br(gift_h($preview['description'])) ?></p>
+<section class="gift-admin__preview" aria-labelledby="campaign-preview">
+    <h3 id="campaign-preview" tabindex="-1"><?= gift_h($t['preview'] . ': ' . $preview['title']) ?></h3>
+    <p><?= gift_h($t['preview_explain']) ?></p>
+    <div class="gift-admin__actions">
+        <a href="<?= gift_h('?preview=' . $preview['id'] . '&audience=guest&section=campaign#campaign-preview') ?>"<?= !$previewMember ? ' aria-current="true"' : '' ?>><?= gift_h($t['preview_guest']) ?></a>
+        <a href="<?= gift_h('?preview=' . $preview['id'] . '&audience=member&section=campaign#campaign-preview') ?>"<?= $previewMember ? ' aria-current="true"' : '' ?>><?= gift_h($t['preview_member']) ?></a>
+    </div>
+    <?= gift_render_public(array('campaign' => $preview, 'source' => null), array('preview' => true, 'member' => $previewMember)) ?>
 </section>
 <?php endif; ?>
 <?php $formErrors = $op === 'campaign' ? $errors : array(); ?>
-<form method="post" action="<?= gift_h($admin) ?>">
+<h3 id="campaign-form" tabindex="-1"><?= gift_h((int) $campaignForm['id'] > 0 ? $t['edit_campaign'] : $t['new_campaign']) ?></h3>
+<form class="gift-admin__form" method="post" action="<?= gift_h($admin) ?>">
     <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
     <input type="hidden" name="op" value="campaign">
     <input type="hidden" name="id" value="<?= gift_h($campaignForm['id']) ?>">
@@ -94,6 +129,18 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <?= gift_admin_field($t['start'], 'starts', $campaignForm['starts'], 'datetime-local', $formErrors, $t['invalid_value']) ?>
     <?= gift_admin_field($t['end'], 'ends', $campaignForm['ends'], 'datetime-local', $formErrors, $t['invalid_value']) ?>
     <?= gift_admin_select($t['state'], 'state', $stateChoices, $campaignForm['state'], $formErrors, $t['invalid_value']) ?>
+    <?php if ($presentationReady): ?>
+    <fieldset>
+        <legend><?= gift_h($t['presentation']) ?></legend>
+        <?php if (isset($formErrors['presentation'])): ?><p role="alert"><?= gift_h($t['presentation_invalid']) ?></p><?php endif; ?>
+        <?= gift_admin_select($t['design'], 'design', array('minimal' => $t['design_minimal'], 'editorial' => $t['design_editorial'], 'marketing' => $t['design_marketing']), $campaignForm['design'], $formErrors, $t['invalid_value']) ?>
+        <?= gift_admin_select($t['palette'], 'palette', array('slate' => $t['palette_slate'], 'teal' => $t['palette_teal'], 'indigo' => $t['palette_indigo']), $campaignForm['palette'], $formErrors, $t['invalid_value']) ?>
+        <?php foreach (array('subtitle', 'cta_guests', 'cta_members', 'feedback_label', 'feedback_url') as $field): ?>
+        <?= gift_admin_field($t[$field], $field, $campaignForm[$field], $field === 'feedback_url' ? 'url' : 'text', $formErrors, $t['invalid_value']) ?>
+        <?php endforeach; ?>
+        <p><?= gift_h($t['presentation_help']) ?></p>
+    </fieldset>
+    <?php endif; ?>
     <p><button type="submit"><?= gift_h($t['save']) ?></button></p>
 </form>
 </section>
@@ -113,12 +160,13 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
         <a href="<?= gift_h(gift_url($label, true)) ?>"><?= gift_h($t['portable_link']) ?></a>
         <?php endif; ?>
         |
-        <a href="<?= gift_h('?publication=' . $row['id'] . '&section=publication#publication') ?>"><?= gift_h($t['edit']) ?></a>
+        <a href="<?= gift_h('?publication=' . $row['id'] . '&section=publication#publication-form') ?>"><?= gift_h($t['edit']) ?></a>
     </li>
 <?php endforeach; ?>
 </ul>
 <?php $formErrors = $op === 'publication' ? $errors : array(); ?>
-<form method="post" action="<?= gift_h($admin) ?>">
+<h3 id="publication-form" tabindex="-1"><?= gift_h((int) $publicationForm['id'] > 0 ? $t['edit_publication'] : $t['new_publication']) ?></h3>
+<form class="gift-admin__form" method="post" action="<?= gift_h($admin) ?>">
     <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
     <input type="hidden" name="op" value="publication">
     <input type="hidden" name="id" value="<?= gift_h($publicationForm['id']) ?>">
@@ -167,17 +215,8 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 </ul>
 </section>
 
-<?php elseif ($activeSection === 'settings'): ?>
-<section aria-labelledby="settings">
-<h2 id="settings" tabindex="-1"><?= gift_h($t['settings']) ?></h2>
-<?php $formErrors = $op === 'settings' ? $errors : array(); ?>
-<form method="post" action="<?= gift_h($admin) ?>">
-    <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
-    <input type="hidden" name="op" value="settings">
-    <?= gift_admin_select($t['current'], 'current', $choices, $current, $formErrors, $t['invalid_value']) ?>
-    <p><button type="submit"><?= gift_h($t['save']) ?></button></p>
-</form>
-</section>
+<?php elseif ($activeSection === 'help'): ?>
+<?php require __DIR__ . '/help.php'; ?>
 
 <?php elseif ($activeSection === 'reports'): ?>
 <section aria-labelledby="reports">
