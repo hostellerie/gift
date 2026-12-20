@@ -1,0 +1,15 @@
+<?php
+/**
+ * Gift 0.4.0 | language/public-fr.php
+ * French labels specific to campaign layouts.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ *
+ * @package Gift
+ */
+return array(
+    'preview_notice' => 'Aperçu uniquement. Les liens et téléchargements sont désactivés.',
+    'no_download' => 'Aucun téléchargement n’est disponible pour ce cadeau pour le moment.',
+    'thanks' => 'Merci pour votre intérêt pour ce cadeau.',
+    'feedback_help' => 'Après avoir téléchargé le cadeau, vous pouvez laisser un avis si vous le souhaitez.',
+    'feedback' => 'Donner un avis (facultatif)',
+);

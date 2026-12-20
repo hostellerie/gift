@@ -1,0 +1,6 @@
+<!-- Gift 0.4.0 | templates/default/public/message.thtml. Public empty or error state.
+    Copyright attribution and distribution licence are not declared in this repository. -->
+<section lang="{language}" class="gift-page gift-page--minimal gift-palette--slate" aria-labelledby="gift-title">
+    <h1 class="gift-page__title" id="gift-title">{title}</h1>
+    <p class="gift-page__notice" role="status">{message}</p>
+</section>

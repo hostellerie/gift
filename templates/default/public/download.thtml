@@ -1,0 +1,11 @@
+<!-- Gift 0.4.0 | templates/default/public/download.thtml. One native attachment action.
+    Copyright attribution and distribution licence are not declared in this repository. -->
+{!if preview}
+<button type="button" class="gift-button gift-button--primary gift-page__file" disabled>{label}: {filename}</button>
+{!else}
+<form class="gift-page__download" method="post" action="{target}">
+    <input type="hidden" name="{csrf_name}" value="{csrf}">
+    <input type="hidden" name="campaign" value="{campaign_id}">
+    <button type="submit" name="file" value="{file_index}" class="gift-button gift-button--primary gift-page__file">{label}: {filename}</button>
+</form>
+{!endif}

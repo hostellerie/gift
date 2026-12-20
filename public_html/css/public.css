@@ -1,0 +1,230 @@
+/*
+ * Gift 0.4.0 | public_html/css/public.css
+ * Theme-independent styles scoped to the live and preview campaign container.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ */
+
+.gift-page {
+    --gift-accent: #29485f;
+    --gift-accent-deep: #183649;
+    --gift-on-accent: #fff;
+    --gift-ink: #172b38;
+    --gift-muted: #44586a;
+    --gift-tint: #eef4f7;
+    --gift-line: #c7d6df;
+    --gift-paper: #fff;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 46rem;
+    margin: clamp(1rem, 4vw, 3rem) auto;
+    padding: clamp(1.1rem, 4vw, 2.6rem);
+    border: 1px solid var(--gift-line);
+    border-radius: 1.15rem;
+    background: var(--gift-paper);
+    color: var(--gift-ink);
+    font-size: 1rem;
+    line-height: 1.62;
+    overflow-wrap: anywhere;
+}
+.gift-page.gift-palette--teal {
+    --gift-accent: #146052;
+    --gift-accent-deep: #0c4339;
+    --gift-ink: #15352d;
+    --gift-muted: #38594f;
+    --gift-tint: #edf7f3;
+    --gift-line: #c0dace;
+}
+.gift-page.gift-palette--indigo {
+    --gift-accent: #413786;
+    --gift-accent-deep: #2e246c;
+    --gift-ink: #2d2445;
+    --gift-muted: #56486d;
+    --gift-tint: #f3effb;
+    --gift-line: #d8cdea;
+}
+.gift-page .gift-page__hero,
+.gift-page .gift-page__body,
+.gift-page .gift-page__head,
+.gift-page .gift-page__actions {
+    min-inline-size: 0;
+}
+.gift-page .gift-page__title {
+    margin: 0;
+    color: var(--gift-ink);
+    font: inherit;
+    font-size: 2.2rem;
+    font-size: clamp(1.65rem, 4.5vw, 3rem);
+    font-weight: 760;
+    letter-spacing: -.027em;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}
+.gift-page .gift-page__subtitle {
+    color: var(--gift-muted);
+    font-size: 1.18rem;
+    font-weight: 500;
+    margin: .8rem 0 0;
+    white-space: pre-line;
+}
+.gift-page .gift-page__head {
+    text-align: center;
+    padding: 0;
+}
+.gift-page .gift-page__body {
+    max-inline-size: 66ch;
+    margin: 1.45rem auto 0;
+}
+.gift-page .gift-page__media {
+    margin: 1.4rem auto 0;
+    max-inline-size: 35rem;
+}
+.gift-page .gift-page__media img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 28rem;
+    margin: 0 auto;
+    border-radius: .8rem;
+    object-fit: contain;
+}
+.gift-page .gift-page__description {
+    margin: 0 0 1.25rem;
+    white-space: pre-line;
+}
+.gift-page .gift-page__access-note {
+    margin: 1rem 0 0;
+    color: var(--gift-muted);
+}
+.gift-page--marketing .gift-page__access-note,
+.gift-page--minimal .gift-page__access-note {
+    text-align: center;
+}
+.gift-page .gift-page__notice,
+.gift-page .gift-page__thanks {
+    margin: 0 0 1.1rem;
+    border-radius: .7rem;
+    padding: .85rem 1rem;
+    background: var(--gift-tint);
+    color: var(--gift-ink);
+}
+.gift-page .gift-page__thanks {
+    margin: 1.5rem 0 0;
+}
+.gift-page .gift-page__thanks p {
+    margin: 0;
+}
+.gift-page .gift-page__thanks .gift-button {
+    margin: .7rem 0 0;
+}
+.gift-page .gift-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: .7rem;
+    margin: 1.1rem 0 0;
+}
+.gift-page .gift-page__actions--secondary {
+    margin-top: .55rem;
+}
+.gift-page .gift-page__download {
+    margin: 0;
+    max-inline-size: 100%;
+}
+.gift-page .gift-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+    padding: .55rem .95rem;
+    border: 2px solid var(--gift-accent);
+    border-radius: .58rem;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.36;
+    text-align: center;
+    text-decoration: none;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.gift-page .gift-button--primary,
+.gift-page .gift-button--primary:visited {
+    background: var(--gift-accent);
+    color: var(--gift-on-accent);
+}
+.gift-page .gift-button--primary:hover {
+    background: var(--gift-accent-deep);
+    color: var(--gift-on-accent);
+}
+.gift-page .gift-button--quiet,
+.gift-page .gift-button--quiet:visited {
+    background: var(--gift-paper);
+    color: var(--gift-accent);
+}
+.gift-page .gift-button--quiet:hover {
+    background: var(--gift-tint);
+    color: var(--gift-accent-deep);
+}
+.gift-page .gift-button:focus {
+    outline: 3px solid var(--gift-accent-deep);
+    outline-offset: 3px;
+    text-decoration: underline;
+}
+.gift-page .gift-button[disabled] {
+    cursor: default;
+}
+.gift-page.gift-page--editorial {
+    max-inline-size: 63rem;
+    border-block-start: .38rem solid var(--gift-accent);
+}
+.gift-page--editorial .gift-page__head {
+    padding-inline: .25rem;
+    text-align: start;
+}
+.gift-page--editorial .gift-page__media {
+    max-inline-size: 42rem;
+    margin-inline: 0;
+}
+.gift-page--editorial .gift-page__body {
+    margin-inline: 0;
+}
+.gift-page.gift-page--marketing {
+    max-inline-size: 65rem;
+    border-top: .38rem solid var(--gift-accent);
+    box-shadow: 0 .75rem 2.4rem rgba(24, 54, 73, .13);
+}
+.gift-page--marketing .gift-page__hero {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(.9rem, 3vw, 1.8rem);
+    border-radius: .8rem;
+    background: var(--gift-tint);
+}
+.gift-page--marketing .gift-page__head {
+    align-self: center;
+}
+.gift-page--marketing .gift-page__media {
+    margin-top: 0;
+}
+.gift-page--marketing .gift-page__actions,
+.gift-page--minimal .gift-page__actions {
+    justify-content: center;
+}
+@media (min-width: 54rem) {
+    .gift-page--marketing .gift-page__hero--with-media {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    }
+}
+@media (max-width: 35rem) {
+    .gift-page .gift-page__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .gift-page .gift-page__actions .gift-button {
+        width: 100%;
+    }
+}

@@ -1,0 +1,67 @@
+<!-- Gift 0.4.0 | templates/default/public/campaign.thtml. Shared live and preview campaign layout.
+    Copyright attribution and distribution licence are not declared in this repository. -->
+<section lang="{language}" class="gift-page gift-page--{design} gift-palette--{palette}" aria-labelledby="{heading_id}">
+    {!if preview}
+    <p class="gift-page__notice" role="status">{preview_notice}</p>
+    {!endif}
+    <div class="gift-page__hero {has_image_class}">
+        <header class="gift-page__head">
+            <{heading} class="gift-page__title" id="{heading_id}">{title}</{heading}>
+            {!if show_subtitle}<p class="gift-page__subtitle">{subtitle}</p>{!endif}
+        </header>
+        {!if image}
+        <figure class="gift-page__media">
+            <img src="{image}" alt="{image_alt}" decoding="async" referrerpolicy="no-referrer">
+        </figure>
+        {!endif}
+    </div>
+    <div class="gift-page__body">
+        {!if pending}<p class="gift-page__notice" role="status">{pending_label}</p>{!endif}
+        {!if show_description}<p class="gift-page__description">{description}</p>{!endif}
+        {!if guest}
+        {!if signup}
+        <div class="gift-page__actions">
+            {!if preview}
+            <button type="button" class="gift-button gift-button--primary" disabled>{signup_label}</button>
+            {!else}
+            <a class="gift-button gift-button--primary" href="{signup_link}">{signup_label}</a>
+            {!endif}
+        </div>
+        {!endif}
+        {!if primary_login}
+        <div class="gift-page__actions">
+            {!if preview}
+            <button type="button" class="gift-button gift-button--primary" disabled>{login_label}</button>
+            {!else}
+            <a class="gift-button gift-button--primary" href="{login_link}">{login_label}</a>
+            {!endif}
+        </div>
+        {!endif}
+        <p class="gift-page__access-note">{member_notice}</p>
+        {!if secondary_login}
+        <div class="gift-page__actions gift-page__actions--secondary">
+            {!if preview}
+            <button type="button" class="gift-button gift-button--quiet" disabled>{login_label}</button>
+            {!else}
+            <a class="gift-button gift-button--quiet" href="{login_link}">{login_label}</a>
+            {!endif}
+        </div>
+        {!endif}
+        {!endif}
+        {!if download_forms}<div class="gift-page__actions">{download_forms}</div>{!endif}
+        {!if member_without_file}<p class="gift-page__notice" role="status">{member_without_file_notice}</p>{!endif}
+        {!if show_thanks}
+        <aside class="gift-page__thanks">
+            <p>{thanks}</p>
+            {!if feedback}
+            <p>{feedback_help}</p>
+            {!if preview}
+            <button type="button" class="gift-button gift-button--quiet" disabled>{feedback_label}</button>
+            {!else}
+            <a rel="noreferrer" class="gift-button gift-button--quiet" href="{feedback}">{feedback_label}</a>
+            {!endif}
+            {!endif}
+        </aside>
+        {!endif}
+    </div>
+</section>
