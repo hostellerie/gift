@@ -163,10 +163,11 @@ if (!$reportErrors && $to < $from) {
 $periodInput = gift_admin_refill(array('from' => $from, 'to' => $to, 'group' => $group), $_GET);
 // The native Core scheduler can be disabled. An authorized dashboard view
 // can also observe moderation changes and enforce individual-data retention.
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && !$reportErrors) {
+$reportUpgrade = !gift_schema_has_030();
+if (!$reportUpgrade && $_SERVER['REQUEST_METHOD'] === 'GET' && !$reportErrors) {
     gift_prune($options, time());
 }
-$report = !$reportErrors ? gift_stats_report($from, $to, $group) : null;
+$report = !$reportUpgrade && !$reportErrors ? gift_stats_report($from, $to, $group) : null;
 
 $token = SEC_createToken();
 ob_start();

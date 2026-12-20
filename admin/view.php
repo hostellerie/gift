@@ -172,7 +172,9 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <p><button type="submit"><?= gift_h($t['filter']) ?></button></p>
 </form>
 <?php if (!$reportErrors): ?>
-    <?php if (!is_array($report)): ?>
+    <?php if ($reportUpgrade): ?>
+    <p><?= gift_h($t['upgrade_required']) ?></p>
+    <?php elseif (!is_array($report)): ?>
     <p><?= gift_h($t['database_unavailable']) ?></p>
     <?php else: ?>
     <p><?= gift_h($reportGroups[$group] . ': ' . $from . ' – ' . $to) ?></p>
