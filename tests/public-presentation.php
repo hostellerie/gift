@@ -266,6 +266,7 @@ $multi = gift_public_files(array('id' => 7, 'resources' => '["first.pdf","../uns
     array('preview' => true), array('cta_members' => ''), array('retrieve' => 'Récupérer votre cadeau'));
 presentation_expect(false, strpos($multi, 'first.pdf'));
 presentation_expect(false, strpos($multi, 'second.zip'));
+$multi = str_replace('\\/', '/', $multi); // JSON fixture escapes slashes.
 presentation_expect(true, strpos($multi, '(1/2)') !== false && strpos($multi, '(2/2)') !== false);
 presentation_expect(true, strpos($multi, '"file_index":0') !== false && strpos($multi, '"file_index":2') !== false);
 $template = file_get_contents(dirname(__DIR__) . '/templates/default/public/download.thtml');
