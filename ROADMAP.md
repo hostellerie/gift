@@ -1,7 +1,16 @@
 # Gift — development roadmap
 
-**Status (20 December 2026):** development preview 0.2.0 on the `main`
-development branch. No stable release or production deployment.
+**Status (20 December 2026):** 0.3.0 qualification on the `main`
+development branch. Not a stable release or a production deployment.
+
+### Verified during 0.3.0 qualification on Chromebook
+
+- [x] Beta 2 / PHP 8.4 / MariaDB 11.8, two sites sharing Gift code and one database with distinct prefixes: separate native upgrades from 0.2, independent protected delivery and configuration, and no sibling migration until explicitly requested.
+- [x] Unsupported newer and incomplete schemas stop Gift access without stopping the sibling or Geeklog itself. A verified 0.2 site still serves its gifts from 0.3 files; measurement pauses on that site until upgrade.
+- [x] Real Geeklog 2.2.2 / PHP 5.6.40 ARM64: native ZIP upload and explicit native data update from 0.2.0. Native Beta 2 data update also passed.
+- [x] Visit, registration and confirmation are distinct. A real Chromium signup using synthetic data and a simulated 48-hour delay resumed the original gift and downloaded the fixture. The visit cohort preserved separate signup, confirmation and first-login stages.
+- [x] Twenty-three MariaDB integration scenarios passed, including concurrent claims and deliveries, retries, purge, historical data and classification of new versus existing members. The suite is configured as a mandatory development CI job.
+- [x] Chromium 156 (desktop 1280 and mobile emulation at 390/320 CSS px): short/portable links, labeled forms, keyboard access, visible focus and no horizontal overflow in the public routes checked. This is a targeted accessibility check, not WCAG certification.
 
 ### Verified for 0.2.0 in the Chromebook laboratories
 
@@ -16,7 +25,7 @@ development branch. No stable release or production deployment.
 ### Still to qualify before any stable decision
 
 - [ ] Confirm the intended distribution licence and copyright attribution.
-- [ ] Complete shared-code/shared-database multisite acceptance with independent site prefixes and the complete browser/accessibility matrix.
+- [ ] Expand browser/accessibility coverage to physical mobile devices, Safari/Firefox and a screen reader. The tested shared-code MariaDB scenario is recorded above.
 - [ ] Decide whether PostgreSQL support is needed; the current driver and DDL are MySQL/MariaDB only.
 - [ ] Expand fault-injection coverage for an interrupted update, beyond the verified legacy migration and previous partial-install conflict check.
 
@@ -70,7 +79,7 @@ The public campaign identifier is a publication reference, not an internal campa
 
 - [x] Provide native Geeklog administration navigation and permissions for campaigns, publications and reporting. Separate administration from public/member operations.
 - [ ] Show campaigns and their states, tracked publication links and concise results by date range, campaign and publication/channel: landing visits, confirmed new registrations, existing-member retrievals, unique retrievals and repeat retrievals where measured.
-- [ ] Label every metric and its denominator. Example: attributed confirmed registrations / eligible measured landing visits (not a percentage of people unless unique visitors are actually measured). Handle zero denominators and distinguish visits from unique visitors. Suppress known bots/prefetch traffic where feasible and document remaining limitations.
+- [ ] Label every metric and its denominator. Use attributed registrations / measurable visit windows, not raw page requests or an estimate of unique people. Retain a separate rate for confirmed registrations. Handle zero denominators and distinguish visits from unique visitors. Suppress known bots/prefetch traffic where feasible and document remaining limitations.
 - [ ] Support minimal privacy-aware tracking: configurable retention and tracking behavior, aggregate statistics where possible, no fingerprinting or unnecessary IP/email logging, no PII in URLs. Document what is stored, attribution window, deletion/anonymization and the effect of disabled measurement. Respect the site's privacy controls.
 - [ ] Keep a simple report and filters sufficient to decide which publication or campaign to repeat or improve. CSV export is optional if it does not delay the first usable version.
 
