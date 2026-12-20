@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.2.0
+ * Gift for Geeklog 0.3.0
  * public_html/index.php (installed as public_html/gift/index.php)
  *
  * Public landing and member-only delivery controller; uses native Geeklog accounts.

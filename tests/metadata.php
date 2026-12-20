@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.2.0 | tests/metadata.php
+ * Gift 0.3.0 | tests/metadata.php
  * Check source headers, function PHPDoc and the parity of Gift locales.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.2.0 | upgrade.php
+ * Gift 0.3.0 | upgrade.php
  * One-way, repeatable migration from the 0.1.0 development schema.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

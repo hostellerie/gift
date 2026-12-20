@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.2.0 | language/en.php
+ * Gift 0.3.0 | language/en.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.

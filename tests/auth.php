@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.2.0
+ * Gift for Geeklog 0.3.0
  * tests/auth.php
  *
  * Navigation regressions with isolated native adapter doubles.

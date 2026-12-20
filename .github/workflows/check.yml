@@ -28,6 +28,7 @@ jobs:
       - run: php tests/auth.php
       - run: php tests/metadata.php
       - run: php tests/admin_resources.php
+      - run: php tests/schema-status.php
       - if: matrix.php == '8.4'
         run: sh tools/build-zip.sh
       - if: matrix.php == '8.4'
