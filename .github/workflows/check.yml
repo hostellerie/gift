@@ -1,4 +1,4 @@
-# Gift 0.5.5 | .github/workflows/check.yml
+# Gift 0.5.6 | .github/workflows/check.yml
 # Development checks only; no release or deployment.
 # Copyright attribution and distribution licence are not declared in this repository.
 name: Development checks

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.5 | runtime.php
+ * Gift 0.5.6 | runtime.php
  * Native campaign, protected delivery, measurement and retention services.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -36,12 +36,12 @@ function gift_schema_state()
     }
     $readiness[$key] = 'unavailable';
     $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'");
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6'), true)) {
         return $readiness[$key];
     }
 
     if (gift_schema_columns_present($version)) {
-        $states = array('0.5.5' => 'current', '0.5.4' => 'current', '0.5.3' => 'current', '0.5.2' => 'current', '0.5.1' => 'current', '0.5.0' => 'current', '0.4.0' => 'legacy_040',
+        $states = array('0.5.6' => 'current', '0.5.5' => 'current', '0.5.4' => 'current', '0.5.3' => 'current', '0.5.2' => 'current', '0.5.1' => 'current', '0.5.0' => 'current', '0.4.0' => 'legacy_040',
             '0.3.0' => 'legacy_030', '0.2.0' => 'legacy');
         $readiness[$key] = $states[$version];
     }
@@ -51,13 +51,13 @@ function gift_schema_state()
 /**
  * Validate structure through metadata only, avoiding SQL against absent tables.
  *
- * @param string $version Supported persisted version (0.2.0 through 0.5.5).
+ * @param string $version Supported persisted version (0.2.0 through 0.5.6).
  * @return bool Whether every required column in the mapped site schema exists.
  */
 function gift_schema_columns_present($version)
 {
     global $_TABLES;
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6'), true)) {
         return false;
     }
     $columns = array(
@@ -97,8 +97,8 @@ function gift_schema_columns_present($version)
     $check = gift_row('SELECT COUNT(*) AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ('
         . implode(' OR ', $conditions) . ')');
     return $check && (int) $check['found'] === $required
-        && (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true) || gift_presentation_column_present())
-        && (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5'), true) || gift_presentation_column_present('presentation_v050'));
+        && (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6'), true) || gift_presentation_column_present())
+        && (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6'), true) || gift_presentation_column_present('presentation_v050'));
 }
 
 /**

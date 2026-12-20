@@ -9,7 +9,7 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog
    MySQL/MariaDB driver. The version requirements are not a claim that every
    combination was tested. Download the latest development ZIP from [`dist/`](dist/)
-   (for example `gift_0.5.5_2.2.2.zip`). The name contains the Gift version
+   (for example `gift_0.5.6_2.2.2.zip`). The name contains the Gift version
    and minimum Geeklog version, both read from `plugin.json`. The ZIP contains
    a top-level `gift/` directory and is refreshed automatically on `main` only
    after all development checks pass. The adjacent SHA-256 file verifies it.
@@ -56,11 +56,20 @@ During staggered deployment, content editing is blocked until the two tables sup
 
 ### Site columns and landing pages
 
-Gift uses the active Geeklog theme’s normal left and right block rules by default,
-including site configuration, block eligibility and permissions. In **Configuration
-→ Gift → Measurement, links and display**, turn off **Show the site’s sidebar columns**
+Gift explicitly requests both native Geeklog sidebars by default, even when
+Core's default right-block setting is off. In **Configuration → Gift →
+Measurement, links and display**, turn off **Show the site’s sidebar columns**
 to hide both sidebars on public Gift pages. This site-wide setting does not affect
-other Geeklog pages or the admin preview. The marketing layout adapts to available
+other Geeklog pages or the admin preview.
+
+If a sidebar is still absent, check the active theme (in Eclipse: Theme Studio →
+Appearance → Sidebars), enable the relevant side, and check Geeklog’s Blocks
+administration. Blocks assigned only to the home page do not appear on Gift.
+Use an enabled left/right block assigned to all topics, with suitable device
+and visitor permissions, to test. Gift does not override the theme’s hidden
+sidebars, block assignments, member preferences or access rules.
+
+ The marketing layout adapts to available
 content width. Campaign headings and buttons align with the reading edge instead of being centered; the empty-state card retains its centered presentation.
 
 ### Page without an active gift

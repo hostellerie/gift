@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.5 | public-presentation.php
+ * Gift 0.5.6 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -96,14 +96,16 @@ function gift_public_template($file, array $values)
 function gift_public_document($body, $title = 'Gift', $status = 200)
 {
     gift_register_public_assets();
-    $information = array('pagetitle' => gift_h($title), 'httpstatus' => $status);
+    // Core defaults rightblock to -1, which delegates to show_right_blocks and may hide it.
+    $information = array('pagetitle' => gift_h($title), 'httpstatus' => $status,
+        'what' => 'menu', 'rightblock' => true);
     $c = config::get_instance();
     $settings = $c->group_exists('gift') ? $c->get_config('gift') : array();
     if (isset($settings['public_columns']) && in_array($settings['public_columns'], array(0, '0', false), true)) {
         $information['what'] = 'none';
         $information['rightblock'] = false;
     }
-    // Let Core or the active theme decide which eligible blocks to show.
+    // Ask Core for both sides explicitly; block eligibility and theme visibility remain native.
     return COM_createHTMLDocument($body, $information);
 }
 

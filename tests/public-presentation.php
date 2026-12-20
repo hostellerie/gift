@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.5 | tests/public-presentation.php
+ * Gift 0.5.6 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -119,7 +119,7 @@ function COM_getLanguageName()
  */
 function plugin_chkVersion_gift()
 {
-    return '0.5.5';
+    return '0.5.6';
 }
 
 /**
@@ -330,17 +330,17 @@ presentation_expect(true, $mockLogin['values']['preview']);
 presentation_expect('?start=login', $mockLogin['values']['href']);
 
 $doc = gift_public_document('content', 'Gift');
-presentation_expect(false, array_key_exists('what', $doc['documentOptions']));
-presentation_expect(false, array_key_exists('rightblock', $doc['documentOptions']));
-presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.5')), $resourceCalls);
+presentation_expect('menu', $doc['documentOptions']['what']);
+presentation_expect(true, $doc['documentOptions']['rightblock']);
+presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.6')), $resourceCalls);
 $fixtureConfig = array('public_columns' => 0);
 $focused = gift_public_document('content', 'Gift');
 presentation_expect('none', $focused['documentOptions']['what']);
 presentation_expect(false, $focused['documentOptions']['rightblock']);
 $fixtureConfig = array('public_columns' => '1');
 $native = gift_public_document('content', 'Gift');
-presentation_expect(false, array_key_exists('what', $native['documentOptions']));
-presentation_expect(false, array_key_exists('rightblock', $native['documentOptions']));
+presentation_expect('menu', $native['documentOptions']['what']);
+presentation_expect(true, $native['documentOptions']['rightblock']);
 $fixtureLanguage = 'french_utf-8';
 presentation_expect('fr', gift_public_language());
 $fr = json_decode(gift_render_public($offer, array('preview' => true)), true);

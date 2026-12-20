@@ -3,6 +3,12 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.6 — explicit native sidebar request
+
+- Request both left and right blocks explicitly when the Gift columns setting is enabled; preserve native block eligibility and theme preferences.
+- Clarify theme, block assignment and access troubleshooting in the configuration tooltip and guide.
+- Preserve Unicode storage and existing data on upgrade.
+
 ## 0.5.5 — full Unicode content
 
 - Set utf8mb4 on fresh Gift tables; migrate the two existing content tables without widening text fields or touching other plugins.

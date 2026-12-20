@@ -5,6 +5,10 @@
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
+### 0.5.6: explicit sidebar request
+
+- Confirm public left/right blocks with a known all-topics block, both Eclipse sidebar settings and Denim. Verify the no-sidebar mode and mobile behavior.
+
 ### 0.5.5: Unicode and emoji preservation
 
 - Verify migration of declared source charsets, repeatability, site isolation and exact UTF-8 read/write with legacy connection charsets.
