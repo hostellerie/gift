@@ -12,6 +12,19 @@ $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, 
 $checked = 0;
 $functions = 0;
 $errors = array();
+require_once $root . '/autoinstall.php';
+$install = plugin_autoinstall_gift('gift')['info'];
+if ($manifest['schema'] !== 1 || $manifest['id'] !== $install['pi_name']
+    || $manifest['name'] !== $install['pi_display_name']
+    || $manifest['version'] !== $install['pi_version']
+    || $manifest['requires']['geeklog'] !== $install['pi_gl_version']
+    || !version_compare(PHP_VERSION, $manifest['requires']['php'], '>=')) {
+    $errors[] = 'Gift manifest and native installer metadata disagree.';
+}
+if (isset($manifest['icon']) && (!preg_match('~\Aadmin/[a-z0-9/_.-]+\z~iD', $manifest['icon'])
+    || strpos($manifest['icon'], '..') !== false || !is_file($root . '/' . $manifest['icon']))) {
+    $errors[] = 'Gift manifest icon is not a packaged local asset.';
+}
 foreach ($iterator as $file) {
     $relative = substr($file->getPathname(), strlen($root) + 1);
     if (!preg_match('~\A(?:admin/|public_html/|language/|sql/|tests/)?[^/]+\.(?:php|inc)\z~D', $relative)) {
