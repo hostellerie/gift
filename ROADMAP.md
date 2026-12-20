@@ -12,7 +12,7 @@ measurement contract.
 - [x] Native administration: six entries and a single Configuration destination; automatic first-use help for an empty setup, eleven installed help topics, context tooltips, current gift selection, and guest/member preview without delivery or attribution writes. Real French Eclipse forms retained rejected values without changing stored data.
 - [x] Public and administrative stylesheets delivered by Geeklog in the native install. Public campaign templates, CSS and assets are packaged; the public CSS uses a versioned URL.
 - [x] 23 statistical integration scenarios and eight presentation migration checks on MariaDB, including previous-schema operation, repeatability, prefix isolation and refusal of conflicting schema.
-- [x] Chromium 156 on Denim EN and Eclipse FR, 1280/390/320 CSS px, without page overflow or Gift JavaScript errors on the checked routes.
+- [x] Chromium 156: 18 public checks for the three layouts at 1280/390/320 CSS px, in Denim EN and Eclipse FR. Verified early Marketing action, visible keyboard focus and 44 px hit areas, no overflow within Gift or browser errors, preview and route-only public CSS. At 320 px, horizontal overflow in native Eclipse admin controls also occurs on a non-Gift Core page; the Gift admin content stays within the viewport.
 
 ### Verified during 0.3.0 qualification on Chromebook
 
