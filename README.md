@@ -63,6 +63,31 @@ can omit surrounding blocks when supported by the active theme; this does not
 change Core's header, footer or permissions. Public and administrative CSS
 are separate, load in their respective contexts and have versioned URLs.
 
+### Authoring with or without an AI assistant
+
+**Help → Create a campaign with AI** contains the reusable bilingual prompt,
+copy button, and an example. The same help is reachable from the campaign
+form. No AI account, integration or API key is needed by Gift. If you use an
+assistant, give it only the public facts it needs, review its draft and copy
+the **rendered** visitor and member texts separately into their named editors.
+Pasting Markdown source does not make it formatted.
+
+The visitor introduction can remain visible after login. Member instructions
+are rendered only for an active account; an administrator can preview them
+without making a real download or recording a visit. Use Gift's file
+selection and native buttons, never put a protected download URL or credentials
+in pasted text. A link for optional feedback is configured separately.
+
+Native TinyMCE is available when installed and enabled in Geeklog, including
+for the administrator's editor preference. Plain-text entry remains possible
+without it. Use the HTML source option only for simple, deliberately permitted
+markup. The server restricts headings, paragraphs, emphasis, lists, links,
+images with alternative text, quotes and simple callouts. Pasted fonts,
+styles, scripts, forms, embeds, arbitrary classes and unsafe URLs do not
+become part of the campaign. Keep images on a trusted web origin you control;
+the clipboard is not a binary upload mechanism. Use the visual presets rather
+than supplying CSS. Preview both audiences before sharing a publication link.
+
 ### URL configuration
 
 `/gift/` is the permanent page. The portable `/gift/index.php?r=fbp1`
@@ -133,11 +158,16 @@ preserves private files. Back up database and files before upgrading.
 
 ### Compatibility and development status
 
-Gift 0.4.0 targets the Geeklog MySQL/MariaDB driver with InnoDB. PostgreSQL
+Gift 0.5.0 targets the Geeklog MySQL/MariaDB driver with InnoDB. PostgreSQL
 is not supported: besides DDL and migrations, it would require adapting
 atomic insert/update, affected-row semantics and schema discovery, then
 qualifying the same concurrency and native-upgrade scenarios. Wait for a
 target installation to require it before taking on a second driver.
+
+The 0.4 to 0.5 upgrade adds opt-in rich fields and styling. Existing
+descriptions are preserved and shown as escaped visitor text until explicitly
+edited. Initial member instructions are empty. The upgrade does not rewrite
+campaign attachments, publications, native settings or measurements.
 
 The 0.3 to 0.4 upgrade adds optional presentation data without rewriting
 campaigns, settings or counters. A campaign with no presentation data uses
