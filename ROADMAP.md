@@ -7,8 +7,8 @@ measurement contract.
 
 ### 0.5.0: administrative visual refinement
 
-- Separate campaign list, edit/create and preview; group the form into general, content, files/actions, appearance and availability. Keep the legacy description and detailed appearance optional, make primary actions and statuses clear, and scope all styles to Gift. Implemented on the development branch; browser qualification with Denim and Eclipse on the real Geeklog laboratory remains to be done.
-- Exercise native editor headings and UTF-8/legacy charset rendering, errors, saved values, permissions, preserved form payloads and mobile layouts before any stable decision.
+- Separate campaign list, edit/create and preview; group the form into general, content, files/actions, appearance and availability. Keep the legacy description and detailed appearance optional, make primary actions and statuses clear, and scope all styles to Gift. Qualified on Geeklog 2.2.3 Beta 2 with Denim and Eclipse in Chromium at 320, 390 and 1280 px. Long tracking URLs in Publications now wrap at 320 px under Denim.
+- Verified TinyMCE headings, formatted and plain clipboard input, reopening and both saved previews in the two themes. Checked browser rendering with UTF-8 and legacy ISO-8859-1 responses, and verified the ZIP on supported lab configurations with PHP 5.6.40 and PHP 8.4. A separate authorization decision still gates stable distribution.
 
 ### 0.5.0: paste-ready campaign content and styling
 

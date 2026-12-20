@@ -5,7 +5,7 @@ or copyright attribution has been declared in this project.
 
 ## 0.5.0 — campaign authoring candidate
 
-- Refine the administration without changing the campaign model: separate campaign list, editor and preview; compact status rows, grouped responsive fields, progressive disclosure, clearer primary actions and native heading controls. Preserve submitted values and adapt UTF-8 plugin markup to legacy Core document charsets.
+- Refine the administration without changing the campaign model: separate campaign list, editor and preview; compact status rows, grouped responsive fields, progressive disclosure, clearer primary actions and native heading controls. Preserve submitted values and adapt UTF-8 plugin markup to legacy Core document charsets. Wrap long publication links on narrow screens.
 
 - Edit visitor presentation and member instructions independently with
   Geeklog's native editor when available, or enter plain text without it.
