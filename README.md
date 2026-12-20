@@ -20,8 +20,9 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
    Uploading requires Gift admin rights, never replaces an existing file, and
    respects both the PHP upload limit and Gift’s 20 MiB cap. In-use files
    cannot be deleted; change their campaign allocation first.
-5. Create a campaign, preview it, set its opening and closing times, and choose
-   it as the default if it should appear at `/gift/`. Times use the site's zone.
+5. Create a campaign and select its private files directly from the available
+   resources. Preview it, set its opening and closing times, and choose it as
+   the default if it should appear at `/gift/`. Times use the site's zone.
    A start is inclusive and an end is exclusive. Drafts and scheduled offers
    do not expose their files. Re-enable or reschedule only intentionally.
 6. Create a publication before posting and copy its URL. Add the original
@@ -62,24 +63,40 @@ robots and prefetch; visibility is measured as eligible landing requests,
 not people. It uses no fingerprinting and stores no email or IP in its
 measurement tables. Core and web servers may log independently.
 
-The dashboard groups retained aggregate totals by campaign, publication,
-channel or all sources, with date filtering in the site's timezone. It shows
-landing requests, registrations, observed activations, first observed active
-native logins, unique member/campaign retrievals and repeat requests. Day
-counts use each event's date. Activation and first-login rates both use the
-period's registration cohort as the denominator; a zero denominator means
-no rate, and recent cohorts may still be incomplete. Gift records Core's
-active status (it does not independently prove email receipt), separately
-from native login. Administrative approvals without a Core plugin callback
-are reconciled by the native scheduler or an authorized Gift dashboard view, so their date is the observation
-date. Retrieving a resource does not fabricate a login.
+The dashboard reports by campaign, publication, channel or all sources. Dates
+use the site's configured timezone. It separates three views so counts and
+denominators are not mixed:
 
-Gift attributes an eligible native signup to the last measured publication
-touch, within 30 days, with the actual offered campaign recorded separately.
-For delivery, a repeat is an authorized request after the member/campaign
-pair was already counted within the individual retention window. Gift counts
-the server's authorized request for a readable file, not completion or use.
-Within retention the pair is counted once even under concurrent requests.
+- **Events:** eligible landing requests, registrations, activations observed
+  in Geeklog, first active native logins, and unique and repeat deliveries, on
+  each event's date. Activation does not prove receipt of an email, and
+  downloading does not fabricate a login. Administrative approval is
+  observed by the scheduler or an authorized dashboard view.
+- **Registration cohorts:** activation and first-login rates divide their
+  cohort counts by registrations grouped by registration date.
+- **Visit cohorts:** a measured visit is an eligible anonymous visit window
+  attached to a first-party browser token, offered campaign and publication
+  (or direct access). Repeated landings in that window do not add visits.
+  A native signup can claim at most one eligible window within 30 days.
+  The rate is **attributed registrations / measured visits**. The dashboard
+  also shows **confirmed attributed registrations / measured visits**.
+  Later confirmations go back to the originating visit's date, not their
+  observation date. Use visit cohorts at least 60 days old for settled
+  comparisons (up to 30 days to register and another 30 to confirm).
+  A zero denominator leaves the rate blank. Browser tokens are not people:
+  different browsers, blocked cookies and opt-outs affect eligibility.
+
+A known tracked touch is attributed separately from the actual gift offered;
+the direct route does not override a valid tracked touch. Data from before
+0.3 lack the visit-cohort evidence and do not contribute to those rates.
+
+A unique delivery is the first counted authorized request for a readable
+file by a member for a campaign during the individual retention window, not
+proof the recipient used or finished downloading it. The same pair is
+counted once even under concurrency. For that first delivery, a **new member**
+registered less than 30 days earlier according to Geeklog; an **existing
+member** registered at least 30 days earlier. Unverifiable or historical
+membership ages stay **unknown**. Repeat requests are separate.
 
 Individual measurement rows expire after a configurable 30–365 days
 (default 90); browser touch tokens expire after 30 days. Public routes and
@@ -90,34 +107,44 @@ preserves private files. Back up database and files before upgrading.
 
 ### Compatibility and development status
 
-Gift 0.2.0 targets the Geeklog MySQL/MariaDB driver (InnoDB). PostgreSQL
-cannot be selected: the current schema/migration and atomic upserts are
-MySQL-specific. Configuration follows each site's installed schema version;
-shared-package sites must each run the native upgrade. Table names use the
-site prefix, and private directories/cookies are isolated by site identity.
-A site URL change can change the private directory identifier; plan a backed-up
-resource move rather than sharing a directory across different sites.
-Multi-site infrastructure sharing a single database and common PHP files
-still needs a full acceptance test. Application support for PHP 5.6.40 and
-Geeklog 2.2.2 is governed by the real-platform checks in [ROADMAP.md](ROADMAP.md).
+Gift 0.3.0 targets the Geeklog MySQL/MariaDB driver with InnoDB. PostgreSQL
+is not supported: besides DDL and migrations, it would require adapting
+atomic insert/update, affected-row semantics and schema discovery, then
+qualifying the same concurrency and native-upgrade scenarios. Wait for a
+target installation to require it before taking on a second driver.
 
-Gift migrates retained 0.1 measurements on the native update, once. Legacy
-activation observations are preserved, but no first-login events or
-activation event dates can be reconstructed; the original campaign at
-signup was not recorded in 0.1. Legacy repeats are dated to their surviving
-first-retrieval record because their actual dates were not stored. The
-transfer cannot recover data purged before upgrading. The installed version
-is written only after successful initialization.
+Run the native upgrade on **each** site after updating shared files. Where
+only the previous 0.2 schema is present, Gift keeps the gift/navigation
+flows available while qualifying the site independently; the new cohort
+instrumentation is not backfilled over that transition. Do not bypass the
+site-level upgrade screen. An unsupported version or incomplete schema is
+not treated as current. Table names use the site prefix; private files,
+settings and cookies are isolated by site identity. A site URL change can
+change the private directory identifier; plan a backed-up resource move
+rather than sharing directories across sites. The actual coverage of the
+qualification is in [ROADMAP.md](ROADMAP.md).
 
-Distribution licensing and copyright attribution are not declared in the
-repository; do not infer them from another Geeklog plugin. No developer ZIP
-is a stable release or an authorization to deploy.
+The native upgrade preserves existing 0.2 aggregate statistics without
+guessing earlier visit cohorts or member ages. The historical move from
+0.1 retains only available data: 0.1 did not store the campaign of signup,
+individual first logins, precise confirmation dates or the dates of
+repeated retrievals. Legacy repeats were bucketed with their surviving
+first-retrieval record. The installed version is written after successful
+initialization; back up the database and data directory first.
+
+[CHANGELOG.md](CHANGELOG.md) tracks development candidates. No distribution
+licence or attribution is declared by either this fork or its upstream
+repository. Before distribution, confirm the rights holders and their
+authorization, the applicable licence and terms for any included assets,
+and the copyright notice/author credit to use. Do not infer these from a
+neighbouring Geeklog plugin. A developer ZIP is not a stable release or
+authorization to deploy.
 
 ## Démarrage rapide
 
 Dans **Administration → Plugins**, installez le ZIP, puis ouvrez **Gift**.
-Déposez un fichier de test dans le répertoire privé affiché, créez une campagne
-et choisissez-la comme cadeau par défaut. Créez une publication pour obtenir
+Téléversez un fichier dans la bibliothèque privée, sélectionnez-le dans le
+formulaire de campagne et choisissez la campagne comme cadeau par défaut. Créez une publication pour obtenir
 un lien de suivi. L'accès au fichier nécessite un compte Geeklog actif et
 n'inscrit pas à une newsletter. Activez la mesure dans Gift uniquement si la
 politique de confidentialité du site le permet.
