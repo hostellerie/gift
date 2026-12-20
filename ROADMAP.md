@@ -1,9 +1,9 @@
 # Gift — development roadmap
 
-**Status (20 December 2026):** 0.5.0 authoring qualification on the
-`main` development branch. Not a stable release or a production deployment.
-No change in marketing scope, account lifecycle, protected delivery or the
-measurement contract.
+**Status (20 December 2026):** 0.5.8 is the current development candidate on
+`main`. Field validation is pending. No stable release has been declared.
+See [proposals for future iterations](#7-proposals-for-future-iterations)
+for ideas awaiting prioritization.
 
 ### 0.5.8: comfortable reading width
 
@@ -195,11 +195,99 @@ Follow the [Memorandum](https://github.com/hostellerie/memorandum), especially i
 - [ ] Run lint and applicable automated checks in CI on supported runtimes; validate on actual Geeklog 2.2.2 and the available 2.2.3 target. Record exact versions, test environments, source SHA, commands, results and unresolved limitations. Distinguish tests run locally from CI and tests not run.
 - [ ] Document the installation, administration, public routes, permissions, storage, tracking semantics, upgrade/uninstall behavior and known limitations; update roadmap/checklist and changelog from actual evidence.
 
-## 7. Subsequent iterations (not required for 0.1.0)
+## 7. Proposals for future iterations
 
-- Optional interoperable acquisition events/reporting for a future Marketing plugin, with GUS retaining its audience role and email integrations remaining optional. No mandatory dependency, direct access to other plugins' private tables or duplicate account logic.
-- Targeted content upgrades, gift variants and controlled experiments.
-- Richer comparison/export and multi-site aggregate reporting where real use justifies it.
+These ideas are grouped by topic. Their order does not indicate priority.
+Selection, sequencing and release assignments remain open until the pilot
+results have been reviewed. No feature in this section is approved for
+implementation by its inclusion here.
+
+### Field pilot and release readiness
+
+- Pilot 0.5.8 on ecologie-pratique.org and le-cordiste.com with their respective
+  2027 guides. Verify the mobile layout, new account activation email, return
+  to the gift after login, existing member access and protected downloads.
+- Use distinct publication references per placement. Check measurable visits,
+  registrations, confirmations, first logins, unique and repeat retrievals and
+  conversion rates against observed journeys. Record issues and feedback per site.
+- Consider a feature freeze during the pilot, then group verified fixes into
+  a maintenance candidate. Reconcile historical checklists with test evidence
+  and review the outstanding stable release checks above before distribution.
+
+### Campaign planning and automation
+
+Goal to evaluate: prepare twelve monthly campaigns in one session, let Geeklog
+rotate the public gift throughout the year and review results each month.
+
+- Schedule automatic changes of the current gift on `/gift/` using site time.
+  Define how manual overrides, overlapping campaigns and gaps are handled.
+- Duplicate a campaign into a draft with fresh references and separate statistics.
+- Save reusable campaign templates with each site's visual identity.
+- Show past, current and upcoming campaigns on a calendar.
+- Detect conflicting dates before scheduling the next current gift.
+- Notify administrators before a campaign ends if no successor is ready.
+- Check file availability, broken links and missing configuration before publication.
+
+### Promotion within Geeklog
+
+- Offer a configurable sidebar block featuring the current gift.
+- Offer a promotional centerblock for the home page.
+- Provide an optional entry in Geeklog's plugin menu.
+- Resolve `[gift:current]` in articles and static pages.
+- Display a temporary promotional banner during a chosen period.
+- Optionally hide promotions from members who already retrieved the gift,
+  subject to available data and retention settings.
+- Generate a distinct tracked link per placement so administrators can compare
+  results without manually editing site content each month.
+
+### Measurement and reporting
+
+- Measure reactivation after 30, 90 or 180 days of inactivity. Define qualifying
+  activity and distinguish returning inactive members from other existing members.
+- Identify drop-off between registration, confirmation, first login and retrieval.
+  Account for delayed confirmations when comparing cohorts.
+- Measure average elapsed time from an eligible visit to the first retrieval.
+- Compare a gift with earlier campaigns over equivalent periods.
+- Measure how many members return for successive monthly gifts.
+- Offer optional monthly summaries and end-of-campaign reports by email to administrators.
+- Distinguish Facebook page posts from group posts in reporting.
+- Consider LinkedIn, WhatsApp, YouTube and QR codes as additional sources or
+  formats. Preserve existing references and their attribution.
+- Retain the earlier proposals for CSV export, richer comparisons and aggregate
+  reporting across sites where useful.
+
+Respect measurement preferences and retention periods. Document denominators,
+eligibility and gaps in historical data. Avoid extending individual tracking
+solely to calculate a metric.
+
+### Member experience
+
+- Provide a personal “Mes cadeaux” area with retrieval history.
+- Allow administrators to decide which previous gifts remain available.
+  Enforce eligibility on each request and keep expired resources protected by default.
+- Announce the next gift without exposing draft content or private files.
+- Let members request notifications when a gift becomes available.
+- Offer a simple rating after retrieval and suggest related resources.
+- Explore targeted content upgrades, gift variants and controlled A/B tests.
+
+### Editorial workflow
+
+- Build a copyable prompt using the current campaign's fields.
+- Provide prompts for Facebook posts, newsletters and promotional articles.
+- Maintain a library of reusable promotional copy.
+- Export and import campaigns between Geeklog sites, with explicit handling
+  of private files and site-specific links.
+- Define campaign-specific SEO and Open Graph metadata and a dedicated
+  social sharing image. Use only public content in previews.
+
+### Optional integrations
+
+Keep Gift usable independently. Gift handles acquisition and retention through
+gifts. GUS measures audience activity. A future Marketing plugin could combine
+attribution and reporting across campaigns through optional acquisition events.
+Newsletter manages subscriptions and communication preferences. Store handles
+sales. Use supported interfaces without reading other plugins' private tables
+or duplicating account logic.
 
 No automated social publishing, CRM, paid-product funnel, mass mailing or general marketing platform in the initial scope.
 
