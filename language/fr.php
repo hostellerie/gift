@@ -151,4 +151,5 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'config_tooltip_pretty_links' => 'Activez les liens Gift lisibles uniquement lorsque votre serveur sait les traiter. Les liens de secours restent disponibles.',
     'image_alt' => 'Texte alternatif facultatif de l’image principale',
     'thank_you' => 'Message facultatif après la demande de téléchargement',
+    'nav_files' => 'Fichiers',
 );

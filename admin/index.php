@@ -49,7 +49,7 @@ $feedbackKeys = array('saved', 'uploaded', 'deleted', 'current_saved');
 $message = $success === '1' ? $t['saved'] : (in_array($success, $feedbackKeys, true) ? $t[$success] : '');
 $op = '';
 $sectionLabels = array('campaign' => 'campaigns', 'publication' => 'publications',
-    'files' => 'files', 'reports' => 'reports', 'configuration' => 'native_configuration', 'help' => 'help');
+    'files' => 'nav_files', 'reports' => 'reports', 'configuration' => 'native_configuration', 'help' => 'help');
 $redirectAnchor = array('campaign' => 'campaign', 'publication' => 'publication', 'current' => 'campaign', 'settings' => 'campaign',
     'upload' => 'files', 'delete_file' => 'files');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

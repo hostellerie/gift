@@ -151,4 +151,5 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'config_tooltip_pretty_links' => 'Enable human-readable Gift URLs only after your web server handles them. Portable URLs remain available.',
     'image_alt' => 'Optional hero image alternative text',
     'thank_you' => 'Optional message after requesting a download',
+    'nav_files' => 'Files',
 );
