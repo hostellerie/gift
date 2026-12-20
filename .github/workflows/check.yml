@@ -69,3 +69,5 @@ jobs:
           extensions: mysqli, pcntl
           coverage: none
       - run: php tests/statistics.php
+
+      - run: php tests/presentation-migration.php
