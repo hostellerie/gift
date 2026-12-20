@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.5.2
+ * Gift for Geeklog 0.5.3
  * plugins/gift/auth.php
  *
  * Return to the selected gift after native account operations. This state is

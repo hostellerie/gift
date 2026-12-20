@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.2 | public-presentation.php
+ * Gift 0.5.3 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -86,7 +86,7 @@ function gift_public_template($file, array $values)
 }
 
 /**
- * Provide a simple readable native document without side blocks.
+ * Use the native theme layout by default; optionally omit both sidebar columns.
  *
  * @param string $body Rendered plugin fragment.
  * @param string $title Plain document title.
@@ -96,9 +96,15 @@ function gift_public_template($file, array $values)
 function gift_public_document($body, $title = 'Gift', $status = 200)
 {
     gift_register_public_assets();
-    return COM_createHTMLDocument($body, array(
-        'pagetitle' => gift_h($title), 'what' => 'none', 'rightblock' => false, 'httpstatus' => $status
-    ));
+    $information = array('pagetitle' => gift_h($title), 'httpstatus' => $status);
+    $c = config::get_instance();
+    $settings = $c->group_exists('gift') ? $c->get_config('gift') : array();
+    if (isset($settings['public_columns']) && in_array($settings['public_columns'], array(0, '0', false), true)) {
+        $information['what'] = 'none';
+        $information['rightblock'] = false;
+    }
+    // Let Core or the active theme decide which eligible blocks to show.
+    return COM_createHTMLDocument($body, $information);
 }
 
 /**

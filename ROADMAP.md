@@ -5,6 +5,11 @@
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
+### 0.5.3: native site layout
+
+- Default to native Geeklog sidebar/block visibility. Add one site-wide configuration switch for a focused landing page.
+- Test both modes in Denim and Eclipse after installation, including narrow content columns, signed-out and member views.
+
 ### 0.5.2: French and English public copy
 
 - Simplify sign-in copy and avoid implying restrictions on the site's email or newsletter features. Keep subscriber management independent of gift retrieval.

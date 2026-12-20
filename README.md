@@ -9,7 +9,7 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog
    MySQL/MariaDB driver. The version requirements are not a claim that every
    combination was tested. Download the latest development ZIP from [`dist/`](dist/)
-   (for example `gift_0.5.2_2.2.2.zip`). The name contains the Gift version
+   (for example `gift_0.5.3_2.2.2.zip`). The name contains the Gift version
    and minimum Geeklog version, both read from `plugin.json`. The ZIP contains
    a top-level `gift/` directory and is refreshed automatically on `main` only
    after all development checks pass. The adjacent SHA-256 file verifies it.
@@ -43,6 +43,15 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
    open a browser or authenticate the visitor. Anonymous and non-active
    accounts cannot retrieve private files.
 
+### Site columns and landing pages
+
+Gift uses the active Geeklog theme’s normal left and right block rules by default,
+including site configuration, block eligibility and permissions. In **Configuration
+→ Gift → Measurement, links and display**, turn off **Show the site’s sidebar columns**
+to hide both sidebars on public Gift pages. This site-wide setting does not affect
+other Geeklog pages or the admin preview. The marketing layout adapts to available
+content width.
+
 ### Page without an active gift
 
 In **Configuration → Gift → Page without an active gift**, optionally customize the
@@ -55,7 +64,7 @@ Updating from 0.5.0 adds these settings without modifying campaign data.
 
 The menu has six entries: **Campaigns**, **Publications**, **Files**,
 **Results**, **Configuration** and **Help**. Configuration goes directly to
-Geeklog's native options (measurement, retention and short links). The
+Geeklog's native options (measurement, retention, short links and columns). The
 getting-started guide appears in the empty campaign area on a new setup.
 Help stays available after campaigns exist, including a guest/account/download
 smoke-test procedure and guidance on how to read the results.

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.2 | configuration_validation.php
+ * Gift 0.5.3 | configuration_validation.php
  * Validate and reject invalid values in the native Geeklog configuration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -13,6 +13,7 @@ $_CONF_VALIDATE['gift']['retention_days'] = array(
     array('rule' => array('custom', '/\A[0-9]{2,3}\z/D')),
 );
 $_CONF_VALIDATE['gift']['pretty_links'] = array('rule' => 'boolean');
+$_CONF_VALIDATE['gift']['public_columns'] = array('rule' => 'boolean');
 
 $_CONF_VALIDATE['gift']['empty_action_enabled'] = array('rule' => 'boolean');
 $_CONF_VALIDATE['gift']['empty_title'] = array('rule' => array('custom', '/\A[^\x00-\x1f\x7f]{0,160}\z/Ds'));

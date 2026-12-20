@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.2 | tests/public-presentation.php
+ * Gift 0.5.3 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -18,6 +18,33 @@ $activeFixtureUid = 0;
 $contentCalls = array();
 $resourceCalls = array();
 $_SCRIPTS = new GiftPresentationResourceStub();
+$fixtureConfig = array();
+
+/** Native configuration fixture for the document options. */
+class config
+{
+    /** @return config Native singleton stand-in. */
+    public static function get_instance()
+    {
+        return new self();
+    }
+    /**
+     * @param string $group Native configuration group.
+     * @return bool Whether the group is installed.
+     */
+    public function group_exists($group)
+    {
+        return $group === 'gift';
+    }
+    /**
+     * @param string $group Native configuration group.
+     * @return array Current fixture settings.
+     */
+    public function get_config($group)
+    {
+        return $GLOBALS['fixtureConfig'];
+    }
+}
 
 /** Record native resource registrations without output or network access. */
 class GiftPresentationResourceStub
@@ -92,7 +119,7 @@ function COM_getLanguageName()
  */
 function plugin_chkVersion_gift()
 {
-    return '0.5.2';
+    return '0.5.3';
 }
 
 /**
@@ -303,9 +330,17 @@ presentation_expect(true, $mockLogin['values']['preview']);
 presentation_expect('?start=login', $mockLogin['values']['href']);
 
 $doc = gift_public_document('content', 'Gift');
-presentation_expect('none', $doc['documentOptions']['what']);
-presentation_expect(false, $doc['documentOptions']['rightblock']);
-presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.2')), $resourceCalls);
+presentation_expect(false, array_key_exists('what', $doc['documentOptions']));
+presentation_expect(false, array_key_exists('rightblock', $doc['documentOptions']));
+presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.3')), $resourceCalls);
+$fixtureConfig = array('public_columns' => 0);
+$focused = gift_public_document('content', 'Gift');
+presentation_expect('none', $focused['documentOptions']['what']);
+presentation_expect(false, $focused['documentOptions']['rightblock']);
+$fixtureConfig = array('public_columns' => '1');
+$native = gift_public_document('content', 'Gift');
+presentation_expect(false, array_key_exists('what', $native['documentOptions']));
+presentation_expect(false, array_key_exists('rightblock', $native['documentOptions']));
 $fixtureLanguage = 'french_utf-8';
 presentation_expect('fr', gift_public_language());
 $fr = json_decode(gift_render_public($offer, array('preview' => true)), true);

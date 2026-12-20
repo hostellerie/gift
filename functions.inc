@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.2 | functions.inc
+ * Gift 0.5.3 | functions.inc
  * Native Geeklog callbacks and per-installation table registration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -38,7 +38,7 @@ function plugin_chkVersion_gift()
 function plugin_upgrade_gift()
 {
     require_once __DIR__ . '/upgrade.php';
-    return gift_upgrade_051('0.5.2');
+    return gift_upgrade_051('0.5.3');
 }
 
 /**
@@ -89,7 +89,7 @@ function plugin_cclabel_gift()
  */
 function plugin_getconfigtooltip_gift($id)
 {
-    if (!in_array($id, array('measure', 'retention_days', 'pretty_links', 'empty_title', 'empty_message',
+    if (!in_array($id, array('measure', 'retention_days', 'pretty_links', 'public_columns', 'empty_title', 'empty_message',
         'empty_action_enabled', 'empty_action_label', 'empty_action_url'), true)) {
         return '';
     }

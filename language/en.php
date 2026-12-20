@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.2 | language/en.php
+ * Gift 0.5.3 | language/en.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -125,7 +125,7 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'presentation_help' => 'Leave optional text blank to use the defaults. The feedback link is separate from the gift download.',
     'presentation_invalid' => 'The presentation was not saved. Check the layout and palette, subtitle (220 characters), image alternative (180), action and feedback labels (80 each), thank-you message (300), and the complete HTTP(S) feedback URL.',
     'help_setup' => '1. Prepare files and general settings',
-    'help_setup_body' => 'In Files, upload a resource to the private library. Gift never publishes its storage directory. The Configuration tab opens native Geeklog settings for measurement, retention and short links. Keep portable links until your server handles the short routes.',
+    'help_setup_body' => 'In Files, upload a resource to the private library. Gift never publishes its storage directory. The Configuration tab opens native Geeklog settings for measurement, retention and short links. Keep portable links until your server handles the short routes. Public pages inherit the site columns by default; disable this option in Configuration for a focused landing page.',
     'help_create' => '2. Create and preview a campaign',
     'help_create_body' => 'Create a campaign, enter the public title and description, select files and choose a presentation. Save a draft first if useful. Guest and member previews use the public design without starting registration, login, downloads or measurement.',
     'help_schedule' => '3. Activate or schedule',
@@ -149,6 +149,7 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'config_tooltip_measure' => 'Enable Gift statistics only when appropriate for your site privacy settings. Disabling measurement does not disable campaigns or downloads.',
     'config_tooltip_retention_days' => 'Number of days to keep individual activity records, from 30 to 365. Aggregate results are retained separately.',
     'config_tooltip_pretty_links' => 'Enable human-readable Gift URLs only after your web server handles them. Portable URLs remain available.',
+    'config_tooltip_public_columns' => 'Yes: use the site’s normal Geeklog columns and block visibility rules. No: hide both sidebars for a focused landing page.',
     'image_alt' => 'Optional hero image alternative text',
     'thank_you' => 'Optional message after requesting a download',
     'nav_files' => 'Files',

@@ -3,6 +3,12 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.3 — native Geeklog columns
+
+- Inherit the normal site/theme sidebar rules by default on public Gift pages; add a native Yes/No setting to hide both columns for landing pages.
+- Adapt the marketing hero grid to the actual Gift container width rather than viewport width.
+- Add the setting on upgrade without changing the campaign, file or statistics schema; preserve previously saved values.
+
 ## 0.5.2 — public copy and download labels
 
 - Simplify the member sign-in message and leave newsletter and email management to the site.

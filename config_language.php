@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.2 | config_language.php
+ * Gift 0.5.3 | config_language.php
  * Labels for the native Geeklog configuration group, scoped to Gift.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -36,12 +36,13 @@ $gift_parameters = gift_config_text($gift_french ? 'Paramètres Gift' : 'Gift co
 $LANG_configsections['gift'] = array('label' => 'Gift', 'title' => $gift_parameters);
 $LANG_configsubgroups['gift'] = array('sg_main' => $gift_parameters);
 $LANG_tab['gift'] = array('tab_main' => $gift_parameters);
-$LANG_fs['gift'] = array_map('gift_config_text', array('fs_main' => $gift_french ? 'Mesure et liens' : 'Measurement and links',
+$LANG_fs['gift'] = array_map('gift_config_text', array('fs_main' => $gift_french ? 'Mesure, liens et affichage' : 'Measurement, links and display',
     'fs_empty' => $gift_french ? 'Page sans cadeau actif' : 'Page without an active gift'));
 $LANG_confignames['gift'] = array_map('gift_config_text', $gift_french ? array(
     'measure' => 'Activer la mesure de fréquentation',
     'retention_days' => 'Conservation des données individuelles (30 à 365 jours)',
     'pretty_links' => 'Utiliser les liens courts (configuration serveur requise)',
+    'public_columns' => 'Afficher les colonnes latérales du site',
     'empty_title' => 'Titre de la page',
     'empty_message' => 'Message affiché',
     'empty_action_enabled' => 'Afficher un bouton',
@@ -51,6 +52,7 @@ $LANG_confignames['gift'] = array_map('gift_config_text', $gift_french ? array(
     'measure' => 'Enable measurement',
     'retention_days' => 'Individual data retention (30 to 365 days)',
     'pretty_links' => 'Use short links (requires server routing)',
+    'public_columns' => 'Show the site’s sidebar columns',
     'empty_title' => 'Page title',
     'empty_message' => 'Displayed message',
     'empty_action_enabled' => 'Show a button',

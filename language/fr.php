@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.2 | language/fr.php
+ * Gift 0.5.3 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -125,7 +125,7 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'presentation_help' => 'Laissez les textes facultatifs vides pour utiliser les valeurs par défaut. Le lien de retour est indépendant du téléchargement du cadeau.',
     'presentation_invalid' => 'Présentation non enregistrée. Vérifiez la mise en page, la palette, le sous-titre (220 caractères maximum), le texte alternatif (180), les libellés d’action et de retour (80 chacun), le remerciement (300) et l’URL complète HTTP(S) du lien de retour.',
     'help_setup' => '1. Préparer les fichiers et les réglages généraux',
-    'help_setup_body' => 'Dans Fichiers, téléversez une ressource dans la bibliothèque privée. Gift ne publie pas son répertoire de stockage. L’onglet Configuration ouvre les réglages natifs Geeklog de mesure, de conservation et de liens courts. Gardez les liens de secours tant que le serveur ne traite pas les liens courts.',
+    'help_setup_body' => 'Dans Fichiers, téléversez une ressource dans la bibliothèque privée. Gift ne publie pas son répertoire de stockage. L’onglet Configuration ouvre les réglages natifs Geeklog de mesure, de conservation et de liens courts. Gardez les liens de secours tant que le serveur ne traite pas les liens courts. Les pages publiques reprennent les colonnes du site par défaut ; désactivez cette option dans Configuration pour une page de campagne épurée.',
     'help_create' => '2. Créer et prévisualiser une campagne',
     'help_create_body' => 'Créez une campagne, saisissez le titre et la description publics, sélectionnez des fichiers et une présentation. Enregistrez d’abord un brouillon si nécessaire. Les aperçus visiteur et membre reprennent la présentation publique sans déclencher d’inscription, de connexion, de téléchargement ni de mesure.',
     'help_schedule' => '3. Activer ou programmer',
@@ -149,6 +149,7 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'config_tooltip_measure' => 'Activez les statistiques Gift uniquement si les règles de confidentialité du site le permettent. Désactiver la mesure ne désactive ni les campagnes ni les téléchargements.',
     'config_tooltip_retention_days' => 'Nombre de jours de conservation des événements individuels, de 30 à 365. Les résultats agrégés sont conservés séparément.',
     'config_tooltip_pretty_links' => 'Activez les liens Gift lisibles uniquement lorsque votre serveur sait les traiter. Les liens de secours restent disponibles.',
+    'config_tooltip_public_columns' => 'Oui : utiliser les colonnes habituelles de Geeklog et les règles de visibilité des blocs. Non : masquer les deux colonnes pour une page de campagne épurée.',
     'image_alt' => 'Texte alternatif facultatif de l’image principale',
     'thank_you' => 'Message facultatif après la demande de téléchargement',
     'nav_files' => 'Fichiers',
