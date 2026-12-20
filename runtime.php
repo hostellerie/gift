@@ -58,16 +58,19 @@ function gift_schema_columns_present($version)
         return false;
     }
     $columns = array(
-        'gift_campaign' => array('id', 'state', 'resources'),
-        'gift_publication' => array('id', 'campaign_id', 'enabled'),
-        'gift_options' => array('id', 'current_id'),
-        'gift_acquisition' => array('uid', 'captured_at', 'confirmed_at'),
-        'gift_retrieval' => array('uid', 'campaign_id', 'first_at'),
+        'gift_campaign' => array('id', 'title', 'description', 'resources', 'image_url', 'starts_at', 'ends_at', 'state'),
+        'gift_publication' => array('id', 'campaign_id', 'prefix', 'copy', 'original_url', 'published_at', 'enabled'),
+        'gift_options' => array('id', 'current_id', 'measure', 'retention_days'),
+        'gift_acquisition' => array('uid', 'source_id', 'captured_at', 'confirmed_at'),
+        'gift_retrieval' => array('uid', 'campaign_id', 'source_id', 'member_kind', 'first_at', 'repeats'),
         'gift_return' => array('uid', 'reference', 'expires_at'),
         'gift_touch' => array('token_hash', 'source_id', 'campaign_id', 'expires_at'),
-        'gift_visit' => array('event_day', 'source_id', 'campaign_id'),
-        'gift_stat_daily' => array('event_day', 'campaign_id', 'source_id'),
-        'gift_stat_lifecycle' => array('uid', 'campaign_id', 'source_id'),
+        'gift_visit' => array('event_day', 'source_id', 'campaign_id', 'hits'),
+        'gift_stat_daily' => array('event_day', 'campaign_id', 'source_id', 'landings', 'registrations',
+            'confirmed', 'first_logins', 'unique_retrievals', 'repeat_retrievals', 'confirmation_events',
+            'first_login_events'),
+        'gift_stat_lifecycle' => array('uid', 'campaign_id', 'source_id', 'cohort_day', 'registered_at',
+            'confirmed_at', 'first_login_at'),
         'gift_stat_meta' => array('id', 'seeded'),
     );
     if ($version === '0.3.0') {
