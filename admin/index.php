@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.3 | admin/index.php
+ * Gift 0.5.4 | admin/index.php
  *
  * Native Gift administration entry point, protected by Gift ACL and CSRF.
  * Copyright attribution and distribution licence are not declared in this repository.

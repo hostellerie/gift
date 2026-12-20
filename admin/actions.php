@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.3 | admin/actions.php
+ * Gift 0.5.4 | admin/actions.php
  *
  * Process validated administrative writes under native ACL and CSRF checks.
  * Copyright attribution and distribution licence are not declared in this repository.

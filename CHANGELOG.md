@@ -3,6 +3,11 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.4 — campaign alignment
+
+- Align campaign headings, subtitles, descriptions and action groups to the reading edge; keep the compact empty/error state centered.
+- Preserve configuration and campaign data during the schema-compatible upgrade.
+
 ## 0.5.3 — native Geeklog columns
 
 - Inherit the normal site/theme sidebar rules by default on public Gift pages; add a native Yes/No setting to hide both columns for landing pages.

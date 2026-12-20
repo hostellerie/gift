@@ -5,6 +5,10 @@
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
+### 0.5.4: campaign alignment
+
+- Use left-aligned campaign headings, content and actions across all layouts, preserving the centered empty state.
+
 ### 0.5.3: native site layout
 
 - Default to native Geeklog sidebar/block visibility. Add one site-wide configuration switch for a focused landing page.

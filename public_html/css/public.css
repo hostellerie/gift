@@ -1,5 +1,5 @@
 /*
- * Gift 0.5.3 | public_html/css/public.css
+ * Gift 0.5.4 | public_html/css/public.css
  * Theme-independent styles scoped to the live and preview campaign container.
  * Copyright attribution and distribution licence are not declared in this repository.
  */
@@ -35,6 +35,7 @@
     color: var(--gift-ink);
     font-size: 1rem;
     line-height: 1.62;
+    text-align: start;
     overflow-wrap: anywhere;
 }
 .gift-page.gift-palette--teal {
@@ -80,15 +81,15 @@
     white-space: pre-line;
 }
 .gift-page .gift-page__head {
-    text-align: center;
+    text-align: start;
     padding: 0;
 }
 .gift-page .gift-page__body {
     max-inline-size: var(--gift-copy-width);
-    margin: 1.45rem auto 0;
+    margin: 1.45rem 0 0;
 }
 .gift-page .gift-page__media {
-    margin: 1.4rem auto 0;
+    margin: 1.4rem 0 0;
     max-inline-size: 35rem;
 }
 .gift-page .gift-page__media img {
@@ -97,17 +98,13 @@
     max-width: 100%;
     height: auto;
     max-height: 28rem;
-    margin: 0 auto;
+    margin: 0;
     border-radius: var(--gift-inner-radius);
     object-fit: contain;
 }
 .gift-page .gift-page__access-note {
     margin: 1rem 0 0;
     color: var(--gift-muted);
-}
-.gift-page--marketing .gift-page__access-note,
-.gift-page--minimal .gift-page__access-note {
-    text-align: center;
 }
 .gift-page .gift-page__notice,
 .gift-page .gift-page__thanks {
@@ -129,6 +126,7 @@
 .gift-page .gift-page__actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-start;
     align-items: stretch;
     gap: .7rem;
     margin: 1.1rem 0 0;
@@ -192,10 +190,6 @@
     --gift-panel-width: 63rem;
     border-block-start: .38rem solid var(--gift-accent);
 }
-.gift-page--editorial .gift-page__head {
-    padding-inline: .25rem;
-    text-align: start;
-}
 .gift-page--editorial .gift-page__media {
     max-inline-size: 42rem;
     margin-inline: 0;
@@ -224,15 +218,14 @@
 .gift-page--marketing .gift-page__media {
     margin-top: 0;
 }
-.gift-page--marketing .gift-page__actions,
-.gift-page--minimal .gift-page__actions {
-    justify-content: center;
-}
 /* Empty/error card inherits the theme's surrounding background, not a tinted warning. */
 .gift-page.gift-page--message {
     --gift-panel-width: 37rem;
     --gift-accent: #205ac8;
     --gift-accent-deep: #17479f;
+    text-align: center;
+}
+.gift-page--message .gift-page__head {
     text-align: center;
 }
 .gift-page .gift-page__empty-icon {
@@ -250,6 +243,7 @@
     padding: 0;
 }
 .gift-page--message .gift-page__actions {
+    justify-content: center;
     margin-top: 1.4rem;
 }
 /* Only fixed, accessible preset values reach these scoped selectors. */

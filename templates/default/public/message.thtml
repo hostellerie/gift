@@ -1,4 +1,4 @@
-<!-- Gift 0.5.3 | templates/default/public/message.thtml. Public empty or error state.
+<!-- Gift 0.5.4 | templates/default/public/message.thtml. Public empty or error state.
     Copyright attribution and distribution licence are not declared in this repository. -->
 <section lang="{language}" class="gift-page gift-page--minimal gift-page--message gift-palette--slate gift-style--spacing-standard" aria-labelledby="gift-title">
     <header class="gift-page__head">

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.3 | sql/mysql_install.php
+ * Gift 0.5.4 | sql/mysql_install.php
  * Fresh MySQL/MariaDB schema for campaigns, publications and operational data.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
