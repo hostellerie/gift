@@ -197,6 +197,17 @@ function gift_render_public(array $offer, array $view = array())
     $image = gift_public_url($campaign['image_url']);
     $imageAlt = isset($presentation['image_alt']) ? $presentation['image_alt'] : '';
     $thanks = !empty($presentation['thank_you']) ? $presentation['thank_you'] : $labels['thanks'];
+    $primary = $files;
+    if ($login) {
+        $action = $signup ? 'signup' : 'login';
+        $actionLabel = $signup ? $base['register'] : $base['signin'];
+        $primary = gift_public_template('primary-action', array(
+            'preview' => $preview,
+            'href' => gift_h($target . $separator . 'start=' . $action),
+            'label' => gift_h($primaryLabel !== '' ? $primaryLabel : $actionLabel),
+        ));
+    }
+    $earlyAction = $design === 'marketing' && $primary !== '';
 
     return gift_public_template('campaign', array(
         'preview' => $preview,
@@ -219,14 +230,11 @@ function gift_render_public(array $offer, array $view = array())
         'pending_label' => gift_h($base['return_pending']),
         'member_notice' => gift_h($base['member']),
         'guest' => !$member,
-        'signup' => $signup,
-        'signup_link' => gift_h($target . $separator . 'start=signup'),
-        'signup_label' => gift_h($primaryLabel !== '' ? $primaryLabel : $base['register']),
-        'primary_login' => $login && !$signup,
+        'early_primary' => $earlyAction ? $primary : '',
+        'body_primary' => !$earlyAction ? $primary : '',
         'secondary_login' => $login && $signup,
         'login_link' => gift_h($target . $separator . 'start=login'),
-        'login_label' => gift_h(!$signup && $primaryLabel !== '' ? $primaryLabel : $base['signin']),
-        'download_forms' => $files,
+        'login_label' => gift_h($base['signin']),
         'member_without_file' => $member && $files === '',
         'member_without_file_notice' => gift_h($labels['no_download']),
         'show_thanks' => $member && $files !== '',

@@ -191,17 +191,18 @@ presentation_expect('h1', $v['heading']);
 presentation_expect('en', $v['language']);
 presentation_expect('Useful &lt;Guide&gt;', $v['title']);
 presentation_expect('Cover of &quot;Guide&quot;', $v['image_alt']);
-presentation_expect('Get the guide', $v['signup_label']);
-presentation_expect('https://gift.example/base/gift/fbp8?start=signup', $v['signup_link']);
+$cta = json_decode($v['early_primary'], true);
+presentation_expect('Get the guide', $cta['values']['label']);
+presentation_expect('https://gift.example/base/gift/fbp8?start=signup', $cta['values']['href']);
 presentation_expect(true, $v['secondary_login']);
 presentation_expect(true, $v['pending']);
-presentation_expect('', $v['download_forms']);
+presentation_expect('', $v['body_primary']);
 presentation_expect(0, $csrfCreated);
 
 $preview = json_decode(gift_render_public($offer, array('preview' => true, 'member' => true)), true);
 presentation_expect(true, $preview['values']['preview']);
 presentation_expect('h2', $preview['values']['heading']);
-$mock = json_decode($preview['values']['download_forms'], true);
+$mock = json_decode($preview['values']['early_primary'], true);
 presentation_expect('', $mock['values']['target']);
 presentation_expect('', $mock['values']['csrf']);
 presentation_expect('guide.pdf', $mock['values']['filename']);
@@ -209,7 +210,7 @@ presentation_expect(0, $csrfCreated);
 
 $member = json_decode(gift_render_public($offer, array('member' => true,
     'target' => 'https://gift.example/base/gift/index.php?r=fbp8')), true);
-$live = json_decode($member['values']['download_forms'], true);
+$live = json_decode($member['values']['early_primary'], true);
 presentation_expect('Get the PDF', $live['values']['label']);
 presentation_expect('secret-test-token', $live['values']['csrf']);
 presentation_expect(1, $csrfCreated);
@@ -229,8 +230,10 @@ presentation_expect('https://image.example/cover.png', gift_public_url('https://
 
 $_CONF['disable_new_user_registration'] = 1;
 $mockGuest = json_decode(gift_render_public($offer, array('preview' => true, 'member' => false)), true);
-presentation_expect(false, $mockGuest['values']['signup']);
-presentation_expect(true, $mockGuest['values']['primary_login']);
+presentation_expect(false, $mockGuest['values']['secondary_login']);
+$mockLogin = json_decode($mockGuest['values']['body_primary'], true);
+presentation_expect(true, $mockLogin['values']['preview']);
+presentation_expect('?start=login', $mockLogin['values']['href']);
 
 $doc = gift_public_document('content', 'Gift');
 presentation_expect('none', $doc['documentOptions']['what']);

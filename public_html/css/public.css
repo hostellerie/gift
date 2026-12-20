@@ -45,6 +45,7 @@
 .gift-page .gift-page__hero,
 .gift-page .gift-page__body,
 .gift-page .gift-page__head,
+.gift-page .gift-page__intro,
 .gift-page .gift-page__actions {
     min-inline-size: 0;
 }
@@ -136,7 +137,9 @@
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    min-block-size: 2.75rem;
+    min-height: 44px;
+    min-block-size: 44px;
+    min-block-size: max(44px, 2.75rem);
     max-inline-size: 100%;
     padding: .55rem .95rem;
     border: 2px solid var(--gift-accent);
@@ -204,8 +207,11 @@
     border-radius: .8rem;
     background: var(--gift-tint);
 }
-.gift-page--marketing .gift-page__head {
+.gift-page--marketing .gift-page__intro {
     align-self: center;
+}
+.gift-page .gift-page__intro > .gift-page__notice {
+    margin: 1rem 0 0;
 }
 .gift-page--marketing .gift-page__media {
     margin-top: 0;
