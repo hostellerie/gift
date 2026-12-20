@@ -68,7 +68,8 @@ foreach ($iterator as $file) {
         ++$functions;
         $name = $tokens[$next][1];
         $previous = $i - 1;
-        while ($previous >= 0 && is_array($tokens[$previous]) && $tokens[$previous][0] === T_WHITESPACE) {
+        while ($previous >= 0 && is_array($tokens[$previous]) && in_array($tokens[$previous][0],
+            array(T_WHITESPACE, T_PUBLIC, T_PROTECTED, T_PRIVATE, T_STATIC, T_ABSTRACT, T_FINAL), true)) {
             --$previous;
         }
         $doc = $previous >= 0 && is_array($tokens[$previous]) && $tokens[$previous][0] === T_DOC_COMMENT
