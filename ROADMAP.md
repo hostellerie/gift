@@ -1,26 +1,24 @@
 # Gift — development roadmap
 
-**Status (20 December 2026):** Gift 0.1.0 development preview implemented on
-the `main` development branch. No stable release or production deployment.
+**Status (20 December 2026):** development preview 0.2.0 on the `main`
+development branch. No stable release or production deployment.
 
-- Chromebook checks: Geeklog 2.2.3 Beta 2 and Geeklog 2.2.2, PHP 8.4.27,
-  MariaDB 11.8.6. The native ZIP upload, delayed-registration attribution,
-  protected downloads, deduplication, disable/re-enable and same-version
-  redeployment passed on Beta 2. Geeklog 2.2.2's native upload raises a Core
-  archive-extraction warning under PHP 8.4; unpacking separately then selecting
-  native Install, Uninstall and Reinstall worked.
-- A deliberate existing-table conflict initially left partial Core installation
-  state. Gift now detects an existing owned table/group/permission before
-  installation; the same fixture was rejected without creating new state.
-  Generic rollback after an unrelated database/IO fault is not proven.
-- Remaining before stable consideration: confirm distribution licensing, check
-  the PHP 5.6.40 runtime against a real Geeklog site, determine the supported
-  2.2.2 upload combinations, and complete browser/accessibility, shared-prefix
-  multisite and concurrency checks. A new-version schema upgrade cannot be
-  validated until a real migration exists; re-uploading 0.1.0 is not that test.
+### Verified for 0.2.0 in the Chromebook laboratories
 
-The checklists below remain the scope and acceptance gates, not a declaration
-that all checks have been completed.
+- [x] Geeklog 2.2.3 Beta 2 / PHP 8.4.27 / MariaDB 11.8.6: native update from 0.1.0; campaigns and measurement preferences preserved.
+- [x] Geeklog 2.2.2 / PHP 8.4.27: separate extraction and native update; Core ZIP uploader still stops with a directory warning before it runs Gift.
+- [x] Geeklog 2.2.2 / native PHP 5.6.40 ARM64 / separate MariaDB prefix: native ZIP install of the previous candidate, native update to 0.2.0, and verified admin, permanent, short and portable routes on the corrected preview. The full campaign matrix was run on Beta 2, not repeated on 5.6.40.
+- [x] Exact original gift resumed via short and portable URLs after native signup and login; manual moderation, a simulated 48-hour continuation delay, and first login in a separate browser session checked with mail captured locally. The approved account was recorded as active before login when the Gift dashboard refreshed.
+- [x] Private library upload, duplicate-name refusal, unused deletion, refusal to delete referenced assets, authorized download, unauthorized rejection, invalid-value rejection and preservation of the previous campaign record.
+- [x] Dashboard by period, campaign, publication and channel; durable aggregate imports and purge independence on MariaDB. Six concurrent authorized HTTP downloads from independent sessions of one member produced one unique retrieval and five repeats.
+- [x] Native Gift configuration, English and French display and locale key parity; source header, function PHPDoc and syntax checks. Actual distribution licence and attribution remain undeclared.
+
+### Still to qualify before any stable decision
+
+- [ ] Confirm the intended distribution licence and copyright attribution.
+- [ ] Complete shared-code/shared-database multisite acceptance with independent site prefixes and the complete browser/accessibility matrix.
+- [ ] Decide whether PostgreSQL support is needed; the current driver and DDL are MySQL/MariaDB only.
+- [ ] Expand fault-injection coverage for an interrupted update, beyond the verified legacy migration and previous partial-install conflict check.
 
 ## 1. Purpose
 
@@ -34,7 +32,7 @@ Keep the first version small, reusable across sites, and independent of other pl
 - [ ] Store a title, landing-page content, optional illustration, one or more gift resources, start/end date and state. Use the site's configured time zone; enforce the same publication rules in every access path.
 - [ ] Support draft, scheduled, active, ended and archived states, with an explicit current/default campaign. Allow other active campaigns through their own tracked links, but never choose the default ambiguously.
 - [ ] Use an accessible landing page with a clear gift description and one primary action appropriate to the visitor: register/sign in or retrieve the gift.
-- [ ] Protect resources on the server; keep uploaded private files outside the web root and check membership, plugin state and active campaign on every download. A public external URL cannot itself be made private by Gift; document this limitation if external resources are supported.
+- [x] Protect resources on the server; keep uploaded private files outside the web root and check membership, plugin state and active campaign on every download. A public external URL cannot itself be made private by Gift; document this limitation if external resources are supported.
 - [ ] Preserve campaign history and statistics after expiry; do not expose drafts or ended gifts through direct URLs.
 
 ## 3. Public URLs and publication tracking
@@ -53,12 +51,12 @@ The public campaign identifier is a publication reference, not an internal campa
 | `/gift/nl1` | Newsletter reference 1 |
 | `/gift/art1` | Website article reference 1 |
 
-- [ ] Generate short, memorable, semi-opaque, URL-safe references automatically from a channel/format prefix and a non-recycled counter unique within each prefix and installation. Enforce uniqueness in storage, including concurrent creation.
-- [ ] Keep references stable once published. Do not expose sequential internal campaign identifiers as public routes (`/gift/1`, `/gift/2`); maintain no public campaign catalogue by enumerating IDs. References are attribution labels, not secrets or access-control tokens. Never embed personal data or credentials.
+- [x] Generate short, memorable, semi-opaque, URL-safe references automatically from a channel/format prefix and a non-recycled counter unique within each prefix and installation. Enforce uniqueness in storage, including concurrent creation.
+- [x] Keep references stable once published. Do not expose sequential internal campaign identifiers as public routes (`/gift/1`, `/gift/2`); maintain no public campaign catalogue by enumerating IDs. References are attribution labels, not secrets or access-control tokens. Never embed personal data or credentials.
 - [ ] For each tracked publication store the associated campaign, channel, format, publication reference, full publication text, original publication URL (optional until published), publication date and enabled/disabled status. Provide a copyable generated link before publishing; allow completion of publication metadata afterward.
-- [ ] Resolve a valid active publication to its active campaign. For an expired campaign reference, offer the current gift when available without exposing the expired gift; distinguish the original publication/campaign from the gift actually offered or retrieved.
-- [ ] Unknown, disabled or invalid references must not earn credit for an existing publication. Offer the current gift with unattributed traffic or a safe not-found response for malformed/reserved routes. If no current campaign is available, display a friendly unavailable message. Document the exact routing rules and supported URL configuration.
-- [ ] A member can always visit the permanent landing page. No tracking parameters are required in the public links; no redirects to untrusted destinations.
+- [x] Resolve a valid active publication to its active campaign. For an expired campaign reference, offer the current gift when available without exposing the expired gift; distinguish the original publication/campaign from the gift actually offered or retrieved.
+- [x] Unknown, disabled or invalid references must not earn credit for an existing publication. Offer the current gift with unattributed traffic or a safe not-found response for malformed/reserved routes. If no current campaign is available, display a friendly unavailable message. Document the exact routing rules and supported URL configuration.
+- [x] A member can always visit the permanent landing page. No tracking parameters are required in the public links; no redirects to untrusted destinations.
 
 ## 4. Member access and attribution
 
@@ -70,7 +68,7 @@ The public campaign identifier is a publication reference, not an internal campa
 
 ## 5. Useful administration and reporting
 
-- [ ] Provide native Geeklog administration navigation and permissions for campaigns, publications and reporting. Separate administration from public/member operations.
+- [x] Provide native Geeklog administration navigation and permissions for campaigns, publications and reporting. Separate administration from public/member operations.
 - [ ] Show campaigns and their states, tracked publication links and concise results by date range, campaign and publication/channel: landing visits, confirmed new registrations, existing-member retrievals, unique retrievals and repeat retrievals where measured.
 - [ ] Label every metric and its denominator. Example: attributed confirmed registrations / eligible measured landing visits (not a percentage of people unless unique visitors are actually measured). Handle zero denominators and distinguish visits from unique visitors. Suppress known bots/prefetch traffic where feasible and document remaining limitations.
 - [ ] Support minimal privacy-aware tracking: configurable retention and tracking behavior, aggregate statistics where possible, no fingerprinting or unnecessary IP/email logging, no PII in URLs. Document what is stored, attribution window, deletion/anonymization and the effect of disabled measurement. Respect the site's privacy controls.

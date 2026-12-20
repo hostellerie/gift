@@ -1,51 +1,114 @@
 <?php
-/** Gift runtime services; entered only after Geeklog bootstrap. @package Gift */
+/**
+ * Gift 0.2.0 | runtime.php
+ * Native campaign, protected delivery, measurement and retention services.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ *
+ * @package Gift
+ */
 if (!defined('VERSION')) {
     die('Geeklog bootstrap required');
 }
 require_once __DIR__ . '/domain.php';
+require_once __DIR__ . '/stats.php';
 
-/** Fail closed when disabled or not installed. */
+/**
+ * Fail closed when disabled or not installed.
+ *
+ * @return bool
+ */
 function gift_enabled()
 {
-    global $_PLUGINS;
-    return is_array($_PLUGINS) && in_array('gift', $_PLUGINS, true);
+    global $_PLUGINS, $_TABLES;
+    static $ready;
+    if (!is_array($_PLUGINS) || !in_array('gift', $_PLUGINS, true)) {
+        return false;
+    }
+    if ($ready === null) {
+        $ready = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'") === '0.2.0';
+    }
+    return $ready;
 }
 
-/** Return one associative row, tolerating absent data but not exposing SQL errors. */
+/**
+ * Return one associative row, tolerating absent data but not exposing SQL errors.
+ *
+ * @param string $sql Single SELECT built with trusted table mapping and values quoted through Gift.
+ * @return array|null
+ */
 function gift_row($sql)
 {
     $result = DB_query($sql, 1);
     return $result ? (DB_fetchArray($result, false) ?: null) : null;
 }
 
-/** Quote a string via the Geeklog DB abstraction. */
+/**
+ * Quote a string via the Geeklog DB abstraction.
+ *
+ * @param string $value Text to escape using the active Geeklog database connection.
+ * @return string
+ */
 function gift_sql($value)
 {
     return "'" . DB_escapeString($value) . "'";
 }
 
-/** Encode a value for HTML text and double-quoted attributes. */
+/**
+ * Encode a value for HTML text and double-quoted attributes.
+ *
+ * @param mixed $value Value output as text or a quoted attribute.
+ * @return string
+ */
 function gift_h($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** Read the singleton configuration for the installation. */
+/**
+ * Read the singleton configuration for the installation.
+ *
+ * @return array|null
+ */
 function gift_options()
 {
     global $_TABLES;
-    return gift_row("SELECT * FROM {$_TABLES['gift_options']} WHERE id = 1");
+    if (!gift_enabled()) {
+        return null;
+    }
+    $options = gift_row("SELECT * FROM {$_TABLES['gift_options']} WHERE id = 1");
+    if (!$options) {
+        return null;
+    }
+    $config = config::get_instance()->get_config('gift');
+    if (is_array($config)) {
+        $options['measure'] = isset($config['measure']) && (int) $config['measure'] === 1 ? 1 : 0;
+        $options['retention_days'] = isset($config['retention_days'])
+            ? min(365, max(30, (int) $config['retention_days'])) : 90;
+        $options['pretty_links'] = isset($config['pretty_links']) && (int) $config['pretty_links'] === 1;
+    } else {
+        $options['measure'] = 0;
+        $options['pretty_links'] = false;
+    }
+    return $options;
 }
 
-/** Use the configured site time zone, falling back to Geeklog's process default. */
+/**
+ * Use the configured site time zone, falling back to Geeklog's process default.
+ *
+ * @return DateTimeZone
+ */
 function gift_timezone()
 {
     global $_CONF;
     return new DateTimeZone(!empty($_CONF['timezone']) ? $_CONF['timezone'] : date_default_timezone_get());
 }
 
-/** Retrieve campaign by its internal integer ID. */
+/**
+ * Retrieve campaign by its internal integer ID.
+ *
+ * @param int|string $id Campaign identifier from the mapped schema.
+ * @return array|null
+ */
 function gift_campaign($id)
 {
     global $_TABLES;
@@ -53,7 +116,12 @@ function gift_campaign($id)
     return $id > 0 ? gift_row("SELECT * FROM {$_TABLES['gift_campaign']} WHERE id = $id") : null;
 }
 
-/** Find a publication only when its non-secret label matches both ID and prefix. */
+/**
+ * Find a publication only when its non-secret label matches both ID and prefix.
+ *
+ * @param string $reference Canonical channel prefix plus numeric label.
+ * @return array|null
+ */
 function gift_publication($reference)
 {
     global $_TABLES;
@@ -65,21 +133,35 @@ function gift_publication($reference)
     return gift_row("SELECT * FROM {$_TABLES['gift_publication']} WHERE id = $id AND prefix = $prefix");
 }
 
-/** Return the site-specific cookie name; distinguish sites sharing a host. */
+/**
+ * Return the site-specific cookie name; distinguish sites sharing a host.
+ *
+ * @return string
+ */
 function gift_cookie_name()
 {
     global $_CONF, $_DB_table_prefix;
     return 'gift_' . substr(hash('sha256', $_CONF['site_url'] . '|' . $_DB_table_prefix), 0, 16);
 }
 
-/** Respect site measurement opt-in and browser privacy signals. */
+/**
+ * Respect site measurement opt-in and browser privacy signals.
+ *
+ * @param array|null $options Site options; absent settings disable measurement.
+ * @return bool
+ */
 function gift_measures($options)
 {
     return !empty($options['measure']) && empty($_SERVER['HTTP_SEC_GPC'])
         && (!isset($_SERVER['HTTP_DNT']) || $_SERVER['HTTP_DNT'] !== '1');
 }
 
-/** Resolve a browser touch by its expiring, random first-party token. */
+/**
+ * Resolve a browser touch by its expiring, random first-party token.
+ *
+ * @param int $now Unix timestamp for the expiry check.
+ * @return array|null
+ */
 function gift_touch($now)
 {
     global $_TABLES;
@@ -89,11 +171,19 @@ function gift_touch($now)
         return null;
     }
     $key = gift_sql(hash('sha256', $_COOKIE[$name]));
-    return gift_row("SELECT token_hash, source_id FROM {$_TABLES['gift_touch']}
+    return gift_row("SELECT token_hash, source_id, campaign_id FROM {$_TABLES['gift_touch']}
         WHERE token_hash = $key AND expires_at > " . (int) $now);
 }
 
-/** Count one eligible landing request and remember its last eligible source for 30 days. */
+/**
+ * Count one eligible landing request and remember its last eligible source for 30 days.
+ *
+ * @param array $options Site measurement settings.
+ * @param array $offer Resolved campaign and publication.
+ * @param int $now Request timestamp.
+ * @param bool $anonymous Whether this visitor has no authenticated account.
+ * @return void
+ */
 function gift_record_landing($options, $offer, $now, $anonymous)
 {
     global $_CONF, $_TABLES;
@@ -107,10 +197,7 @@ function gift_record_landing($options, $offer, $now, $anonymous)
     }
     $cid = (int) $offer['campaign']['id'];
     $source = $offer['source'] ? (int) $offer['source']['id'] : 0;
-    $time = new DateTimeImmutable('@' . $now);
-    $day = gift_sql($time->setTimezone(gift_timezone())->format('Y-m-d'));
-    DB_query("INSERT INTO {$_TABLES['gift_visit']} (event_day, source_id, campaign_id, hits)
-        VALUES ($day, $source, $cid, 1) ON DUPLICATE KEY UPDATE hits = hits + 1", 1);
+    gift_stats_landing($source, $cid, $now);
     if (!$anonymous || ($source === 0 && gift_touch($now))) {
         return;
     }
@@ -133,8 +220,8 @@ function gift_record_landing($options, $offer, $now, $anonymous)
     $token = bin2hex($bytes);
     $hash = gift_sql(hash('sha256', $token));
     $expiry = $now + 2592000;
-    DB_query("INSERT INTO {$_TABLES['gift_touch']} (token_hash, source_id, expires_at)
-        VALUES ($hash, $source, $expiry)", 1);
+    DB_query("INSERT INTO {$_TABLES['gift_touch']} (token_hash, source_id, campaign_id, expires_at)
+        VALUES ($hash, $source, $cid, $expiry)", 1);
     if (!DB_error()) {
         $path = parse_url($_CONF['site_url'], PHP_URL_PATH);
         $path = is_string($path) && $path !== '' ? rtrim($path, '/') . '/' : '/';
@@ -144,7 +231,12 @@ function gift_record_landing($options, $offer, $now, $anonymous)
     }
 }
 
-/** Persist the touch on UID once, only during anonymous native registration. */
+/**
+ * Persist the touch on UID once, only during anonymous native registration.
+ *
+ * @param int $uid Native UID assigned during signup.
+ * @return void
+ */
 function gift_capture_registration($uid)
 {
     global $_TABLES;
@@ -159,30 +251,54 @@ function gift_capture_registration($uid)
         return;
     }
     $source = (int) $touch['source_id'];
-    DB_query("INSERT IGNORE INTO {$_TABLES['gift_acquisition']} (uid, source_id, captured_at)
-        VALUES ($uid, $source, $time)", 1);
+    if (!gift_stats_register($uid, $source, (int) $touch['campaign_id'], $time)) {
+        return;
+    }
     $hash = gift_sql($touch['token_hash']);
     DB_query("DELETE FROM {$_TABLES['gift_touch']} WHERE token_hash = $hash", 1);
 }
 
-/** Count an eligible new account once after first active authenticated access. */
+/**
+ * Observe the actual Geeklog Active status, not receipt of an email.
+ *
+ * @param int $uid Geeklog account UID.
+ * @return bool True when the active account was successfully processed.
+ */
 function gift_confirm_registration($uid)
+{
+    global $_TABLES;
+    if (!gift_enabled() || $uid <= 1 || !gift_measures(gift_options())) {
+        return false;
+    }
+    $state = DB_getItem($_TABLES['users'], 'status', 'uid = ' . (int) $uid);
+    return (int) $state === USER_ACCOUNT_ACTIVE && gift_stats_confirm((int) $uid, time());
+}
+
+/**
+ * Observe an active authenticated session separately from account status.
+ *
+ * @param int $uid Authenticated Geeklog account UID.
+ * @return void
+ */
+function gift_record_first_login($uid)
 {
     global $_TABLES;
     if (!gift_enabled() || $uid <= 1 || !gift_measures(gift_options())) {
         return;
     }
-    $state = DB_getItem($_TABLES['users'], 'status', 'uid = ' . $uid);
-    if ((int) $state !== USER_ACCOUNT_ACTIVE) {
-        return;
+    $state = DB_getItem($_TABLES['users'], 'status', 'uid = ' . (int) $uid);
+    if ((int) $state === USER_ACCOUNT_ACTIVE) {
+        $time = time();
+        gift_stats_confirm((int) $uid, $time);
+        gift_stats_first_login((int) $uid, $time);
     }
-    $now = time();
-    $cutoff = $now - 2592000;
-    DB_query("UPDATE {$_TABLES['gift_acquisition']} SET confirmed_at = $now
-        WHERE uid = $uid AND confirmed_at IS NULL AND captured_at >= $cutoff", 1);
 }
 
-/** Return a member's UID only when Geeklog considers the account active. */
+/**
+ * Return a member's UID only when Geeklog considers the account active.
+ *
+ * @return int
+ */
 function gift_active_member()
 {
     global $_USER, $_TABLES;
@@ -191,42 +307,64 @@ function gift_active_member()
         ? $uid : 0;
 }
 
-/** Count one authorized resource request per member/campaign and distinguish repeats. */
+/**
+ * Count one authorized resource request per member/campaign and distinguish repeats.
+ *
+ * @param array $options Site measurement settings.
+ * @param array $offer Resolved campaign and publication for this delivery.
+ * @param int $uid Active member authorized to receive this resource.
+ * @param int $now Request timestamp.
+ * @return void
+ */
 function gift_record_retrieval($options, $offer, $uid, $now)
 {
-    global $_TABLES;
     if (!gift_measures($options)) {
         return;
     }
-    gift_confirm_registration($uid);
+    gift_confirm_registration((int) $uid);
     $cid = (int) $offer['campaign']['id'];
     $source = $offer['source'] ? (int) $offer['source']['id'] : 0;
-    $cutoff = $now - 2592000;
-    $recent = (int) DB_getItem($_TABLES['gift_acquisition'], 'COUNT(*)',
-        "uid = $uid AND confirmed_at IS NOT NULL AND captured_at >= $cutoff");
-    DB_query("INSERT INTO {$_TABLES['gift_retrieval']}
-        (uid, campaign_id, source_id, member_kind, first_at)
-        VALUES ($uid, $cid, $source, $recent, $now)
-        ON DUPLICATE KEY UPDATE repeats = repeats + 1", 1);
+    gift_stats_retrieval((int) $uid, $cid, $source, $now);
 }
 
-/** Purge expired touches and account-level counters after the site's retention window. */
+/**
+ * Purge expired touches and account-level counters after the site's retention window.
+ *
+ * @param array $options Validated retention and measurement settings.
+ * @param int $now Unix timestamp for the retention boundary.
+ * @return void
+ */
 function gift_prune($options, $now)
 {
     global $_TABLES;
     $days = min(365, max(30, (int) $options['retention_days']));
     $cutoff = $now - 86400 * $days;
     $pending = $now - 2592000;
-    $time = new DateTimeImmutable('@' . $cutoff);
-    $day = gift_sql($time->setTimezone(gift_timezone())->format('Y-m-d'));
+    if (!empty($options['measure'])) {
+        // Native moderator approval writes the account status directly, without a plugin callback.
+        $rows = DB_query("SELECT a.uid FROM {$_TABLES['gift_acquisition']} a
+            JOIN {$_TABLES['users']} u ON u.uid = a.uid
+            WHERE a.confirmed_at IS NULL AND a.captured_at >= $pending AND u.status = " . USER_ACCOUNT_ACTIVE
+            . ' ORDER BY a.captured_at LIMIT 250', 1);
+        if ($rows) {
+            while ($row = DB_fetchArray($rows, false)) {
+                gift_stats_confirm((int) $row['uid'], $now);
+            }
+        }
+    }
+    DB_query("DELETE FROM {$_TABLES['gift_return']} WHERE expires_at <= $now", 1);
     DB_query("DELETE FROM {$_TABLES['gift_touch']} WHERE expires_at <= $now", 1);
+    gift_stats_prune($options, $now);
     DB_query("DELETE FROM {$_TABLES['gift_acquisition']}
         WHERE confirmed_at < $cutoff OR (confirmed_at IS NULL AND captured_at < $pending)", 1);
     DB_query("DELETE FROM {$_TABLES['gift_retrieval']} WHERE first_at < $cutoff", 1);
-    DB_query("DELETE FROM {$_TABLES['gift_visit']} WHERE event_day < $day", 1);
 }
 
-/** Compute the private operator-managed resource folder per installation. */
+/**
+ * Compute the private operator-managed resource folder per installation.
+ *
+ * @return string
+ */
 function gift_resource_directory()
 {
     global $_CONF, $_DB_table_prefix;
@@ -234,7 +372,11 @@ function gift_resource_directory()
         . substr(hash('sha256', $_CONF['site_url'] . '|' . $_DB_table_prefix), 0, 16);
 }
 
-/** Return one plugin-owned translation dictionary without touching Core globals. */
+/**
+ * Return one plugin-owned translation dictionary without touching Core globals.
+ *
+ * @return array
+ */
 function gift_strings()
 {
     return require __DIR__ . '/language/' .

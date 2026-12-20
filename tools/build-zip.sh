@@ -1,4 +1,7 @@
 #!/bin/sh
+# Gift 0.2.0 | tools/build-zip.sh
+# Assemble and verify the native Geeklog development archive.
+# Copyright attribution and distribution licence are not declared in this repository.
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p dist
@@ -6,7 +9,7 @@ version=$(php -r '$m=json_decode(file_get_contents("plugin.json"),true); echo $m
 stage=$(mktemp -d "$PWD/dist/.staging.XXXXXX")
 trap 'rm -r -- "$stage"' EXIT HUP INT TERM
 mkdir "$stage/gift"
-cp -R README.md ROADMAP.md plugin.json autoinstall.php domain.php functions.inc runtime.php admin language public_html sql "$stage/gift/"
+cp -R README.md ROADMAP.md plugin.json autoinstall.php domain.php functions.inc runtime.php auth.php stats.php upgrade.php config_language.php configuration_validation.php admin language public_html sql "$stage/gift/"
 out="$PWD/dist/gift-$version.zip"
 (cd "$stage" && find gift -type f | LC_ALL=C sort | zip -q -X "$stage/candidate.zip" -@)
 unzip -tq "$stage/candidate.zip"

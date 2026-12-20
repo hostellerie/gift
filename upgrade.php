@@ -1,0 +1,90 @@
+<?php
+/**
+ * Gift 0.2.0 | upgrade.php
+ * One-way, repeatable migration from the 0.1.0 development schema.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ *
+ * @package Gift
+ */
+
+/**
+ * Create the installation-scoped continuation table with no foreign account data.
+ *
+ * @param bool $retry Use IF NOT EXISTS during an interrupted upgrade.
+ * @return string CREATE TABLE statement for the mapped table.
+ */
+function gift_return_sql($retry)
+{
+    global $_TABLES;
+    return 'CREATE TABLE ' . ($retry ? 'IF NOT EXISTS ' : '') . $_TABLES['gift_return'] . " (
+        uid INT UNSIGNED NOT NULL PRIMARY KEY,
+        reference VARCHAR(24) NOT NULL DEFAULT '',
+        expires_at BIGINT NOT NULL,
+        KEY gift_return_expiry (expires_at)
+    ) ENGINE=InnoDB";
+}
+
+/**
+ * Migrate schema, native settings, permissions, and legacy statistics.
+ * Only native upgrade runs DDL; the version is written last.
+ *
+ * @return bool True if upgraded or already on the 0.2.0 schema.
+ */
+function gift_upgrade_020()
+{
+    global $_TABLES, $_DB_table_prefix;
+    $database = DB_getItem('information_schema.SCHEMATA', 'SCHEMA_NAME', 'SCHEMA_NAME = DATABASE()');
+    $lock = 'gift-upgrade-' . substr(hash('sha256', $database . '|' . $_DB_table_prefix), 0, 32);
+    $result = DB_query("SELECT GET_LOCK('$lock', 5) AS acquired", 1);
+    $row = $result ? DB_fetchArray($result, false) : false;
+    if (!$row || (int) $row['acquired'] !== 1) {
+        return false;
+    }
+    try {
+        $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'");
+        if ($version === '0.2.0') {
+            return true;
+        }
+        if ($version !== '0.1.0' || !plugin_compatible_with_this_version_gift('gift')) {
+            return false;
+        }
+        $queries = array(gift_return_sql(true));
+        $touch = DB_escapeString($_TABLES['gift_touch']);
+        $check = DB_query("SELECT COUNT(*) AS found_column FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='$touch' AND COLUMN_NAME='campaign_id'", 1);
+        $column = $check ? DB_fetchArray($check, false) : false;
+        if (!$column) {
+            return false;
+        }
+        if ((int) $column['found_column'] === 0) {
+            $queries[] = "ALTER TABLE {$_TABLES['gift_touch']} ADD campaign_id INT UNSIGNED NOT NULL DEFAULT 0";
+        }
+        foreach ($queries as $query) {
+            if (!DB_query($query, 1)) {
+                return false;
+            }
+        }
+        if (!plugin_load_configuration_gift('gift')) {
+            return false;
+        }
+        if (!DB_query("INSERT INTO {$_TABLES['features']} (ft_name, ft_descr)
+                SELECT 'config.gift.tab_main', 'Configure Gift' FROM DUAL
+                WHERE NOT EXISTS (SELECT 1 FROM {$_TABLES['features']} WHERE ft_name = 'config.gift.tab_main')", 1)
+            || !DB_query("INSERT INTO {$_TABLES['access']} (acc_ft_id, acc_grp_id)
+                SELECT f.ft_id, g.grp_id FROM {$_TABLES['features']} f
+                JOIN {$_TABLES['groups']} g ON g.grp_name='Gift Admin'
+                WHERE f.ft_name='config.gift.tab_main'
+                AND NOT EXISTS (SELECT 1 FROM {$_TABLES['access']} a WHERE a.acc_ft_id=f.ft_id AND a.acc_grp_id=g.grp_id)", 1)) {
+            return false;
+        }
+        require_once __DIR__ . '/runtime.php';
+        require_once __DIR__ . '/sql/statistics.php';
+        if (!gift_stats_migrate()) {
+            return false;
+        }
+        return (bool) DB_query("UPDATE {$_TABLES['plugins']} SET pi_version='0.2.0'
+            WHERE pi_name='gift' AND pi_version='0.1.0'", 1);
+    } finally {
+        DB_query("SELECT RELEASE_LOCK('$lock')", 1);
+    }
+}

@@ -1,3 +1,6 @@
+# Gift 0.2.0 | .github/workflows/check.yml
+# Development checks only; no release or deployment.
+# Copyright attribution and distribution licence are not declared in this repository.
 name: Development checks
 on:
   push:
@@ -13,12 +16,17 @@ jobs:
         php: ['5.6', '8.1', '8.4']
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
+          extensions: ctype, json, tokenizer
           coverage: none
       - run: find . -not -path "./.git/*" \( -name "*.php" -o -name "*.inc" \) -print0 | xargs -0 -n1 php -l
       - run: php tests/domain.php
+      - run: php tests/auth.php
+      - run: php tests/metadata.php
       - if: matrix.php == '8.4'
         run: sh tools/build-zip.sh
       - if: matrix.php == '8.4'

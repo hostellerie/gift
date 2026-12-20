@@ -1,6 +1,20 @@
 <?php
-/** Gift campaign rules regression tests; no Geeklog runtime is needed. */
+/**
+ * Gift 0.2.0 | tests/domain.php
+ * Campaign rule regression tests, without the Geeklog runtime.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ *
+ * @package Gift
+ */
 require dirname(__DIR__) . '/domain.php';
+/**
+ * Compare a result with an expected fixture and fail on a mismatch.
+ *
+ * @param string $label Test name.
+ * @param mixed $want Expected result.
+ * @param mixed $got Actual result.
+ * @return void
+ */
 function gift_expect($label, $want, $got)
 {
     if ($want !== $got) {

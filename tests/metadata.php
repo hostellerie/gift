@@ -1,0 +1,78 @@
+<?php
+/**
+ * Gift 0.2.0 | tests/metadata.php
+ * Check source headers, function PHPDoc and the parity of Gift locales.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ *
+ * @package Gift
+ */
+$root = dirname(__DIR__);
+$manifest = json_decode(file_get_contents($root . '/plugin.json'), true);
+$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+$checked = 0;
+$functions = 0;
+$errors = array();
+foreach ($iterator as $file) {
+    $relative = substr($file->getPathname(), strlen($root) + 1);
+    if (!preg_match('~\A(?:admin/|public_html/|language/|sql/|tests/)?[^/]+\.(?:php|inc)\z~D', $relative)) {
+        continue;
+    }
+    $contents = file_get_contents($file->getPathname());
+    if (!preg_match('~\A<\?php\s*/\*\*(.*?)\*/~s', $contents, $header)
+        || strpos($header[1], 'Gift') === false || strpos($header[1], $manifest['version']) === false
+        || strpos($header[1], $relative) === false) {
+        $errors[] = $relative . ': missing versioned file header';
+    }
+    ++$checked;
+    $tokens = token_get_all($contents);
+    $length = count($tokens);
+    for ($i = 0; $i < $length; ++$i) {
+        if (!is_array($tokens[$i]) || $tokens[$i][0] !== T_FUNCTION) {
+            continue;
+        }
+        $next = $i + 1;
+        while ($next < $length && is_array($tokens[$next]) && $tokens[$next][0] === T_WHITESPACE) {
+            ++$next;
+        }
+        if (!is_array($tokens[$next]) || $tokens[$next][0] !== T_STRING) {
+            continue; // Anonymous closures have no named API contract.
+        }
+        ++$functions;
+        $name = $tokens[$next][1];
+        $previous = $i - 1;
+        while ($previous >= 0 && is_array($tokens[$previous]) && $tokens[$previous][0] === T_WHITESPACE) {
+            --$previous;
+        }
+        $doc = $previous >= 0 && is_array($tokens[$previous]) && $tokens[$previous][0] === T_DOC_COMMENT
+            ? $tokens[$previous][1] : '';
+        if (!preg_match('/@return\s+\S+/', $doc)) {
+            $errors[] = $relative . ':' . $name . ': missing @return';
+        }
+        $depth = 0;
+        for ($j = $next + 1; $j < $length; ++$j) {
+            $token = $tokens[$j];
+            if ($token === '(') {
+                ++$depth;
+            } elseif ($token === ')' && --$depth === 0) {
+                break;
+            } elseif (is_array($token) && $token[0] === T_VARIABLE && $depth === 1
+                && !preg_match('/@param\s+\S+\s+&?' . preg_quote($token[1], '/') . '\b/', $doc)) {
+                $errors[] = $relative . ':' . $name . ': missing @param ' . $token[1];
+            }
+        }
+    }
+}
+$en = require $root . '/language/en.php';
+$fr = require $root . '/language/fr.php';
+$enKeys = array_keys($en);
+$frKeys = array_keys($fr);
+sort($enKeys);
+sort($frKeys);
+if ($enKeys !== $frKeys || array_filter($en, 'strlen') !== $en || array_filter($fr, 'strlen') !== $fr) {
+    $errors[] = 'Gift locale keys differ or translations are empty.';
+}
+if ($errors) {
+    fwrite(STDERR, implode(PHP_EOL, $errors) . PHP_EOL);
+    exit(1);
+}
+echo "Gift source audit passed: $checked files, $functions named functions, " . count($enKeys) . " locale keys.\n";

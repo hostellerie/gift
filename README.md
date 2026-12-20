@@ -12,71 +12,106 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 2. Upload the ZIP from **Admin → Plugins**. The file must be recognized as
    `application/zip` by Geeklog's uploader. Open **Admin → Gift** as a Root
    administrator or a member of **Gift Admin**.
-3. Create the private directory shown below the campaign description using
-   operating-system permissions that allow Geeklog to read the files. It must
-   be outside the web root (and must not be served by an alias). Copy files
-   into it yourself; this developer version does not upload files on your behalf.
-   Use ordinary filenames starting with a letter or digit, with no directories.
-   Do not use symlinks or place personal or confidential files in this folder.
-4. Create a campaign, preview it, set its opening and closing times, and choose
+3. Ensure the Geeklog data directory is writable by PHP and is not accessible
+   on the web (including via web server aliases). Gift creates its own private
+   directory; any operator-deposited files must have ordinary basenames
+   and no symlinks. Only share resources intended for active site members.
+4. In Gift's Files section, upload a private resource or remove an unused one.
+   Uploading requires Gift admin rights, never replaces an existing file, and
+   respects both the PHP upload limit and Gift’s 20 MiB cap. In-use files
+   cannot be deleted; change their campaign allocation first.
+5. Create a campaign, preview it, set its opening and closing times, and choose
    it as the default if it should appear at `/gift/`. Times use the site's zone.
    A start is inclusive and an end is exclusive. Drafts and scheduled offers
    do not expose their files. Re-enable or reschedule only intentionally.
-5. Create a publication before posting and copy its URL. Add the original
+6. Create a publication before posting and copy its URL. Add the original
    publication's text, URL, and date as they become available. References are
    permanent attribution labels, not secrets. Numbers can skip within a prefix.
    An expired link can show the current gift, never the expired file. An unknown
    or disabled label never credits an existing publication.
-6. A visitor uses Geeklog's sign-in or registration, then opens the gift page
-   or the original publication link again to retrieve the gift. In particular,
-   Geeklog confirmation links may return the visitor to the site's homepage.
-   Anonymous users and accounts not yet active cannot retrieve private files.
+7. Gift returns the visitor to the originating gift after native signup and
+   first eligible login. A pending visitor sees an activation/sign-in reminder;
+   after approval, opening the verification flow or signing in can resume the
+   original publication even in another browser. Approval alone does not
+   open a browser or authenticate the visitor. Anonymous and non-active
+   accounts cannot retrieve private files.
 
 ### URL configuration
 
-`/gift/` is the permanent page. `/gift/index.php?r=fbp1` works without a
-rewrite. To use `/gift/fbp1`, configure your server to send that single segment
-to `/gift/index.php`, retaining the request path or passing the segment as
-`r`. The qualification and file checks are identical in both modes. Do not
-route numeric campaign IDs or expose the private directory.
+`/gift/` is the permanent page. The portable `/gift/index.php?r=fbp1`
+route works without rewriting. To use `/gift/fbp1`, configure the web
+server, then turn on **Use short links** in **Gift → Configuration**.
+Gift still displays a portable fallback in the admin. Example Apache rewrite
+in the site URL root (or adjust for your site's subdirectory):
+
+```apache
+RewriteRule ^gift/([a-z]+[0-9]+)$ gift/index.php [END,QSA]
+```
+
+For Nginx, use an internal rewrite to the Gift index (no 301/302), preserving
+the original request URI, before running your existing PHP location. In
+either case confirm both routes on your site before sharing short URLs. Only
+known, supported prefixes are accepted; the reference never grants access.
+The archive never installs a rewrite into Core files.
 
 ### Measurement
 
-Measurement is **off by default**; only turn it on once appropriate site privacy
-and consent controls are in place. Gift honors GPC and DNT, filters recognizable
-robots and prefetch, and does not fingerprint visitors or store their IPs or
-emails. Geeklog and the web server may keep their own independent logs.
-Report visits as eligible landing requests, not people. No conversion rate is
-shown because arrival requests and delayed registrations can fall in different
-periods. Date filters use the site's time zone.
+Measurement is **off by default**. Enable it only with appropriate site
+privacy/consent controls. Gift honors GPC and DNT and excludes recognizable
+robots and prefetch; visibility is measured as eligible landing requests,
+not people. It uses no fingerprinting and stores no email or IP in its
+measurement tables. Core and web servers may log independently.
 
-An expiring first-party token captures the last eligible tracked source before
-successful native registration. An untracked visit does not overwrite a
-previous eligible reference. Pending accounts are not conversions. The original
-publication receives credit on first active native login or an authorized
-retrieval by that account within 30 days of registration, even in a different
-browser. Publication credit means the link used, not necessarily the platform
-where it was found. Retrieval means an authorized request for a readable file,
-not that somebody completed or opened the download. The first per member and
-campaign is unique within retention. The actual gift served is recorded
-separately. No gift is ever returned based on a tracking token.
+The dashboard groups retained aggregate totals by campaign, publication,
+channel or all sources, with date filtering in the site's timezone. It shows
+landing requests, registrations, observed activations, first observed active
+native logins, unique member/campaign retrievals and repeat requests. Day
+counts use each event's date. Activation and first-login rates both use the
+period's registration cohort as the denominator; a zero denominator means
+no rate, and recent cohorts may still be incomplete. Gift records Core's
+active status (it does not independently prove email receipt), separately
+from native login. Administrative approvals without a Core plugin callback
+are reconciled by the native scheduler or an authorized Gift dashboard view, so their date is the observation
+date. Retrieving a resource does not fabricate a login.
 
-Gift retains pseudonymous attribution and retrieval rows for 30–365 days (90
-by default). Browser tokens expire after 30 days. Native scheduled maintenance
-and the Gift admin screen remove expired rows. Long-disabled instances do not
-run that maintenance until reactivated. Native account deletion removes its
-linked rows when Gift is active. Disabling measurement stops new measurement;
-uninstall removes the owned database tables and permissions, not the private
-files. Back up the database and files before an upgrade or uninstall.
+Gift attributes an eligible native signup to the last measured publication
+touch, within 30 days, with the actual offered campaign recorded separately.
+For delivery, a repeat is an authorized request after the member/campaign
+pair was already counted within the individual retention window. Gift counts
+the server's authorized request for a readable file, not completion or use.
+Within retention the pair is counted once even under concurrent requests.
+
+Individual measurement rows expire after a configurable 30–365 days
+(default 90); browser touch tokens expire after 30 days. Public routes and
+return navigation work with measurement disabled. Account deletion and
+individual purge do not remove anonymous daily aggregates. Uninstall removes
+Gift configuration, permissions and data tables, including aggregates, but
+preserves private files. Back up database and files before upgrading.
 
 ### Compatibility and development status
 
-The first developer version targets MySQL/MariaDB. PostgreSQL, external gifts,
-direct file uploads, CSV export and automatic release publishing are not
-part of this developer build. A future schema version must supply an explicit
-migration; 0.1.0 rejects unknown upgrade paths. Progress toward
-a release is tracked in [ROADMAP.md](ROADMAP.md). No development ZIP is a stable
-release.
+Gift 0.2.0 targets the Geeklog MySQL/MariaDB driver (InnoDB). PostgreSQL
+cannot be selected: the current schema/migration and atomic upserts are
+MySQL-specific. Configuration follows each site's installed schema version;
+shared-package sites must each run the native upgrade. Table names use the
+site prefix, and private directories/cookies are isolated by site identity.
+A site URL change can change the private directory identifier; plan a backed-up
+resource move rather than sharing a directory across different sites.
+Multi-site infrastructure sharing a single database and common PHP files
+still needs a full acceptance test. Application support for PHP 5.6.40 and
+Geeklog 2.2.2 is governed by the real-platform checks in [ROADMAP.md](ROADMAP.md).
+
+Gift migrates retained 0.1 measurements on the native update, once. Legacy
+activation observations are preserved, but no first-login events or
+activation event dates can be reconstructed; the original campaign at
+signup was not recorded in 0.1. Legacy repeats are dated to their surviving
+first-retrieval record because their actual dates were not stored. The
+transfer cannot recover data purged before upgrading. The installed version
+is written only after successful initialization.
+
+Distribution licensing and copyright attribution are not declared in the
+repository; do not infer them from another Geeklog plugin. No developer ZIP
+is a stable release or an authorization to deploy.
 
 ## Démarrage rapide
 

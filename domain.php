@@ -1,11 +1,18 @@
 <?php
 /**
- * Gift campaign rules, independent of Geeklog and the database.
+ * Gift 0.2.0 | domain.php
+ * Campaign rules independent of Geeklog and the database.
+ * Copyright attribution and distribution licence are not declared in this repository.
  *
  * @package Gift
  */
 
-/** Return the publication label, an empty direct route, or null for malformed input. */
+/**
+ * Return the publication label, an empty direct route, or null for malformed input.
+ *
+ * @param mixed $value Untrusted path segment or query parameter.
+ * @return string|null
+ */
 function gift_parse_reference($value)
 {
     if (!is_string($value)) {
@@ -18,7 +25,13 @@ function gift_parse_reference($value)
         ? $value : null;
 }
 
-/** Resolve the supported publication prefix for a channel/format pair. */
+/**
+ * Resolve the supported publication prefix for a channel/format pair.
+ *
+ * @param string $channel Curated publication channel.
+ * @param string $format Publication format for that channel.
+ * @return string|null
+ */
 function gift_publication_prefix($channel, $format)
 {
     $prefixes = array(
@@ -30,7 +43,13 @@ function gift_publication_prefix($channel, $format)
     return isset($prefixes[$key]) ? $prefixes[$key] : null;
 }
 
-/** Parse a site-local HTML datetime value; reject invalid and DST-ambiguous times. */
+/**
+ * Parse a site-local HTML datetime value; reject invalid and DST-ambiguous times.
+ *
+ * @param mixed $value Exact local date/time, without a timezone suffix.
+ * @param DateTimeZone $zone Configured site timezone.
+ * @return int|null
+ */
 function gift_local_timestamp($value, DateTimeZone $zone)
 {
     if (!is_string($value)) {
@@ -59,7 +78,13 @@ function gift_local_timestamp($value, DateTimeZone $zone)
     return $time;
 }
 
-/** Resolve effective state using inclusive opening and exclusive closing. */
+/**
+ * Resolve effective state using inclusive opening and exclusive closing.
+ *
+ * @param array $campaign Stored campaign with state, start and end fields.
+ * @param int $now Unix timestamp at which to evaluate the offer.
+ * @return string
+ */
 function gift_campaign_state(array $campaign, $now)
 {
     $state = $campaign['state'];
@@ -75,7 +100,15 @@ function gift_campaign_state(array $campaign, $now)
     return 'active';
 }
 
-/** Choose the deliverable campaign while preserving an eligible original source. */
+/**
+ * Choose the deliverable campaign while preserving an eligible original source.
+ *
+ * @param array|null $publication Original publication, if found.
+ * @param array|null $associated Campaign assigned to that publication.
+ * @param array|null $default Site default campaign.
+ * @param int $now Unix timestamp for campaign eligibility.
+ * @return array
+ */
 function gift_select_offer($publication, $associated, $default, $now)
 {
     $offer = array('campaign' => null, 'source' => null);
@@ -94,7 +127,14 @@ function gift_select_offer($publication, $associated, $default, $now)
     return $offer;
 }
 
-/** Resolve an ordinary filename only inside a configured directory outside the web root. */
+/**
+ * Resolve an ordinary filename only inside a configured directory outside the web root.
+ *
+ * @param string $directory The per-site private Gift directory.
+ * @param string $public The canonical web root to exclude.
+ * @param mixed $name Untrusted resource basename.
+ * @return string|null
+ */
 function gift_private_file($directory, $public, $name)
 {
     if (!is_string($name) || !preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,149}\z/D', $name)) {

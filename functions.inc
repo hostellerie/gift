@@ -1,10 +1,17 @@
 <?php
-/** Native Geeklog lifecycle hooks for Gift. @package Gift */
+/**
+ * Gift 0.2.0 | functions.inc
+ * Native Geeklog callbacks and per-installation table registration.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ *
+ * @package Gift
+ */
 
 if (!defined('VERSION')) {
     die('Geeklog bootstrap required');
 }
 require_once __DIR__ . '/autoinstall.php';
+require_once __DIR__ . '/config_language.php';
 
 global $_TABLES, $_DB_table_prefix;
 foreach (plugin_autoinstall_gift('gift')['tables'] as $gift_table) {
@@ -12,21 +19,33 @@ foreach (plugin_autoinstall_gift('gift')['tables'] as $gift_table) {
 }
 unset($gift_table);
 
-/** Return the package version for the native plugin editor. */
+/**
+ * Return the package version for the native plugin editor.
+ *
+ * @return string Current Gift code version.
+ */
 function plugin_chkVersion_gift()
 {
     $metadata = plugin_autoinstall_gift('gift');
     return $metadata['info']['pi_version'];
 }
 
-/** Report nothing to migrate for a matching version; reject unknown schema paths. */
+/**
+ * Upgrade only the selected installation, never sibling sites on shared code.
+ *
+ * @return bool Whether the installation is now on the current schema.
+ */
 function plugin_upgrade_gift()
 {
-    global $_TABLES;
-    return DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'") === plugin_chkVersion_gift();
+    require_once __DIR__ . '/upgrade.php';
+    return gift_upgrade_020();
 }
 
-/** Let Geeklog remove the owned schema and ACL; site-managed resource files remain. */
+/**
+ * Give Geeklog its native schema and permissions uninstall list.
+ *
+ * @return array Owned items; private resource files are deliberately preserved.
+ */
 function plugin_autouninstall_gift()
 {
     $metadata = plugin_autoinstall_gift('gift');
@@ -34,7 +53,11 @@ function plugin_autouninstall_gift()
         'features' => array_keys($metadata['features']), 'php_blocks' => array(), 'vars' => array());
 }
 
-/** Add the campaign editor to the native Admin menu for authorized users. */
+/**
+ * Add the campaign editor to the native Admin menu only for authorized users.
+ *
+ * @return array Native menu descriptor, or an empty array if not permitted.
+ */
 function plugin_getadminoption_gift()
 {
     global $_CONF;
@@ -43,30 +66,93 @@ function plugin_getadminoption_gift()
         : array();
 }
 
-/** Capture the eligible source at native account creation, before confirmation. */
+/**
+ * Capture an eligible anonymous signup and its delivery return state.
+ *
+ * @param int $uid Geeklog UID allocated by the native signup.
+ * @return void
+ */
 function plugin_user_create_gift($uid)
 {
     require_once __DIR__ . '/runtime.php';
-    gift_capture_registration((int) $uid);
+    if (gift_enabled()) {
+        require_once __DIR__ . '/auth.php';
+        gift_capture_registration((int) $uid);
+        gift_auth_capture_registration((int) $uid);
+    }
 }
 
-/** Finalize pending registration only on an active native account's authenticated login. */
-function plugin_user_login_gift($uid)
+/**
+ * Observe a native account transition without implying a first sign-in.
+ *
+ * @param int $uid Updated Geeklog account UID.
+ * @return void
+ */
+function plugin_user_changed_gift($uid)
 {
     require_once __DIR__ . '/runtime.php';
     gift_confirm_registration((int) $uid);
 }
 
-/** Remove directly linked measurement records when Geeklog removes an account. */
+/**
+ * Observe activation and first active native login, then resume the gift flow.
+ *
+ * @param int $uid Authenticated Geeklog account UID.
+ * @return void
+ */
+function plugin_user_login_gift($uid)
+{
+    require_once __DIR__ . '/runtime.php';
+    if (gift_enabled()) {
+        require_once __DIR__ . '/auth.php';
+        $uid = (int) $uid;
+        gift_record_first_login($uid);
+        gift_auth_mark_login($uid);
+    }
+}
+
+/**
+ * Resume a Gift-initiated browser flow only on the allowed Core landing routes.
+ *
+ * @return string No header markup; the continuation may issue a local redirect.
+ */
+function plugin_getheadercode_gift()
+{
+    require_once __DIR__ . '/runtime.php';
+    if (gift_enabled()) {
+        require_once __DIR__ . '/auth.php';
+        gift_auth_handle_landing();
+    }
+    return '';
+}
+
+/**
+ * Remove account-linked data but retain non-identifying statistical totals.
+ *
+ * @param int $uid UID Geeklog is deleting.
+ * @return void
+ */
 function plugin_user_delete_gift($uid)
 {
     global $_TABLES;
+    require_once __DIR__ . '/runtime.php';
     $uid = (int) $uid;
+    if ($uid <= 1) {
+        return;
+    }
     DB_query("DELETE FROM {$_TABLES['gift_acquisition']} WHERE uid = $uid", 1);
     DB_query("DELETE FROM {$_TABLES['gift_retrieval']} WHERE uid = $uid", 1);
+    if (gift_enabled()) {
+        DB_query("DELETE FROM {$_TABLES['gift_return']} WHERE uid = $uid", 1);
+        gift_stats_forget($uid);
+    }
 }
 
-/** Apply retention through the native scheduled callback, without a new daemon. */
+/**
+ * Apply retention and observe newly active signups on the native cron schedule.
+ *
+ * @return void
+ */
 function plugin_runScheduledTask_gift()
 {
     require_once __DIR__ . '/runtime.php';

@@ -1,5 +1,13 @@
 <?php
-/** Permanent public Gift landing page and member-only download controller. @package Gift */
+/**
+ * Gift for Geeklog 0.2.0
+ * public_html/index.php (installed as public_html/gift/index.php)
+ *
+ * Public landing and member-only delivery controller; uses native Geeklog accounts.
+ * Project author and distribution license are not declared in the source repository.
+ *
+ * @package Gift
+ */
 require_once dirname(__DIR__) . '/lib-common.php';
 
 if (!isset($_PLUGINS) || !in_array('gift', $_PLUGINS, true)) {
@@ -7,20 +15,11 @@ if (!isset($_PLUGINS) || !in_array('gift', $_PLUGINS, true)) {
     exit;
 }
 require_once $_CONF['path'] . 'plugins/gift/runtime.php';
+require_once $_CONF['path'] . 'plugins/gift/auth.php';
 header('Cache-Control: private, no-store');
 header('X-Robots-Tag: noindex');
 $strings = gift_strings();
-$input = isset($_GET['r']) ? $_GET['r'] : '';
-if (isset($_SERVER['PATH_INFO'])) {
-    $input = substr($_SERVER['PATH_INFO'], 1);
-} elseif (!isset($_GET['r']) && isset($_SERVER['REQUEST_URI'])) {
-    $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    $base = parse_url($_CONF['site_url'] . '/gift/', PHP_URL_PATH);
-    if (is_string($path) && strpos($path, $base) === 0 && $path !== $base . 'index.php') {
-        $input = substr($path, strlen($base));
-    }
-}
-$reference = gift_parse_reference($input);
+$reference = gift_request_reference($_SERVER, $_GET);
 if ($reference === null) {
     http_response_code(404);
     echo COM_createHTMLDocument('<p>' . gift_h($strings['not_found']) . '</p>');
@@ -36,8 +35,7 @@ $campaign = $offer['campaign'];
 $uid = gift_active_member();
 $files = $campaign ? json_decode($campaign['resources'], true) : null;
 $files = is_array($files) ? $files : array();
-$root = $_CONF['site_url'] . '/gift/';
-$target = $root . ($reference === '' ? '' : 'index.php?r=' . rawurlencode($reference));
+$target = gift_url($reference);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$uid || !SEC_checkToken()) {
@@ -69,14 +67,29 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD
     http_response_code(405);
     exit;
 }
+$navigation = '';
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    gift_record_landing($options, $offer, $now, COM_isAnonUser());
+    if (!$uid && COM_isAnonUser() && $campaign && isset($_GET['start']) && is_string($_GET['start'])) {
+        gift_auth_begin($_GET['start'], $reference);
+    }
+    $state = gift_auth_state();
+    if ($uid && $reference === '' && $state && $state['stage'] === 'ready' && $state['reference'] !== '') {
+        COM_redirect(gift_url($state['reference']));
+    }
+    $navigation = gift_auth_consume($reference, $uid);
+    if ($navigation === '') {
+        gift_record_landing($options, $offer, $now, COM_isAnonUser());
+    }
 }
 if (!$campaign) {
     echo COM_createHTMLDocument('<p>' . gift_h($strings['unavailable']) . '</p>', array('pagetitle' => 'Gift'));
     exit;
 }
 $body = '<section><h1>' . gift_h($campaign['title']) . '</h1>';
+$continuation = strpos($target, '?') === false ? '?' : '&';
+if ($navigation === 'pending') {
+    $body .= '<p role="status">' . gift_h($strings['return_pending']) . '</p>';
+}
 if ($campaign['image_url'] !== '') {
     $body .= '<img alt="" style="max-width:100%;height:auto" src="' . gift_h($campaign['image_url']) . '">';
 }
@@ -84,10 +97,10 @@ $body .= '<p>' . nl2br(gift_h($campaign['description'])) . '</p>';
 if (!$uid) {
     $body .= '<p>' . gift_h($strings['member']) . '</p>';
     if (COM_isAnonUser() && empty($_CONF['disable_new_user_registration'])) {
-        $body .= '<p><a href="' . gift_h($_CONF['site_url'] . '/users.php?mode=new') . '">' . gift_h($strings['register']) . '</a></p>';
+        $body .= '<p><a href="' . gift_h($target . $continuation . 'start=signup') . '">' . gift_h($strings['register']) . '</a></p>';
     }
     if (COM_isAnonUser()) {
-        $body .= '<p><a href="' . gift_h($_CONF['site_url'] . '/users.php') . '">' . gift_h($strings['signin']) . '</a></p>';
+        $body .= '<p><a href="' . gift_h($target . $continuation . 'start=login') . '">' . gift_h($strings['signin']) . '</a></p>';
     }
 } else {
     $token = SEC_createToken();

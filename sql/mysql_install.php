@@ -1,5 +1,11 @@
 <?php
-/** MySQL/MariaDB install schema; owned exclusively by Gift. @package Gift */
+/**
+ * Gift 0.2.0 | sql/mysql_install.php
+ * Fresh MySQL/MariaDB schema for campaigns, publications and operational data.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ *
+ * @package Gift
+ */
 $_SQL[] = "CREATE TABLE {$_TABLES['gift_campaign']} (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(180) NOT NULL,
@@ -53,6 +59,12 @@ $_SQL[] = "CREATE TABLE {$_TABLES['gift_retrieval']} (
 $_SQL[] = "CREATE TABLE {$_TABLES['gift_touch']} (
     token_hash CHAR(64) NOT NULL PRIMARY KEY,
     source_id BIGINT UNSIGNED NOT NULL,
+    campaign_id INT UNSIGNED NOT NULL DEFAULT 0,
     expires_at BIGINT NOT NULL,
     KEY gift_touch_expiry (expires_at)
 ) ENGINE=InnoDB";
+
+require_once dirname(__DIR__) . '/upgrade.php';
+require_once __DIR__ . '/statistics.php';
+$_SQL[] = gift_return_sql(false);
+$_SQL = array_merge($_SQL, gift_stats_install_sql());

@@ -1,0 +1,197 @@
+<?php
+/**
+ * Gift 0.2.0 | admin/view.php
+ *
+ * Render the admin controller's prepared campaigns, file library and reports.
+ * Copyright attribution and distribution licence are not declared in this repository.
+ *
+ * @package Gift
+ */
+if (!defined('VERSION') || !isset($token, $campaignForm)) {
+    exit;
+}
+?>
+<h1>Gift</h1>
+<nav aria-label="<?= gift_h($t['navigation']) ?>">
+    <a href="#campaign"><?= gift_h($t['campaigns']) ?></a> |
+    <a href="#publication"><?= gift_h($t['publications']) ?></a> |
+    <a href="#files"><?= gift_h($t['files']) ?></a> |
+    <a href="#reports"><?= gift_h($t['reports']) ?></a> |
+    <a href="#settings"><?= gift_h($t['settings']) ?></a> |
+    <a href="<?= gift_h($root) ?>"><?= gift_h($t['public_page']) ?></a>
+</nav>
+<?php if ($message !== ''): ?>
+<p role="<?= $_SERVER['REQUEST_METHOD'] === 'POST' ? 'alert' : 'status' ?>"><?= gift_h($message) ?></p>
+<?php endif; ?>
+
+<section aria-labelledby="campaign">
+<h2 id="campaign"><?= gift_h($t['campaigns']) ?></h2>
+<p><a href="<?= gift_h($admin . '#campaign') ?>"><?= gift_h($t['new_campaign']) ?></a></p>
+<ul>
+<?php foreach ($campaigns as $row): ?>
+    <li>
+        <?= gift_h($row['title']) ?> (<?= gift_h($t[gift_campaign_state($row, time())]) ?>)
+        <a href="<?= gift_h('?campaign=' . $row['id'] . '#campaign') ?>"><?= gift_h($t['edit']) ?></a> |
+        <a href="<?= gift_h('?preview=' . $row['id'] . '#campaign') ?>"><?= gift_h($t['preview']) ?></a>
+    </li>
+<?php endforeach; ?>
+</ul>
+<?php if ($preview): ?>
+<section>
+    <h3><?= gift_h($t['preview'] . ': ' . $preview['title']) ?></h3>
+    <?php if ($preview['image_url'] !== ''): ?>
+    <img alt="" style="max-width:100%;height:auto" src="<?= gift_h($preview['image_url']) ?>">
+    <?php endif; ?>
+    <p><?= nl2br(gift_h($preview['description'])) ?></p>
+</section>
+<?php endif; ?>
+<?php $formErrors = $op === 'campaign' ? $errors : array(); ?>
+<form method="post" action="<?= gift_h($admin) ?>">
+    <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
+    <input type="hidden" name="op" value="campaign">
+    <input type="hidden" name="id" value="<?= gift_h($campaignForm['id']) ?>">
+    <?= gift_admin_field($t['title'], 'title', $campaignForm['title'], 'text', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_field($t['description'], 'description', $campaignForm['description'], 'textarea', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_field($t['resources'], 'resources', $campaignForm['resources'], 'textarea', $formErrors, $t['invalid_value']) ?>
+    <p><a href="#files"><?= gift_h($t['files']) ?></a></p>
+    <?= gift_admin_field($t['image'], 'image_url', $campaignForm['image_url'], 'url', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_field($t['start'], 'starts', $campaignForm['starts'], 'datetime-local', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_field($t['end'], 'ends', $campaignForm['ends'], 'datetime-local', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_select($t['state'], 'state', $stateChoices, $campaignForm['state'], $formErrors, $t['invalid_value']) ?>
+    <p><button type="submit"><?= gift_h($t['save']) ?></button></p>
+</form>
+</section>
+
+<section aria-labelledby="publication">
+<h2 id="publication"><?= gift_h($t['publications']) ?></h2>
+<p><a href="<?= gift_h($admin . '#publication') ?>"><?= gift_h($t['new_publication']) ?></a></p>
+<p><?= gift_h(!empty($options['pretty_links']) ? $t['pretty_on'] : $t['pretty_off']) ?></p>
+<ul>
+<?php foreach ($publications as $row): ?>
+    <?php $label = $labels[$row['id']]; ?>
+    <li>
+        <a href="<?= gift_h(gift_url($label)) ?>"><?= gift_h($label) ?></a>
+        <code><?= gift_h(gift_url($label)) ?></code>
+        <?php if (!empty($options['pretty_links'])): ?>
+        <a href="<?= gift_h(gift_url($label, true)) ?>"><?= gift_h($t['portable_link']) ?></a>
+        <?php endif; ?>
+        |
+        <a href="<?= gift_h('?publication=' . $row['id'] . '#publication') ?>"><?= gift_h($t['edit']) ?></a>
+    </li>
+<?php endforeach; ?>
+</ul>
+<?php $formErrors = $op === 'publication' ? $errors : array(); ?>
+<form method="post" action="<?= gift_h($admin) ?>">
+    <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
+    <input type="hidden" name="op" value="publication">
+    <input type="hidden" name="id" value="<?= gift_h($publicationForm['id']) ?>">
+    <?php if ((int) $publicationForm['id'] === 0): ?>
+    <?= gift_admin_select($t['campaigns'], 'campaign', $choices, $publicationForm['campaign'], $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_select($t['source'], 'channel', $sourceChoices, $publicationForm['channel'], $formErrors, $t['invalid_value']) ?>
+    <?php endif; ?>
+    <?= gift_admin_field($t['text'], 'copy', $publicationForm['copy'], 'textarea', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_field($t['url'], 'original_url', $publicationForm['original_url'], 'url', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_field($t['date'], 'published_at', $publicationForm['published_at'], 'datetime-local', $formErrors, $t['invalid_value']) ?>
+    <p><label><input type="checkbox" name="enabled" value="1"<?= $publicationForm['enabled'] ? ' checked' : '' ?>> <?= gift_h($t['enabled']) ?></label></p>
+    <p><button type="submit"><?= gift_h($t['save']) ?></button></p>
+</form>
+</section>
+
+<section aria-labelledby="files">
+<h2 id="files"><?= gift_h($t['files']) ?></h2>
+<p><?= gift_h($t['file_help']) ?></p>
+<form method="post" enctype="multipart/form-data" action="<?= gift_h($admin) ?>">
+    <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
+    <input type="hidden" name="op" value="upload">
+    <p><label><?= gift_h($t['file_pick']) ?> <input type="file" name="resource" required></label></p>
+    <p><button type="submit"><?= gift_h($t['upload']) ?></button></p>
+</form>
+<ul>
+<?php foreach ($files as $name => $size): ?>
+    <li>
+        <code><?= gift_h($name) ?></code>
+        <?php if ($size !== null): ?>
+        (<?= gift_h(sprintf($t['file_size'], $size)) ?>)
+        <?php endif; ?>
+        <?php if ($references === null || isset($references[$name])): ?>
+        <span><?= gift_h($t['file_in_use']) ?></span>
+        <?php else: ?>
+        <form method="post" action="<?= gift_h($admin) ?>">
+            <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
+            <input type="hidden" name="op" value="delete_file">
+            <input type="hidden" name="resource" value="<?= gift_h($name) ?>">
+            <label><input type="checkbox" name="confirm_delete" value="1" required> <?= gift_h($t['confirm_file_delete']) ?></label>
+            <button type="submit"><?= gift_h(sprintf($t['delete_file'], $name)) ?></button>
+        </form>
+        <?php endif; ?>
+    </li>
+<?php endforeach; ?>
+</ul>
+</section>
+
+<section aria-labelledby="settings">
+<h2 id="settings"><?= gift_h($t['settings']) ?></h2>
+<?php $formErrors = $op === 'settings' ? $errors : array(); ?>
+<form method="post" action="<?= gift_h($admin) ?>">
+    <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
+    <input type="hidden" name="op" value="settings">
+    <?= gift_admin_select($t['current'], 'current', $choices, $current, $formErrors, $t['invalid_value']) ?>
+    <p><button type="submit"><?= gift_h($t['save']) ?></button></p>
+</form>
+<form method="post" action="<?= gift_h($configuration) ?>">
+    <input type="hidden" name="conf_group" value="gift">
+    <p><button type="submit"><?= gift_h($t['native_configuration']) ?></button></p>
+</form>
+</section>
+
+<section aria-labelledby="reports">
+<h2 id="reports"><?= gift_h($t['reports']) ?></h2>
+<form method="get" action="<?= gift_h($admin . '#reports') ?>">
+    <?= gift_admin_field($t['start'], 'from', $periodInput['from'], 'date', $reportErrors, $t['invalid_value']) ?>
+    <?= gift_admin_field($t['end'], 'to', $periodInput['to'], 'date', $reportErrors, $t['invalid_value']) ?>
+    <?= gift_admin_select($t['report_group'], 'group', $reportGroups, $periodInput['group'], $reportErrors, $t['invalid_value']) ?>
+    <p><button type="submit"><?= gift_h($t['filter']) ?></button></p>
+</form>
+<p><?= gift_h($t['report_method']) ?></p>
+<?php if (!$reportErrors): ?>
+    <?php if (!is_array($report)): ?>
+    <p><?= gift_h($t['database_unavailable']) ?></p>
+    <?php else: ?>
+    <?php $metrics = array('landings' => 'visits', 'registrations' => 'registrations', 'confirmed' => 'confirmed',
+        'first_logins' => 'first_logins', 'unique_retrievals' => 'unique', 'repeat_retrievals' => 'repeats'); ?>
+    <div style="overflow-x:auto">
+    <table>
+        <caption><?= gift_h($reportGroups[$group] . ': ' . $from . ' – ' . $to) ?></caption>
+        <thead><tr><th scope="col"><?= gift_h($t['report_group']) ?></th>
+        <?php foreach ($metrics as $label): ?><th scope="col"><?= gift_h($t[$label]) ?></th><?php endforeach; ?>
+        <th scope="col"><?= gift_h($t['confirmation_rate']) ?></th>
+        <th scope="col"><?= gift_h($t['login_rate']) ?></th>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($report as $row): ?>
+        <?php
+        $name = $t['total'];
+        if ($group === 'campaign') {
+            $id = (int) $row['campaign_id'];
+            $name = $id > 0 && isset($choices[$id]) ? $choices[$id] : $t['direct'];
+        } elseif ($group === 'publication') {
+            $id = (int) $row['source_id'];
+            $name = isset($labels[$id]) ? $labels[$id] : $t['unknown'];
+        } elseif ($group === 'channel') {
+            $channel = $row['channel'];
+            $name = isset($t['channel_' . $channel]) ? $t['channel_' . $channel] : $t['unknown'];
+        }
+        $loginRate = $row['first_login_rate'];
+        ?>
+        <tr><th scope="row"><?= gift_h($name) ?></th>
+        <?php foreach ($metrics as $key => $label): ?><td><?= (int) $row[$key] ?></td><?php endforeach; ?>
+        <td><?= $row['confirmation_rate'] === null ? '–' : gift_h(number_format($row['confirmation_rate'], 1, $t['decimal'], '') . '%') ?></td>
+        <td><?= $loginRate === null ? '–' : gift_h(number_format($loginRate, 1, $t['decimal'], '') . '%') ?></td>
+        </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    </div>
+    <?php endif; ?>
+<?php endif; ?>
+</section>
