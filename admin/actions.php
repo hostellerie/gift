@@ -66,6 +66,43 @@ function gift_admin_query_id($field)
 }
 
 /**
+ * Read the library picker or the legacy text field without discarding malformed selections.
+ *
+ * @param array $input Submitted fields.
+ * @param array $errors Invalid field names.
+ * @return array Selected private basenames; never persist this result if errors were flagged.
+ */
+function gift_admin_campaign_resources(array $input, array &$errors)
+{
+    if (!array_key_exists('resources_mode', $input)) {
+        return array_values(array_unique(array_filter(array_map('trim',
+            preg_split('/\R/u', gift_admin_read($input, 'resources', 3000, $errors))), 'strlen')));
+    }
+    // The first blank option is submitted by the form even with nothing selected.
+    // Missing input or a scalar is not an instruction to erase existing filenames.
+    if ($input['resources_mode'] !== 'library' || !isset($input['resources'])
+        || !is_array($input['resources']) || !isset($input['resources'][0])
+        || $input['resources'][0] !== '') {
+        $errors['resources'] = true;
+        return array();
+    }
+    $submitted = $input['resources'];
+    if (array_keys($submitted) !== range(0, count($submitted) - 1) || count($submitted) > 16) {
+        $errors['resources'] = true;
+    }
+    $resources = array();
+    foreach (array_slice($submitted, 1) as $value) {
+        if (!is_string($value) || !preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,149}\z/D', $value)
+            || in_array($value, $resources, true)) {
+            $errors['resources'] = true;
+        } else {
+            $resources[] = $value;
+        }
+    }
+    return $resources;
+}
+
+/**
  * Validate and persist one campaign without partially saving invalid values.
  *
  * @param int   $id     Existing ID, or zero for a new campaign.
@@ -93,8 +130,7 @@ function gift_admin_save_campaign($id, array $input, array $states, array &$erro
     $state = gift_admin_read($input, 'state', 12, $errors);
     $begins = gift_admin_timestamp(gift_admin_read($input, 'starts', 16, $errors), 'starts', $errors, $state === 'scheduled');
     $closes = gift_admin_timestamp(gift_admin_read($input, 'ends', 16, $errors), 'ends', $errors);
-    $resources = array_values(array_unique(array_filter(array_map('trim',
-        preg_split('/\R/u', gift_admin_read($input, 'resources', 3000, $errors))), 'strlen')));
+    $resources = gift_admin_campaign_resources($input, $errors);
     if ($title === '') {
         $errors['title'] = true;
     }

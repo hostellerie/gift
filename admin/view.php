@@ -52,8 +52,27 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <input type="hidden" name="id" value="<?= gift_h($campaignForm['id']) ?>">
     <?= gift_admin_field($t['title'], 'title', $campaignForm['title'], 'text', $formErrors, $t['invalid_value']) ?>
     <?= gift_admin_field($t['description'], 'description', $campaignForm['description'], 'textarea', $formErrors, $t['invalid_value']) ?>
-    <?= gift_admin_field($t['resources'], 'resources', $campaignForm['resources'], 'textarea', $formErrors, $t['invalid_value']) ?>
-    <p><a href="#files"><?= gift_h($t['files']) ?></a></p>
+    <fieldset aria-describedby="gift-resource-hint<?= isset($formErrors['resources']) ? ' gift-resource-error' : '' ?>">
+        <legend><?= gift_h($t['library_selector']) ?></legend>
+        <p id="gift-resource-hint"><?= gift_h($t['library_selector_help']) ?></p>
+        <input type="hidden" name="resources_mode" value="library">
+        <input type="hidden" name="resources[]" value="">
+        <?php if (isset($formErrors['resources'])): ?>
+        <p id="gift-resource-error"><?= gift_h($t['invalid_value']) ?></p>
+        <?php endif; ?>
+        <?php $resourceNames = array_values(array_unique(array_merge($selectedResources, array_map('strval', array_keys($files))))); ?>
+        <?php if (!$resourceNames): ?>
+        <p><?= gift_h($t['library_selector_empty']) ?></p>
+        <?php endif; ?>
+        <?php foreach ($resourceNames as $resourceName): ?>
+        <div><label>
+            <input type="checkbox" name="resources[]" value="<?= gift_h($resourceName) ?>"<?= in_array($resourceName, $selectedResources, true) ? ' checked' : '' ?>>
+            <code><?= gift_h($resourceName) ?></code>
+            <?= isset($files[$resourceName]) || array_key_exists($resourceName, $files) ? '' : gift_h($t['library_selector_missing']) ?>
+        </label></div>
+        <?php endforeach; ?>
+        <p><a href="#files"><?= gift_h($t['files']) ?></a></p>
+    </fieldset>
     <?= gift_admin_field($t['image'], 'image_url', $campaignForm['image_url'], 'url', $formErrors, $t['invalid_value']) ?>
     <?= gift_admin_field($t['start'], 'starts', $campaignForm['starts'], 'datetime-local', $formErrors, $t['invalid_value']) ?>
     <?= gift_admin_field($t['end'], 'ends', $campaignForm['ends'], 'datetime-local', $formErrors, $t['invalid_value']) ?>

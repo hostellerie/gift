@@ -73,4 +73,8 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'website/article' => 'Website article',
     'decimal' => '.',
     'return_pending' => 'Finish activating your account, then sign in to return to this gift.',
+    'library_selector' => 'Campaign private files',
+    'library_selector_help' => 'Select up to 15 files. Upload new files in the private library first.',
+    'library_selector_empty' => 'No private files have been uploaded yet.',
+    'library_selector_missing' => '(unavailable; uncheck it to remove the reference)',
 );

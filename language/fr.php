@@ -73,4 +73,8 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'website/article' => 'Article web',
     'decimal' => ',',
     'return_pending' => 'Terminez l’activation de votre compte, puis connectez-vous pour revenir à ce cadeau.',
+    'library_selector' => 'Fichiers privés de la campagne',
+    'library_selector_help' => 'Sélectionnez jusqu’à 15 fichiers. Téléversez les nouveaux fichiers dans la bibliothèque privée avant de les sélectionner.',
+    'library_selector_empty' => 'Aucun fichier privé n’a encore été téléversé.',
+    'library_selector_missing' => '(indisponible ; décochez-le pour retirer la référence)',
 );

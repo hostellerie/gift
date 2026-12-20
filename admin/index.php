@@ -92,12 +92,26 @@ $preview = gift_campaign(gift_admin_query_id('preview'));
 $c = gift_campaign(gift_admin_query_id('campaign'));
 $c = $c ?: array('id' => 0, 'title' => '', 'description' => '', 'resources' => '[]', 'image_url' => '',
     'starts_at' => null, 'ends_at' => null, 'state' => 'draft');
+$savedResources = json_decode($c['resources'], true);
+$savedResources = is_array($savedResources) ? array_values(array_filter($savedResources, 'is_string')) : array();
+$selectedResources = $savedResources;
 $campaignForm = array('id' => $c['id'], 'title' => $c['title'], 'description' => $c['description'],
     'image_url' => $c['image_url'], 'starts' => gift_admin_datetime($c['starts_at']),
-    'ends' => gift_admin_datetime($c['ends_at']), 'state' => $c['state'],
-    'resources' => implode(PHP_EOL, (array) json_decode($c['resources'], true)));
+    'ends' => gift_admin_datetime($c['ends_at']), 'state' => $c['state']);
 if ($op === 'campaign') {
     $campaignForm = gift_admin_refill($campaignForm, $_POST);
+    $resourceErrors = array();
+    $submittedResources = gift_admin_campaign_resources($_POST, $resourceErrors);
+    if (!$resourceErrors) {
+        $selectedResources = $submittedResources;
+    } else {
+        // On a malformed payload, preserve the known saved selection rather than
+        // implicitly presenting the campaign as empty on the next valid submission.
+        $targetId = gift_admin_id($_POST, 'id', $resourceErrors);
+        $target = $targetId > 0 ? gift_campaign($targetId) : null;
+        $saved = $target ? json_decode($target['resources'], true) : null;
+        $selectedResources = is_array($saved) ? array_values(array_filter($saved, 'is_string')) : $savedResources;
+    }
 }
 
 $publicationForm = array('id' => 0, 'copy' => '', 'original_url' => '', 'enabled' => 1,
