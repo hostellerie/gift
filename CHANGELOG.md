@@ -3,6 +3,19 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.4.0 — campaign experience candidate
+
+- Simplify Gift administration to campaigns, publications, files, results,
+  native Configuration and Help. Set the current gift from its campaign list.
+- Add a getting-started guide, a permanent workflow reference and native
+  Configuration help. Explain anonymous, account and download test journeys.
+- Render campaigns with shared Geeklog templates and scoped, versioned public
+  CSS. Choose Minimal (default), Editorial or Marketing; preview the saved
+  campaign as a guest or a member without publishing it or affecting results.
+- Customize campaign copy, illustration, accent, action labels and member
+  thank-you text. A feedback link is optional and no form data is collected
+  by Gift. Delivery, attribution and account behavior are unchanged.
+
 ## 0.3.0 — qualification candidate
 
 - Qualify visit-to-registration attribution and separate first retrievals by
