@@ -67,6 +67,21 @@ function plugin_getadminoption_gift()
 }
 
 /**
+ * Discover Gift in Geeklog Command & Control with its regular admin permission.
+ *
+ * @return array|false Native label, administration URL and icon URL, or false when unauthorized.
+ */
+function plugin_cclabel_gift()
+{
+    global $_CONF;
+    if (!SEC_hasRights('gift.admin')) {
+        return false;
+    }
+    $admin = $_CONF['site_admin_url'] . '/plugins/gift/';
+    return array('Gift', $admin . 'index.php', $admin . 'gift-admin.svg');
+}
+
+/**
  * Capture an eligible anonymous signup and its delivery return state.
  *
  * @param int $uid Geeklog UID allocated by the native signup.

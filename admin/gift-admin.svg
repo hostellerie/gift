@@ -1,0 +1,9 @@
+<!--
+ Gift 0.3.0 | admin/gift-admin.svg
+ Decorative icon for the native Geeklog Command & Control page.
+ Copyright attribution and distribution licence are not declared in this repository.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#174360"/>
+  <path d="M8 14h16v11H8zm-1-5h18v5H7zm9 0v16m0-16c-1.5-4-5.5-4-5.5-2s3 2 5.5 2zm0 0c1.5-4 5.5-4 5.5-2s-3 2-5.5 2z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>
