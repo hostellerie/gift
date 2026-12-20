@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.6 | language/fr.php
+ * Gift 0.5.7 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -151,7 +151,7 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'config_tooltip_measure' => 'Activez les statistiques Gift uniquement si les règles de confidentialité du site le permettent. Désactiver la mesure ne désactive ni les campagnes ni les téléchargements.',
     'config_tooltip_retention_days' => 'Nombre de jours de conservation des événements individuels, de 30 à 365. Les résultats agrégés sont conservés séparément.',
     'config_tooltip_pretty_links' => 'Activez les liens Gift lisibles uniquement lorsque votre serveur sait les traiter. Les liens de secours restent disponibles.',
-    'config_tooltip_public_columns' => 'Oui : demander explicitement les deux colonnes de Geeklog. Le thème doit autoriser leur affichage et les blocs doivent être actifs, accessibles et affectés à toutes les pages concernées. Non : masquer les deux colonnes.',
+    'config_tooltip_public_columns' => 'Oui : demander explicitement les deux colonnes de Geeklog. Le thème doit autoriser leur affichage et les blocs doivent être actifs, accessibles et affectés à toutes les pages concernées. Non : masquer les deux colonnes et utiliser toute la largeur disponible pour la campagne.',
     'image_alt' => 'Texte alternatif facultatif de l’image principale',
     'thank_you' => 'Message facultatif après la demande de téléchargement',
     'nav_files' => 'Fichiers',

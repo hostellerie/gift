@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.6 | tests/public-presentation.php
+ * Gift 0.5.7 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -119,7 +119,7 @@ function COM_getLanguageName()
  */
 function plugin_chkVersion_gift()
 {
-    return '0.5.6';
+    return '0.5.7';
 }
 
 /**
@@ -332,15 +332,18 @@ presentation_expect('?start=login', $mockLogin['values']['href']);
 $doc = gift_public_document('content', 'Gift');
 presentation_expect('menu', $doc['documentOptions']['what']);
 presentation_expect(true, $doc['documentOptions']['rightblock']);
-presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.6')), $resourceCalls);
+presentation_expect('content', $doc['body']);
+presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.7')), $resourceCalls);
 $fixtureConfig = array('public_columns' => 0);
 $focused = gift_public_document('content', 'Gift');
 presentation_expect('none', $focused['documentOptions']['what']);
 presentation_expect(false, $focused['documentOptions']['rightblock']);
+presentation_expect('<div class="gift-public--wide">content</div>', $focused['body']);
 $fixtureConfig = array('public_columns' => '1');
 $native = gift_public_document('content', 'Gift');
 presentation_expect('menu', $native['documentOptions']['what']);
 presentation_expect(true, $native['documentOptions']['rightblock']);
+presentation_expect('content', $native['body']);
 $fixtureLanguage = 'french_utf-8';
 presentation_expect('fr', gift_public_language());
 $fr = json_decode(gift_render_public($offer, array('preview' => true)), true);
@@ -375,6 +378,7 @@ presentation_expect(true, strpos($css, '--gift-padding: clamp(1.25rem, 4vw, 2.5r
 presentation_expect(true, strpos($css, ".gift-page .gift-page__head {\n    text-align: start;") !== false);
 presentation_expect(true, strpos($css, 'justify-content: flex-start;') !== false);
 presentation_expect(true, strpos($css, ".gift-page--message .gift-page__head {\n    text-align: center;") !== false);
+presentation_expect(true, strpos($css, ".gift-public--wide > .gift-page:not(.gift-page--message) {\n    --gift-panel-width: 100%;\n    --gift-copy-width: 100%;") !== false);
 echo 'Public presentation checks passed.' . PHP_EOL;
 
 $frPublic = require dirname(__DIR__) . '/language/fr.php';

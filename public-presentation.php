@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.6 | public-presentation.php
+ * Gift 0.5.7 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -104,6 +104,8 @@ function gift_public_document($body, $title = 'Gift', $status = 200)
     if (isset($settings['public_columns']) && in_array($settings['public_columns'], array(0, '0', false), true)) {
         $information['what'] = 'none';
         $information['rightblock'] = false;
+        // Only public Gift content fills the space freed by both sidebars.
+        $body = '<div class="gift-public--wide">' . $body . '</div>';
     }
     // Ask Core for both sides explicitly; block eligibility and theme visibility remain native.
     return COM_createHTMLDocument($body, $information);

@@ -3,6 +3,12 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.7 — full-width public campaigns
+
+- When Gift sidebars are disabled, expand the campaign panel and content to the theme’s available width instead of retaining the narrow preset cap.
+- Keep compact empty/error cards, normal sidebar layouts, and other site pages unchanged.
+- Preserve settings and Unicode content on native upgrade.
+
 ## 0.5.6 — explicit native sidebar request
 
 - Request both left and right blocks explicitly when the Gift columns setting is enabled; preserve native block eligibility and theme preferences.

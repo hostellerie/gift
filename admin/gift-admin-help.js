@@ -1,4 +1,4 @@
-/* Gift 0.5.6 | admin/gift-admin-help.js
+/* Gift 0.5.7 | admin/gift-admin-help.js
  * Copy the installed optional prompt, with an accessible manual fallback.
  * Copyright attribution and distribution licence are not declared in this repository.
  */

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.6 | stats.php
+ * Gift 0.5.7 | stats.php
  *
  * Atomic MySQL/MariaDB measurement and site-local, anonymous aggregate reports.
  *

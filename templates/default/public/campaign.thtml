@@ -1,4 +1,4 @@
-<!-- Gift 0.5.6 | templates/default/public/campaign.thtml. Shared live and preview campaign layout.
+<!-- Gift 0.5.7 | templates/default/public/campaign.thtml. Shared live and preview campaign layout.
     Copyright attribution and distribution licence are not declared in this repository. -->
 <section lang="{language}" class="gift-page gift-page--{design} gift-palette--{palette} {style_classes}" aria-labelledby="{heading_id}">
     {!if preview}

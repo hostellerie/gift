@@ -5,6 +5,10 @@
 No change in marketing scope, account lifecycle, protected delivery or the
 measurement contract.
 
+### 0.5.7: full-width campaigns
+
+- Verify all three public layouts with sidebars enabled and disabled on desktop and mobile, retaining the compact empty/error state.
+
 ### 0.5.6: explicit sidebar request
 
 - Confirm public left/right blocks with a known all-topics block, both Eclipse sidebar settings and Denim. Verify the no-sidebar mode and mobile behavior.
