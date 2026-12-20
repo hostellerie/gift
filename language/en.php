@@ -152,4 +152,19 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'image_alt' => 'Optional hero image alternative text',
     'thank_you' => 'Optional message after requesting a download',
     'nav_files' => 'Files',
+    'help_ai_prompt' => 'Create a campaign with AI — example prompt',
+    'help_ai_prompt_body' => 'Using AI is optional. Copy the prompt and complete the bracketed information. In Gift 0.4, transfer the suggested title, subtitle, plain-text description and action labels into the campaign form. Separate rich-text editors are planned for Gift 0.5: you can already prepare member content, but do not paste it into the public description. Always review the result before sharing.',
+    'help_ai_prompt_copy' => 'Select all the text below and copy it into your AI assistant.',
+    'help_ai_prompt_example' => 'Using the digital gift and community described below, prepare a campaign for Gift, the Geeklog plugin.
+
+1. Suggest a title, subtitle, presentation layout, colors and primary button label.
+2. Write visitor-facing content that explains the gift\'s benefits and invites visitors to create a free account or sign in.
+3. Separately write member-only content explaining how to use the gift, with steps, useful resources and, where appropriate, an optional invitation to provide feedback.
+4. Structure both texts with headings, short paragraphs and lists that can be pasted directly into a visual editor. Do not include code blocks, forms, JavaScript, CSS or direct links to private files. Do not invent content, links, results or promises.
+
+Gift: [describe the gift]
+Community: [describe the audience]
+Goal: [desired outcome]
+Available files: [list]
+Optional feedback link: [URL, if available]',
 );

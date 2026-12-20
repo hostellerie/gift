@@ -152,4 +152,19 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'image_alt' => 'Texte alternatif facultatif de l’image principale',
     'thank_you' => 'Message facultatif après la demande de téléchargement',
     'nav_files' => 'Fichiers',
+    'help_ai_prompt' => 'Créer une campagne avec une IA — exemple de prompt',
+    'help_ai_prompt_body' => 'L’usage d’une IA est facultatif. Copiez le prompt et complétez les informations entre crochets. Dans Gift 0.4, reportez le titre, le sous-titre, la description en texte brut et les libellés proposés dans le formulaire. Les deux éditeurs enrichis séparés sont prévus pour Gift 0.5 : vous pouvez déjà préparer le contenu membre, mais ne le collez pas dans la description publique. Relisez toujours le résultat avant diffusion.',
+    'help_ai_prompt_copy' => 'Sélectionnez tout le texte dans la zone ci-dessous, puis copiez-le dans votre assistant IA.',
+    'help_ai_prompt_example' => 'À partir du cadeau numérique et de la communauté que je te décris ci-dessous, prépare une campagne pour Gift, le plugin de Geeklog.
+
+1. Propose un titre, un sous-titre, un modèle de présentation, des couleurs et le texte du bouton principal.
+2. Rédige un contenu destiné aux visiteurs, présentant les bénéfices du cadeau et invitant à créer un compte gratuit ou à se connecter.
+3. Rédige séparément un contenu réservé aux membres, expliquant comment utiliser le cadeau, avec les étapes, les ressources utiles et, si pertinent, une invitation facultative à donner un retour.
+4. Présente ces deux contenus avec des titres, paragraphes courts et listes, directement copiables dans un éditeur visuel. Ne produis pas de bloc de code, formulaire, JavaScript, CSS ni lien direct vers les fichiers privés. N’invente aucun contenu, lien, résultat ou promesse.
+
+Cadeau : [décrire le cadeau]
+Communauté : [décrire le public]
+Objectif : [résultat attendu]
+Fichiers disponibles : [liste]
+Lien de retour facultatif : [URL, si disponible]',
 );
