@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.3.0 | tests/schema-status.php
+ * Gift 0.4.0 | tests/schema-status.php
  * Check runtime compatibility and schema scope with a metadata-only DB stub.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -55,6 +55,10 @@ function DB_query($sql, $quiet)
         }
         throw new RuntimeException('Metadata query crossed site scope: ' . $prefix);
     }
+    if (strpos($sql, "COLUMN_NAME='presentation'") !== false) {
+        return array('field_type' => 'text',
+            'nullable' => strpos($_TABLES['plugins'], 'malformed_') === 0 ? 'NO' : 'YES');
+    }
     preg_match_all('/COLUMN_NAME IN \(([^)]*)\)/', $sql, $groups);
     $count = 0;
     foreach ($groups[1] as $group) {
@@ -100,22 +104,27 @@ function gift_check_schema($prefix, $version, $expected)
     $GLOBALS['fixture_versions'][$_TABLES['plugins']] = $version;
     $before = $GLOBALS['fixture_schema_queries'];
     if (gift_schema_state() !== $expected || gift_enabled() !== ($expected !== 'unavailable')
-        || gift_schema_has_030() !== ($expected === 'current')
-        || gift_measures(array('measure' => 1)) !== ($expected === 'current')) {
+        || gift_schema_has_030() !== in_array($expected, array('current', 'legacy_030'), true)
+        || gift_measures(array('measure' => 1)) !== in_array($expected, array('current', 'legacy_030'), true)
+        || gift_presentation_sql_available() !== ($expected === 'current')
+        || gift_presentation(array('presentation' => '{"design":"marketing"}'))['design']
+            !== ($expected === 'current' ? 'marketing' : 'minimal')) {
         throw new RuntimeException('Unexpected Gift result for ' . $prefix . $version);
     }
     $used = $GLOBALS['fixture_schema_queries'] - $before;
-    $countExpected = in_array($version, array('0.2.0', '0.3.0'), true) ? 1 : 0;
+    $countExpected = $version === '0.4.0' ? 2 : (in_array($version, array('0.2.0', '0.3.0'), true) ? 1 : 0);
     if ($used !== $countExpected) {
         throw new RuntimeException('Unexpected/repeated metadata check for ' . $version);
     }
 }
 
 $GLOBALS['fixture_schema_queries'] = 0;
-$GLOBALS['fixture_prefixes'] = array('alpha_', 'bravo_', 'incomplete_', 'ahead_', 'old_');
-gift_check_schema('alpha_', '0.3.0', 'current');
+$GLOBALS['fixture_prefixes'] = array('current_', 'alpha_', 'bravo_', 'incomplete_', 'malformed_', 'ahead_', 'old_');
+gift_check_schema('current_', '0.4.0', 'current');
+gift_check_schema('alpha_', '0.3.0', 'legacy_030');
 gift_check_schema('bravo_', '0.2.0', 'legacy');
 gift_check_schema('incomplete_', '0.3.0', 'unavailable');
-gift_check_schema('ahead_', '0.4.0', 'unavailable');
+gift_check_schema('malformed_', '0.4.0', 'unavailable');
+gift_check_schema('ahead_', '0.5.0', 'unavailable');
 gift_check_schema('old_', '0.1.0', 'unavailable');
 echo "Gift schema and site scope checks passed.\n";

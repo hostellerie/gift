@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.3.0 | sql/mysql_install.php
+ * Gift 0.4.0 | sql/mysql_install.php
  * Fresh MySQL/MariaDB schema for campaigns, publications and operational data.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -11,6 +11,7 @@ $_SQL[] = "CREATE TABLE {$_TABLES['gift_campaign']} (
     title VARCHAR(180) NOT NULL,
     description TEXT NOT NULL,
     resources TEXT NOT NULL,
+    presentation TEXT NULL,
     image_url VARCHAR(500) NOT NULL DEFAULT '',
     starts_at BIGINT NULL,
     ends_at BIGINT NULL,
