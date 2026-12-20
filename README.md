@@ -20,9 +20,10 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
    Uploading requires Gift admin rights, never replaces an existing file, and
    respects both the PHP upload limit and Gift’s 20 MiB cap. In-use files
    cannot be deleted; change their campaign allocation first.
-5. Create a campaign and select its private files directly from the available
-   resources. Preview it, set its opening and closing times, and choose it as
-   the default if it should appear at `/gift/`. Times use the site's zone.
+5. Create a campaign and select files from the private library. Save a draft,
+   then preview the guest and member versions. Set the dates and state on the
+   campaign and use the action in the campaign listing to make it the current
+   gift at `/gift/`. Times use the site's zone.
    A start is inclusive and an end is exclusive. Drafts and scheduled offers
    do not expose their files. Re-enable or reschedule only intentionally.
 6. Create a publication before posting and copy its URL. Add the original
@@ -36,6 +37,31 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
    original publication even in another browser. Approval alone does not
    open a browser or authenticate the visitor. Anonymous and non-active
    accounts cannot retrieve private files.
+
+### Administration and campaign presentation
+
+The menu has six entries: **Campaigns**, **Publications**, **Files**,
+**Results**, **Configuration** and **Help**. Configuration goes directly to
+Geeklog's native options (measurement, retention and short links). The
+getting-started guide appears in the empty campaign area on a new setup.
+Help stays available after campaigns exist, including a guest/account/download
+smoke-test procedure and guidance on how to read the results.
+
+A campaign uses one of three presentations: **Minimal** (the default and
+fallback), **Editorial** for longer copy, or **Marketing** for a focused
+landing page with the primary action up front. All three use the same content
+and accounts. Customize the title, optional subtitle, illustration with
+alternative text, plain-text presentation, accent, action labels and thank-you
+message. If enabled, a secondary feedback link opens your own form; Gift does
+not collect the responses or require feedback for delivery. The member
+thank-you panel does not claim that the browser completed a download.
+
+Preview a saved campaign from its administration view, even when it is a
+draft or unavailable to the public. The preview uses the public renderer
+without running registration, downloads or measurement. The page layout
+can omit surrounding blocks when supported by the active theme; this does not
+change Core's header, footer or permissions. Public and administrative CSS
+are separate, load in their respective contexts and have versioned URLs.
 
 ### URL configuration
 
@@ -107,13 +133,19 @@ preserves private files. Back up database and files before upgrading.
 
 ### Compatibility and development status
 
-Gift 0.3.0 targets the Geeklog MySQL/MariaDB driver with InnoDB. PostgreSQL
+Gift 0.4.0 targets the Geeklog MySQL/MariaDB driver with InnoDB. PostgreSQL
 is not supported: besides DDL and migrations, it would require adapting
 atomic insert/update, affected-row semantics and schema discovery, then
 qualifying the same concurrency and native-upgrade scenarios. Wait for a
 target installation to require it before taking on a second driver.
 
-Run the native upgrade on **each** site after updating shared files. Where
+The 0.3 to 0.4 upgrade adds optional presentation data without rewriting
+campaigns, settings or counters. A campaign with no presentation data uses
+Minimal with its existing title, description and illustration.
+
+Run the native upgrade on **each** site after updating shared files. When the
+hosting setup caches PHP bytecode, have the operator refresh the cache or
+reload the PHP workers before verifying a staged rollout. Where
 only the previous 0.2 schema is present, Gift keeps protected delivery, account return and existing reports available.
 Measurement pauses on that site until its native upgrade; the pause is not
 backfilled. Do not bypass the
@@ -144,8 +176,9 @@ authorization to deploy.
 
 Dans **Administration → Plugins**, installez le ZIP, puis ouvrez **Gift**.
 Téléversez un fichier dans la bibliothèque privée, sélectionnez-le dans le
-formulaire de campagne et choisissez la campagne comme cadeau par défaut. Créez une publication pour obtenir
-un lien de suivi. L'accès au fichier nécessite un compte Geeklog actif et
+formulaire de campagne et définissez la campagne comme cadeau actuel depuis
+sa liste. L’onglet **Aide** décrit la programmation, l’aperçu et la recette
+anonyme. Créez une publication pour obtenir un lien de suivi. L'accès au fichier nécessite un compte Geeklog actif et
 n'inscrit pas à une newsletter. Activez la mesure dans Gift uniquement si la
 politique de confidentialité du site le permet.
 
