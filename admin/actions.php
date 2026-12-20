@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | admin/actions.php
+ * Gift 0.5.0 | admin/actions.php
  *
  * Process validated administrative writes under native ACL and CSRF checks.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -114,7 +114,8 @@ function gift_admin_campaign_resources(array $input, array &$errors)
 function gift_admin_save_campaign($id, array $input, array $states, array &$errors)
 {
     global $_CONF, $_TABLES;
-    if ($id > 0 && !gift_campaign($id)) {
+    $existing = $id > 0 ? gift_campaign($id) : false;
+    if ($id > 0 && !$existing) {
         $errors['id'] = true;
     }
     if ($id > 0) {
@@ -147,18 +148,42 @@ function gift_admin_save_campaign($id, array $input, array $states, array &$erro
         $errors['resources'] = true;
     }
     $presentation = null;
-    $presentationFields = array('design','palette','subtitle','cta_guests','cta_members','feedback_label','feedback_url','image_alt','thank_you');
+    $presentationFields = array('design', 'palette', 'subtitle', 'cta_guests', 'cta_members',
+        'feedback_label', 'feedback_url', 'image_alt', 'thank_you');
+    $richFields = array('guest_mode', 'guest_content', 'member_mode', 'member_content',
+        'background', 'accent', 'font', 'content_width', 'spacing', 'radius');
     $provided = array_intersect($presentationFields, array_keys($input));
-    if ($provided) {
-        if (!gift_presentation_sql_available()) {
-            return 'upgrade_required';
+    $providedRich = array_intersect(array_merge($richFields, array('guest_inherit', 'member_inherit')), array_keys($input));
+    if ($provided && !gift_presentation_sql_available()) {
+        return 'upgrade_required';
+    }
+    if ($providedRich && !gift_presentation_rich_available()) {
+        return 'upgrade_required';
+    }
+    if (($provided && count($provided) !== count($presentationFields))
+        || ($providedRich && array_diff($richFields, $providedRich))) {
+        $errors['presentation'] = true;
+    } elseif ($provided || $providedRich || ($id === 0 && gift_presentation_sql_available())) {
+        // A 0.4 or API form that omits all 0.5 fields must not reset an existing design or audience copy.
+        $savedPresentation = gift_presentation($existing ?: array());
+        $submitted = array_intersect_key($input, array_flip(array_merge($presentationFields, $richFields)));
+        if ($providedRich) {
+            foreach (array('guest', 'member') as $audience) {
+                $inheritKey = $audience . '_inherit';
+                if (isset($input[$inheritKey])) {
+                    if ($input[$inheritKey] !== '1') {
+                        $errors['presentation'] = true;
+                    }
+                    $submitted[$audience . '_mode'] = 'plain';
+                    $submitted[$audience . '_content'] = null;
+                }
+            }
         }
-        $presentation = count($provided) === count($presentationFields) ? gift_presentation_validate($input) : false;
+        $validated = gift_presentation_validate($submitted + $savedPresentation);
+        $presentation = $validated === false ? false : gift_presentation_storage($validated);
         if ($presentation === false) {
             $errors['presentation'] = true;
         }
-    } elseif ($id === 0 && gift_presentation_sql_available()) {
-        $presentation = gift_presentation(array());
     }
     if ($errors) {
         return 'invalid';
@@ -186,7 +211,10 @@ function gift_admin_save_campaign($id, array $input, array $states, array &$erro
         . ', starts_at=' . ($begins === null ? 'NULL' : (string) $begins)
         . ', ends_at=' . ($closes === null ? 'NULL' : (string) $closes) . ', state=' . gift_sql($state);
     if (is_array($presentation)) {
-        $fields .= ', presentation=' . gift_sql(json_encode($presentation));
+        $fields .= ', presentation=' . gift_sql($presentation['presentation']);
+        if (gift_presentation_rich_available()) {
+            $fields .= ', presentation_v050=' . gift_sql($presentation['presentation_v050']);
+        }
     }
     $sql = $id ? "UPDATE {$_TABLES['gift_campaign']} SET $fields WHERE id=$id"
         : "INSERT INTO {$_TABLES['gift_campaign']} SET $fields";

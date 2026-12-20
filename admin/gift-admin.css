@@ -1,5 +1,5 @@
 /*
- * Gift 0.4.0 | admin/gift-admin.css
+ * Gift 0.5.0 | admin/gift-admin.css
  * Theme-neutral admin navigation, focus markers and narrow-screen layout.
  * Copyright attribution and distribution licence are not declared in this repository.
  */
@@ -150,4 +150,21 @@
 .gift-admin__status button,
 .gift-admin__form button {
     min-height: 44px;
+}
+
+/* Separate copy panels use the host editor's native toolbars. */
+.gift-admin__editor fieldset {
+    min-inline-size: 0;
+}
+.gift-admin__editor textarea,
+#gift-ai-prompt {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    inline-size: 100%;
+}
+.gift-admin [hidden] {
+    display: none !important;
+}
+.gift-admin__guide dd {
+    margin: .25rem 0 .85rem 1rem;
 }

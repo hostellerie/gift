@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | language/fr.php
+ * Gift 0.5.0 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -153,11 +153,11 @@ return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'si
     'thank_you' => 'Message facultatif après la demande de téléchargement',
     'nav_files' => 'Fichiers',
     'help_ai_prompt' => 'Créer une campagne avec une IA — exemple de prompt',
-    'help_ai_prompt_body' => 'L’usage d’une IA est facultatif. Copiez le prompt et complétez les informations entre crochets. Dans Gift 0.4, reportez le titre, le sous-titre, la description en texte brut et les libellés proposés dans le formulaire. Les deux éditeurs enrichis séparés sont prévus pour Gift 0.5 : vous pouvez déjà préparer le contenu membre, mais ne le collez pas dans la description publique. Relisez toujours le résultat avant diffusion.',
+    'help_ai_prompt_body' => 'L’usage d’une IA est facultatif. Complétez les informations entre crochets. Collez les deux réponses dans les champs distincts visiteur et membre. Utilisez l’éditeur visuel s’il est disponible, ou demandez du texte brut. Vérifiez les faits et les promesses, puis contrôlez les deux aperçus avant diffusion.',
     'help_ai_prompt_copy' => 'Sélectionnez tout le texte dans la zone ci-dessous, puis copiez-le dans votre assistant IA.',
     'help_ai_prompt_example' => 'À partir du cadeau numérique et de la communauté que je te décris ci-dessous, prépare une campagne pour Gift, le plugin de Geeklog.
 
-1. Propose un titre, un sous-titre, un modèle de présentation, des couleurs et le texte du bouton principal.
+1. Propose un titre, un sous-titre, un modèle, une couleur de fond et d’accent, un style de police, une largeur, un espacement, des coins, les boutons visiteur et membre et un bref message de remerciement.
 2. Rédige un contenu destiné aux visiteurs, présentant les bénéfices du cadeau et invitant à créer un compte gratuit ou à se connecter.
 3. Rédige séparément un contenu réservé aux membres, expliquant comment utiliser le cadeau, avec les étapes, les ressources utiles et, si pertinent, une invitation facultative à donner un retour.
 4. Présente ces deux contenus avec des titres, paragraphes courts et listes, directement copiables dans un éditeur visuel. Ne produis pas de bloc de code, formulaire, JavaScript, CSS ni lien direct vers les fichiers privés. N’invente aucun contenu, lien, résultat ou promesse.
@@ -167,4 +167,58 @@ Communauté : [décrire le public]
 Objectif : [résultat attendu]
 Fichiers disponibles : [liste]
 Lien de retour facultatif : [URL, si disponible]',
+    'description_fallback' => 'Description par défaut (texte brut)',
+    'audience_content' => 'Rédiger les deux versions de la page cadeau',
+    'audience_content_help' => 'Rédigez séparément pour les visiteurs et les membres connectés. Choisissez le format visuel si l’éditeur avancé de Geeklog est disponible. Cochez la description par défaut pour la reprendre, ou décochez-la et laissez le texte vide pour ne rien afficher à ce public.',
+    'audience_guest' => 'Visiteurs non connectés',
+    'audience_member' => 'Membres connectés',
+    'audience_inherit' => 'Utiliser la description par défaut',
+    'audience_guest_help' => 'Expliquez à quoi sert le cadeau et comment y accéder. Cette version est publique. N’y insérez aucun lien vers un fichier privé.',
+    'audience_member_help' => 'Expliquez comment utiliser les fichiers ou ressources après connexion. Gift fournit les boutons de téléchargement.',
+    'audience_guest_text' => 'Contenu pour les visiteurs',
+    'audience_member_text' => 'Contenu pour les membres',
+    'audience_format' => 'Format de rédaction',
+    'audience_plain' => 'Texte brut',
+    'audience_formatted' => 'Mise en forme visuelle',
+    'audience_format_unavailable' => 'La mise en forme enregistrée est conservée. Activez l’éditeur avancé de Geeklog dans la configuration du site et les préférences de votre compte pour modifier ce contenu visuellement.',
+    'appearance_background' => 'Fond de page',
+    'background_white' => 'Blanc',
+    'background_neutral' => 'Neutre',
+    'background_warm' => 'Chaud',
+    'background_light_blue' => 'Bleu clair',
+    'appearance_accent' => 'Couleur d’accent',
+    'accent_slate' => 'Ardoise',
+    'accent_indigo' => 'Indigo',
+    'accent_teal' => 'Sarcelle',
+    'appearance_font' => 'Style de police',
+    'font_sans' => 'Sans empattement',
+    'font_serif' => 'Avec empattement',
+    'appearance_content_width' => 'Largeur du contenu',
+    'content_width_narrow' => 'Étroite',
+    'content_width_standard' => 'Standard',
+    'content_width_wide' => 'Large',
+    'appearance_spacing' => 'Espacement',
+    'spacing_compact' => 'Compact',
+    'spacing_standard' => 'Standard',
+    'spacing_airy' => 'Aéré',
+    'appearance_radius' => 'Coins',
+    'radius_square' => 'Carrés',
+    'radius_soft' => 'Adoucis',
+    'radius_round' => 'Arrondis',
+    'help_copy_button' => 'Copier le prompt',
+    'help_copy_success' => 'Prompt copié.',
+    'help_copy_fallback' => 'Prompt sélectionné. Utilisez la commande Copier de votre appareil.',
+    'help_layout' => 'Rédiger, personnaliser et prévisualiser sans code',
+    'help_layout_write' => 'Créez un brouillon et rédigez les versions visiteur et membre. Dans chaque zone, décochez « Utiliser la description par défaut » pour obtenir deux textes distincts. L’éditeur visuel conserve les titres, paragraphes et listes pris en charge ; le texte brut fonctionne sans lui.',
+    'help_layout_style' => 'Choisissez le modèle, la palette, le fond, l’accent, la police, la largeur, l’espacement et les coins. Ajoutez un texte alternatif à toute image informative, des libellés de boutons courts et un message de remerciement. Le lien de retour est facultatif.',
+    'help_layout_review' => 'Enregistrez, puis vérifiez les deux aperçus depuis la liste des campagnes. Relisez le résultat sur téléphone avant de diffuser un lien suivi. Ces aperçus ne produisent aucune statistique et ne distribuent aucun fichier.',
+    'help_example' => 'Exemple complet : le kit de revue hebdomadaire',
+    'help_example_setup' => 'Campagne et présentation',
+    'help_example_setup_body' => 'Titre : Votre revue de la semaine en 20 minutes. Sous-titre : Choisissez vos priorités de la semaine prochaine sur une page. Modèle Éditorial, fond chaud, accent sarcelle, largeur standard, espacement aéré, coins adoucis. Téléversez revue-hebdomadaire.pdf en privé, sélectionnez-le et enregistrez en brouillon.',
+    'help_example_guest' => 'Version visiteur',
+    'help_example_guest_body' => 'Terminez la semaine en sachant quoi garder, arrêter et commencer. Ce kit comprend une fiche et un exemple rempli. Connectez-vous ou créez un compte gratuit pour recevoir le PDF. Bouton : Obtenir le kit de revue.',
+    'help_example_member' => 'Version membre',
+    'help_example_member_body' => '1. Téléchargez le PDF. 2. Regardez l’exemple rempli. 3. Choisissez un résultat pour la semaine prochaine et planifiez la première étape. Bouton : Télécharger la fiche. Remerciement : Votre fiche est prête. Commencez par une seule décision.',
+    'help_example_check' => 'Avant diffusion',
+    'help_example_check_body' => 'Vérifiez les deux aperçus sur téléphone. Testez le téléchargement avec un compte membre de test. Activez ou programmez la campagne, préparez une publication pour la newsletter puis vérifiez son lien suivi en étant déconnecté. Ne copiez jamais l’adresse du fichier privé dans un message public.',
 );

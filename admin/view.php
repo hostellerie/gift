@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | admin/view.php
+ * Gift 0.5.0 | admin/view.php
  *
  * Render the admin controller's prepared campaigns, file library and reports.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -98,12 +98,13 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 <?php endif; ?>
 <?php $formErrors = $op === 'campaign' ? $errors : array(); ?>
 <h3 id="campaign-form" tabindex="-1"><?= gift_h((int) $campaignForm['id'] > 0 ? $t['edit_campaign'] : $t['new_campaign']) ?></h3>
+<p><a href="<?= gift_h($admin . '?section=help#help-ai-prompt') ?>"><?= gift_h($t['help_ai_prompt']) ?></a></p>
 <form class="gift-admin__form" method="post" action="<?= gift_h($admin) ?>">
     <input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
     <input type="hidden" name="op" value="campaign">
     <input type="hidden" name="id" value="<?= gift_h($campaignForm['id']) ?>">
     <?= gift_admin_field($t['title'], 'title', $campaignForm['title'], 'text', $formErrors, $t['invalid_value']) ?>
-    <?= gift_admin_field($t['description'], 'description', $campaignForm['description'], 'textarea', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_field($t[$richPresentationReady ? 'description_fallback' : 'description'], 'description', $campaignForm['description'], 'textarea', $formErrors, $t['invalid_value']) ?>
     <fieldset aria-describedby="gift-resource-hint<?= isset($formErrors['resources']) ? ' gift-resource-error' : '' ?>">
         <legend><?= gift_h($t['library_selector']) ?></legend>
         <p id="gift-resource-hint"><?= gift_h($t['library_selector_help']) ?></p>
@@ -130,6 +131,7 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <?= gift_admin_field($t['end'], 'ends', $campaignForm['ends'], 'datetime-local', $formErrors, $t['invalid_value']) ?>
     <?= gift_admin_select($t['state'], 'state', $stateChoices, $campaignForm['state'], $formErrors, $t['invalid_value']) ?>
     <?php if ($presentationReady): ?>
+    <?php if ($richPresentationReady): ?><?php require __DIR__ . '/editor.php'; ?><?php endif; ?>
     <fieldset>
         <legend><?= gift_h($t['presentation']) ?></legend>
         <?php if (isset($formErrors['presentation'])): ?><p role="alert"><?= gift_h($t['presentation_invalid']) ?></p><?php endif; ?>
@@ -138,6 +140,15 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
         <?php foreach (array('subtitle', 'image_alt', 'cta_guests', 'cta_members', 'thank_you', 'feedback_label', 'feedback_url') as $field): ?>
         <?= gift_admin_field($t[$field], $field, $campaignForm[$field], $field === 'feedback_url' ? 'url' : 'text', $formErrors, $t['invalid_value']) ?>
         <?php endforeach; ?>
+        <?php if ($richPresentationReady): ?>
+        <?php foreach (array('background' => array('white','neutral','warm','light_blue'),
+            'accent' => array('slate','indigo','teal'), 'font' => array('sans','serif'),
+            'content_width' => array('narrow','standard','wide'), 'spacing' => array('compact','standard','airy'),
+            'radius' => array('square','soft','round')) as $field => $values): ?>
+        <?php $picks = array(); foreach ($values as $value) { $picks[$value] = $t[$field . '_' . $value]; } ?>
+        <?= gift_admin_select($t['appearance_' . $field], $field, $picks, $campaignForm[$field], $formErrors, $t['invalid_value']) ?>
+        <?php endforeach; ?>
+        <?php endif; ?>
         <p><?= gift_h($t['presentation_help']) ?></p>
     </fieldset>
     <?php endif; ?>

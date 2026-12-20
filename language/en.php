@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | language/en.php
+ * Gift 0.5.0 | language/en.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -153,11 +153,11 @@ return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign i
     'thank_you' => 'Optional message after requesting a download',
     'nav_files' => 'Files',
     'help_ai_prompt' => 'Create a campaign with AI — example prompt',
-    'help_ai_prompt_body' => 'Using AI is optional. Copy the prompt and complete the bracketed information. In Gift 0.4, transfer the suggested title, subtitle, plain-text description and action labels into the campaign form. Separate rich-text editors are planned for Gift 0.5: you can already prepare member content, but do not paste it into the public description. Always review the result before sharing.',
+    'help_ai_prompt_body' => 'Using AI is optional. Complete the bracketed information in the prompt. Copy the two answers into the separately labeled visitor and member fields. Use the visual editor if available, or request plain text. Check any facts and promises, then preview both versions before sharing.',
     'help_ai_prompt_copy' => 'Select all the text below and copy it into your AI assistant.',
     'help_ai_prompt_example' => 'Using the digital gift and community described below, prepare a campaign for Gift, the Geeklog plugin.
 
-1. Suggest a title, subtitle, presentation layout, colors and primary button label.
+1. Suggest a title, subtitle, presentation layout, background and accent colors, font style, width, spacing, corners, visitor and member button labels, and a short download thank-you message.
 2. Write visitor-facing content that explains the gift\'s benefits and invites visitors to create a free account or sign in.
 3. Separately write member-only content explaining how to use the gift, with steps, useful resources and, where appropriate, an optional invitation to provide feedback.
 4. Structure both texts with headings, short paragraphs and lists that can be pasted directly into a visual editor. Do not include code blocks, forms, JavaScript, CSS or direct links to private files. Do not invent content, links, results or promises.
@@ -167,4 +167,58 @@ Community: [describe the audience]
 Goal: [desired outcome]
 Available files: [list]
 Optional feedback link: [URL, if available]',
+    'description_fallback' => 'Default description (plain text)',
+    'audience_content' => 'Write the two versions of the gift page',
+    'audience_content_help' => 'Write separately for visitors and signed-in members. Use the visual format when the Geeklog Advanced Editor is available. Keep the default description checked to inherit it, or uncheck it and leave the text blank to show no description to that audience.',
+    'audience_guest' => 'Visitors who are not signed in',
+    'audience_member' => 'Signed-in members',
+    'audience_inherit' => 'Use the default description',
+    'audience_guest_help' => 'Explain what the gift helps visitors do and what they need to access it. This version is public. Never include private file URLs.',
+    'audience_member_help' => 'Explain how to use the files or resources after signing in. Gift supplies the download controls.',
+    'audience_guest_text' => 'Visitor content',
+    'audience_member_text' => 'Member content',
+    'audience_format' => 'Editing format',
+    'audience_plain' => 'Plain text',
+    'audience_formatted' => 'Visual formatting',
+    'audience_format_unavailable' => 'Saved formatting is preserved. Enable the Geeklog Advanced Editor in the site configuration and your account preferences to edit it visually.',
+    'appearance_background' => 'Page background',
+    'background_white' => 'White',
+    'background_neutral' => 'Neutral',
+    'background_warm' => 'Warm',
+    'background_light_blue' => 'Light blue',
+    'appearance_accent' => 'Accent color',
+    'accent_slate' => 'Slate',
+    'accent_indigo' => 'Indigo',
+    'accent_teal' => 'Teal',
+    'appearance_font' => 'Type style',
+    'font_sans' => 'Sans serif',
+    'font_serif' => 'Serif',
+    'appearance_content_width' => 'Content width',
+    'content_width_narrow' => 'Narrow',
+    'content_width_standard' => 'Standard',
+    'content_width_wide' => 'Wide',
+    'appearance_spacing' => 'Spacing',
+    'spacing_compact' => 'Compact',
+    'spacing_standard' => 'Standard',
+    'spacing_airy' => 'Spacious',
+    'appearance_radius' => 'Corners',
+    'radius_square' => 'Square',
+    'radius_soft' => 'Soft',
+    'radius_round' => 'Round',
+    'help_copy_button' => 'Copy prompt',
+    'help_copy_success' => 'Prompt copied.',
+    'help_copy_fallback' => 'Prompt selected. Use your device’s Copy command.',
+    'help_layout' => 'Write, style and preview without code',
+    'help_layout_write' => 'Create a draft and write the visitor and member versions. In each area, turn off “Use the default description” to write separate copy. The visual editor keeps supported headings, paragraphs and lists; plain text works without it.',
+    'help_layout_style' => 'Choose the layout, palette, background, accent, font, width, spacing and corners. Add an image with meaningful alternative text when it conveys information, short action labels, and a thank-you message. A feedback link is optional.',
+    'help_layout_review' => 'Save, then inspect both the visitor and member previews from the campaign list. Review the result on a phone before publishing a tracked link. Previews do not register statistics or distribute files.',
+    'help_example' => 'Worked example: a weekly review kit',
+    'help_example_setup' => 'Campaign and styling',
+    'help_example_setup_body' => 'Title: Your 20-minute weekly review. Subtitle: Choose next week’s priorities on one page. Use the Editorial layout, a warm background, a teal accent, standard width, spacious spacing and soft corners. Upload weekly-review.pdf privately, select it in the campaign, and save as Draft.',
+    'help_example_guest' => 'Visitor version',
+    'help_example_guest_body' => 'Finish the week knowing what to keep, stop and start. This kit contains one worksheet and a completed example. Sign in or create a free account to get the PDF. Main action: Get the review kit.',
+    'help_example_member' => 'Member version',
+    'help_example_member_body' => '1. Download the PDF. 2. Look at the completed example. 3. Write one result you want next week and schedule its first step. Member action: Download the worksheet. Thank-you message: Your worksheet is ready. Start with one decision.',
+    'help_example_check' => 'Before publishing',
+    'help_example_check_body' => 'Preview both audiences on mobile. Verify the PDF downloads for a signed-in test member. Activate or schedule the campaign, create a publication for the newsletter and test its tracked link in a signed-out window. Do not paste the private file URL into a public message.',
 );

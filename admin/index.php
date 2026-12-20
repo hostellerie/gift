@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | admin/index.php
+ * Gift 0.5.0 | admin/index.php
  *
  * Native Gift administration entry point, protected by Gift ACL and CSRF.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -113,6 +113,7 @@ $reportGroups = array('total' => $t['total'], 'campaign' => $t['campaigns'],
 $preview = gift_campaign(gift_admin_query_id('preview'));
 $previewMember = isset($_GET['audience']) && $_GET['audience'] === 'member';
 $presentationReady = gift_presentation_sql_available();
+$richPresentationReady = gift_presentation_rich_available();
 $lookupErrors = array();
 $campaignId = $op === 'campaign' ? gift_admin_id($_POST, 'id', $lookupErrors) : gift_admin_query_id('campaign');
 $c = gift_campaign($campaignId);
@@ -128,7 +129,30 @@ if ($presentationReady) {
     $campaignForm += gift_presentation($c);
 }
 if ($op === 'campaign') {
-    $campaignForm = gift_admin_refill($campaignForm, $_POST);
+    // Failed requests may contain unfiltered markup, which must never enter the visual editor.
+    $safeRefill = $_POST;
+    foreach (array('guest', 'member') as $audience) {
+        $modeKey = $audience . '_mode';
+        $contentKey = $audience . '_content';
+        $inheritKey = $audience . '_inherit';
+        if (isset($safeRefill[$inheritKey]) && $safeRefill[$inheritKey] === '1') {
+            $safeRefill[$modeKey] = 'plain';
+            unset($safeRefill[$contentKey]);
+            $campaignForm[$contentKey] = null;
+        } elseif ((isset($safeRefill[$modeKey]) ? $safeRefill[$modeKey]
+                : (isset($campaignForm[$modeKey]) ? $campaignForm[$modeKey] : 'plain')) === 'html'
+            && isset($safeRefill[$contentKey]) && is_string($safeRefill[$contentKey])) {
+            $clean = gift_presentation_clean_html($safeRefill[$contentKey]);
+            if ($clean === false) {
+                unset($safeRefill[$modeKey], $safeRefill[$contentKey]);
+            } else {
+                $safeRefill[$contentKey] = $clean;
+            }
+        } elseif (isset($safeRefill[$modeKey]) && $safeRefill[$modeKey] !== 'plain') {
+            unset($safeRefill[$modeKey], $safeRefill[$contentKey]);
+        }
+    }
+    $campaignForm = gift_admin_refill($campaignForm, $safeRefill);
     $resourceErrors = array();
     $submittedResources = gift_admin_campaign_resources($_POST, $resourceErrors);
     if (!$resourceErrors) {
@@ -212,6 +236,16 @@ $actionMenu = $actions ? ADMIN_createMenu($actions, '') : '';
 
 $_SCRIPTS->setCSSFile('gift-admin', $_CONF['site_admin_url'] . '/plugins/gift/gift-admin.css?v='
     . rawurlencode(plugin_chkVersion_gift()));
+if ($activeSection === 'campaign' && $richPresentationReady && function_exists('COM_setupAdvancedEditor')) {
+    // The Core URL is site-relative even when admin has a custom directory or the site a URL prefix.
+    $adminRelative = substr($_CONF['site_admin_url'], strlen(rtrim($_CONF['site_url'], '/')));
+    if (strpos($_CONF['site_admin_url'], rtrim($_CONF['site_url'], '/') . '/') === 0) {
+        COM_setupAdvancedEditor($adminRelative . '/plugins/gift/gift-admin-editor.js', 'gift.admin');
+    }
+} elseif ($activeSection === 'help') {
+    $_SCRIPTS->setJavaScriptFile('gift-help', $_CONF['site_admin_url'] . '/plugins/gift/gift-admin-help.js?v='
+        . rawurlencode(plugin_chkVersion_gift()), true);
+}
 $token = SEC_createToken();
 ob_start();
 require __DIR__ . '/view.php';
