@@ -1,7 +1,17 @@
 # Gift — development roadmap
 
-**Status (20 December 2026):** 0.3.0 qualification on the `main`
-development branch. Not a stable release or a production deployment.
+**Status (20 December 2026):** 0.4.0 experience qualification on the
+`main` development branch. Not a stable release or a production deployment.
+No change in marketing scope, account lifecycle, protected delivery or the
+measurement contract.
+
+### Verified during 0.4.0 qualification on Chromebook
+
+- [x] Native update from 0.3 on Beta 2 with Denim and Eclipse, and on Geeklog 2.2.2 / PHP 5.6.40 ARM64. Earlier campaign and measurement data preserved; older campaigns pick Minimal without rewriting.
+- [x] Existing browser signup and protected retrieval still work after a simulated 48-hour delay, with local mail only. Distinct registration, activation, login and delivery counters observed.
+- [x] Both new stylesheets delivered by Geeklog in the native install. Public campaign templates, CSS and assets are packaged; the public CSS uses a versioned URL.
+- [x] 23 statistical integration scenarios and eight presentation migration checks on MariaDB, including previous-schema operation, repeatability, prefix isolation and refusal of conflicting schema.
+- [x] Chromium 156 on Denim EN and Eclipse FR, 1280/390/320 CSS px, without page overflow or Gift JavaScript errors on the checked routes.
 
 ### Verified during 0.3.0 qualification on Chromebook
 
