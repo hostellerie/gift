@@ -1,6 +1,6 @@
-<!-- Gift 0.4.0 | templates/default/public/campaign.thtml. Shared live and preview campaign layout.
+<!-- Gift 0.5.0 | templates/default/public/campaign.thtml. Shared live and preview campaign layout.
     Copyright attribution and distribution licence are not declared in this repository. -->
-<section lang="{language}" class="gift-page gift-page--{design} gift-palette--{palette}" aria-labelledby="{heading_id}">
+<section lang="{language}" class="gift-page gift-page--{design} gift-palette--{palette} {style_classes}" aria-labelledby="{heading_id}">
     {!if preview}
     <p class="gift-page__notice" role="status">{preview_notice}</p>
     {!endif}
@@ -20,7 +20,8 @@
         {!endif}
     </div>
     <div class="gift-page__body">
-        {!if show_description}<p class="gift-page__description">{description}</p>{!endif}
+        {!if guest_content}<div class="gift-page__rich gift-page__rich--guest">{guest_content}</div>{!endif}
+        {!if member_content}<div class="gift-page__rich gift-page__rich--member">{member_content}</div>{!endif}
         {!if body_primary}<div class="gift-page__actions">{body_primary}</div>{!endif}
         {!if guest}
         <p class="gift-page__access-note">{member_notice}</p>

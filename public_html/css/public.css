@@ -1,5 +1,5 @@
 /*
- * Gift 0.4.0 | public_html/css/public.css
+ * Gift 0.5.0 | public_html/css/public.css
  * Theme-independent styles scoped to the live and preview campaign container.
  * Copyright attribution and distribution licence are not declared in this repository.
  */
@@ -13,13 +13,21 @@
     --gift-tint: #eef4f7;
     --gift-line: #c7d6df;
     --gift-paper: #fff;
+    --gift-panel-width: 46rem;
+    --gift-copy-width: 66ch;
+    --gift-outer-radius: 1.15rem;
+    --gift-inner-radius: .7rem;
+    --gift-button-radius: .58rem;
+    --gift-padding: var(--gift-padding);
+    --gift-copy-gap: 1.25rem;
+    --gift-title-font: system-ui, -apple-system, "Segoe UI", sans-serif;
     box-sizing: border-box;
     inline-size: 100%;
-    max-inline-size: 46rem;
+    max-inline-size: var(--gift-panel-width);
     margin: clamp(1rem, 4vw, 3rem) auto;
-    padding: clamp(1.1rem, 4vw, 2.6rem);
+    padding: var(--gift-padding);
     border: 1px solid var(--gift-line);
-    border-radius: 1.15rem;
+    border-radius: var(--gift-outer-radius);
     background: var(--gift-paper);
     color: var(--gift-ink);
     font-size: 1rem;
@@ -53,6 +61,7 @@
     margin: 0;
     color: var(--gift-ink);
     font: inherit;
+    font-family: var(--gift-title-font);
     font-size: 2.2rem;
     font-size: clamp(1.65rem, 4.5vw, 3rem);
     font-weight: 760;
@@ -72,7 +81,7 @@
     padding: 0;
 }
 .gift-page .gift-page__body {
-    max-inline-size: 66ch;
+    max-inline-size: var(--gift-copy-width);
     margin: 1.45rem auto 0;
 }
 .gift-page .gift-page__media {
@@ -86,11 +95,10 @@
     height: auto;
     max-height: 28rem;
     margin: 0 auto;
-    border-radius: .8rem;
+    border-radius: var(--gift-inner-radius);
     object-fit: contain;
 }
 .gift-page .gift-page__description {
-    margin: 0 0 1.25rem;
     white-space: pre-line;
 }
 .gift-page .gift-page__access-note {
@@ -104,7 +112,7 @@
 .gift-page .gift-page__notice,
 .gift-page .gift-page__thanks {
     margin: 0 0 1.1rem;
-    border-radius: .7rem;
+    border-radius: var(--gift-inner-radius);
     padding: .85rem 1rem;
     background: var(--gift-tint);
     color: var(--gift-ink);
@@ -143,7 +151,7 @@
     max-inline-size: 100%;
     padding: .55rem .95rem;
     border: 2px solid var(--gift-accent);
-    border-radius: .58rem;
+    border-radius: var(--gift-button-radius);
     font: inherit;
     font-weight: 700;
     line-height: 1.36;
@@ -181,7 +189,7 @@
     cursor: default;
 }
 .gift-page.gift-page--editorial {
-    max-inline-size: 63rem;
+    --gift-panel-width: 63rem;
     border-block-start: .38rem solid var(--gift-accent);
 }
 .gift-page--editorial .gift-page__head {
@@ -196,7 +204,7 @@
     margin-inline: 0;
 }
 .gift-page.gift-page--marketing {
-    max-inline-size: 65rem;
+    --gift-panel-width: 65rem;
     border-top: .38rem solid var(--gift-accent);
     box-shadow: 0 .75rem 2.4rem rgba(24, 54, 73, .13);
 }
@@ -204,7 +212,7 @@
     display: grid;
     gap: 1rem;
     padding: clamp(.9rem, 3vw, 1.8rem);
-    border-radius: .8rem;
+    border-radius: var(--gift-inner-radius);
     background: var(--gift-tint);
 }
 .gift-page--marketing .gift-page__intro {
@@ -219,6 +227,128 @@
 .gift-page--marketing .gift-page__actions,
 .gift-page--minimal .gift-page__actions {
     justify-content: center;
+}
+/* Only fixed, accessible preset values reach these scoped selectors. */
+.gift-page.gift-style--background-neutral {
+    --gift-paper: #f2f5f7;
+}
+.gift-page.gift-style--background-warm {
+    --gift-paper: #fff5e7;
+}
+.gift-page.gift-style--background-light-blue {
+    --gift-paper: #edf5ff;
+}
+.gift-page.gift-style--font-serif {
+    --gift-title-font: Georgia, "Times New Roman", serif;
+}
+.gift-page.gift-style--content-width-narrow {
+    --gift-panel-width: 42rem;
+    --gift-copy-width: 58ch;
+}
+.gift-page.gift-style--content-width-wide {
+    --gift-panel-width: 74rem;
+    --gift-copy-width: 70ch;
+}
+.gift-page.gift-style--spacing-compact {
+    --gift-padding: clamp(.85rem, 3vw, 1.65rem);
+    --gift-copy-gap: .85rem;
+}
+.gift-page.gift-style--spacing-airy {
+    --gift-padding: clamp(1.25rem, 5vw, 3.25rem);
+    --gift-copy-gap: 1.7rem;
+}
+.gift-page.gift-style--radius-square {
+    --gift-outer-radius: 0;
+    --gift-inner-radius: 0;
+    --gift-button-radius: 0;
+}
+.gift-page.gift-style--radius-round {
+    --gift-outer-radius: 1.85rem;
+    --gift-inner-radius: 1.2rem;
+    --gift-button-radius: .95rem;
+}
+.gift-page .gift-page__rich {
+    min-inline-size: 0;
+    margin-block-end: var(--gift-copy-gap);
+    overflow-wrap: anywhere;
+    font-size: 1.03rem;
+}
+.gift-page .gift-page__rich--member {
+    margin-block-start: var(--gift-copy-gap);
+    border-block-start: 1px solid var(--gift-line);
+    padding-block-start: var(--gift-copy-gap);
+}
+.gift-page .gift-page__rich :is(h2, h3, h4, h5, h6) {
+    margin-block: 1.4em .5em;
+    color: var(--gift-ink);
+    font-family: var(--gift-title-font);
+    font-weight: 730;
+    letter-spacing: -.015em;
+    line-height: 1.24;
+}
+.gift-page .gift-page__rich h2 { font-size: 1.6em; }
+.gift-page .gift-page__rich h3 { font-size: 1.28em; }
+.gift-page .gift-page__rich :is(h4, h5, h6) { font-size: 1.12em; }
+.gift-page .gift-page__rich :is(p, ul, ol, blockquote) {
+    margin: 0 0 var(--gift-copy-gap);
+}
+.gift-page .gift-page__rich :is(ul, ol) {
+    padding-inline-start: 1.65em;
+}
+.gift-page .gift-page__rich ul { list-style: disc outside; }
+.gift-page .gift-page__rich ol { list-style: decimal outside; }
+.gift-page .gift-page__rich li { margin-block: .25em; }
+.gift-page .gift-page__rich :is(ul, ol) :is(ul, ol) {
+    margin-block: .4em 0;
+}
+.gift-page .gift-page__rich :is(a, a:visited) {
+    color: var(--gift-accent-deep);
+    text-decoration: underline;
+    text-underline-offset: .15em;
+    text-decoration-thickness: .08em;
+}
+.gift-page .gift-page__rich a:focus-visible {
+    outline: 2px solid var(--gift-accent-deep);
+    outline-offset: 3px;
+}
+.gift-page .gift-page__rich hr {
+    border: 0;
+    border-block-start: 1px solid var(--gift-line);
+    margin-block: var(--gift-copy-gap);
+}
+.gift-page .gift-page__rich pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border-radius: var(--gift-inner-radius);
+    margin: 0 0 var(--gift-copy-gap);
+    padding: .65rem 1rem;
+    background: var(--gift-tint);
+    color: var(--gift-ink);
+}
+.gift-page .gift-page__rich code {
+    overflow-wrap: anywhere;
+    color: var(--gift-ink);
+}
+.gift-page .gift-page__rich img {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    margin-block: .8rem var(--gift-copy-gap);
+    border-radius: var(--gift-inner-radius);
+}
+.gift-page .gift-page__rich :is(blockquote, .gift-callout) {
+    border-inline-start: .32rem solid var(--gift-accent);
+    border-radius: var(--gift-inner-radius);
+    padding: .85rem 1.1rem;
+    background: var(--gift-tint);
+    color: var(--gift-ink);
+}
+.gift-page .gift-page__rich :is(blockquote, .gift-callout) > :last-child,
+.gift-page .gift-page__rich > :last-child {
+    margin-block-end: 0;
+}
+.gift-page .gift-page__rich > :first-child {
+    margin-block-start: 0;
 }
 @media (min-width: 54rem) {
     .gift-page--marketing .gift-page__hero--with-media {

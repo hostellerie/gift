@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.4.0 | public-presentation.php
+ * Gift 0.5.0 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -157,6 +157,31 @@ function gift_public_files(array $campaign, array $view, array $presentation, ar
 }
 
 /**
+ * Build CSS classes exclusively from the supported presentation presets.
+ *
+ * @param array $presentation Validated campaign presentation.
+ * @return string Safe space-delimited class names.
+ */
+function gift_public_style_classes(array $presentation)
+{
+    $choices = array(
+        'background' => array('white', 'neutral', 'warm', 'light_blue'),
+        'font' => array('sans', 'serif'),
+        'content_width' => array('standard', 'narrow', 'wide'),
+        'spacing' => array('standard', 'compact', 'airy'),
+        'radius' => array('soft', 'square', 'round'),
+    );
+    $classes = array();
+    foreach ($choices as $key => $options) {
+        // Default values keep the wrapping and typography of existing campaigns.
+        $value = isset($presentation[$key]) && in_array($presentation[$key], $options, true)
+            ? $presentation[$key] : $options[0];
+        $classes[] = 'gift-style--' . str_replace('_', '-', $key) . '-' . str_replace('_', '-', $value);
+    }
+    return implode(' ', $classes);
+}
+
+/**
  * Render the same campaign template in public and admin preview contexts.
  *
  * @param array $offer Selected campaign and attribution context.
@@ -170,7 +195,7 @@ function gift_render_public(array $offer, array $view = array())
     $base = gift_strings();
     $labels = gift_public_strings();
     $preview = !empty($view['preview']);
-    $member = !empty($view['member']);
+    $member = !empty($view['member']) && ($preview || gift_active_member() > 0);
     gift_register_public_assets();
     if (!$campaign) {
         return gift_public_template('message', array(
@@ -181,8 +206,10 @@ function gift_render_public(array $offer, array $view = array())
     $presentation = gift_presentation($campaign);
     $design = in_array($presentation['design'], array('minimal', 'editorial', 'marketing'), true)
         ? $presentation['design'] : 'minimal';
-    $palette = in_array($presentation['palette'], array('slate', 'teal', 'indigo'), true)
-        ? $presentation['palette'] : 'slate';
+    $accent = !empty($presentation['accent']) ? $presentation['accent'] : $presentation['palette'];
+    $palette = in_array($accent, array('slate', 'teal', 'indigo'), true) ? $accent : 'slate';
+    $guestContent = gift_presentation_content($presentation, 'guest', $campaign['description'], $preview);
+    $memberContent = $member ? gift_presentation_content($presentation, 'member', '', $preview) : '';
     $anonymous = $preview ? !$member : !empty($view['anonymous']);
     $canRegister = isset($view['can_register']) ? !empty($view['can_register'])
         : empty($_CONF['disable_new_user_registration']);
@@ -207,7 +234,7 @@ function gift_render_public(array $offer, array $view = array())
             'label' => gift_h($primaryLabel !== '' ? $primaryLabel : $actionLabel),
         ));
     }
-    $earlyAction = $design === 'marketing' && $primary !== '';
+    $earlyAction = $design === 'marketing' && $primary !== '' && (!$member || $memberContent === '');
 
     return gift_public_template('campaign', array(
         'preview' => $preview,
@@ -215,14 +242,15 @@ function gift_render_public(array $offer, array $view = array())
         'preview_notice' => gift_h($labels['preview_notice']),
         'design' => $design,
         'palette' => $palette,
+        'style_classes' => gift_public_style_classes($presentation),
         // Preview is embedded beneath the administration H1.
         'heading' => $preview ? 'h2' : 'h1',
         'heading_id' => 'gift-' . ($preview ? 'preview-' : 'title-') . (int) $campaign['id'],
         'title' => gift_h($campaign['title']),
         'show_subtitle' => $presentation['subtitle'] !== '',
         'subtitle' => gift_h($presentation['subtitle']),
-        'show_description' => $campaign['description'] !== '',
-        'description' => gift_h($campaign['description']),
+        'guest_content' => $guestContent,
+        'member_content' => $memberContent,
         'has_image_class' => $image === '' ? '' : 'gift-page__hero--with-media',
         'image' => gift_h($image),
         'image_alt' => gift_h($imageAlt),
