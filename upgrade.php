@@ -307,7 +307,9 @@ function gift_upgrade_unicode()
     return gift_unicode_storage_ready(true);
 }
 
-/** Add missing aggregate navigation columns; safe to retry under upgrade lock. */
+/** Add missing aggregate navigation columns; safe to retry under upgrade lock.
+ * @return bool Whether the columns were added or already exist.
+ */
 function gift_upgrade_auth_metrics()
 {
     global $_TABLES;

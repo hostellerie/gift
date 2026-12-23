@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | tests/admin_ui.php
+ * Gift 0.5.9 | tests/admin_ui.php
  * Render isolated campaign list and editor fixtures without Geeklog services.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -62,7 +62,7 @@ $presentationReady = $richPresentationReady = $newAudience = true;
 $campaignForm = array('id' => 0, 'title' => 'New gift', 'description' => 'Fallback',
     'image_url' => '', 'starts' => '', 'ends' => '', 'state' => 'draft',
     'design' => 'minimal', 'palette' => 'slate', 'subtitle' => '', 'image_alt' => '',
-    'cta_guests' => '', 'cta_members' => '', 'thank_you' => '', 'feedback_label' => '',
+    'access_mode' => 'reactivation', 'cta_guests' => '', 'cta_members' => '', 'thank_you' => '', 'feedback_label' => '',
     'feedback_url' => '', 'background' => 'white', 'accent' => 'slate', 'font' => 'sans',
     'content_width' => 'standard', 'spacing' => 'standard', 'radius' => 'soft',
     'guest_mode' => 'plain', 'guest_content' => 'hello',

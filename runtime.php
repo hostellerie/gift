@@ -133,7 +133,9 @@ function gift_enabled()
     return gift_schema_state() !== 'unavailable';
 }
 
-/** Require a verified 0.5.9 schema before navigation measurement. */
+/** Require a verified 0.5.9 schema before navigation measurement.
+ * @return bool Whether the new metrics are installed.
+ */
 function gift_schema_has_059()
 {
     global $_TABLES;
@@ -394,7 +396,13 @@ function gift_touch($now)
         WHERE token_hash = $key AND expires_at > " . (int) $now);
 }
 
-/** Record a permitted aggregate account navigation event, never personal data. */
+/** Record a permitted aggregate account navigation event, never personal data.
+ * @param array|null $options Site measurement options.
+ * @param array $offer Resolved campaign and source.
+ * @param int $now Event timestamp.
+ * @param string $metric Aggregate event name.
+ * @return void
+ */
 function gift_record_auth_action($options, $offer, $now, $metric)
 {
     if (!gift_measures($options) || !gift_schema_has_059() || empty($offer['campaign'])

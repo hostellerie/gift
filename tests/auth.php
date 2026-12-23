@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.5.8
+ * Gift for Geeklog 0.5.9
  * tests/auth.php
  *
  * Navigation regressions with isolated native adapter doubles.
@@ -164,4 +164,21 @@ auth_landing('/site/users.php', array('mode'=>'newpwd','uid'=>'3','rid'=>'fixtur
 auth_expect('verified native form establishes continuation only', 'verify:fbp9', $cookie[1]);
 $_COOKIE['qa_return'] = 'verify:fbp9';
 auth_expect('return after native set-password success', 'https://gift.example/site/gift/fbp9', auth_landing('/site/users.php', array('msg'=>'53')));
+$_COOKIE = array();
+try {
+    gift_auth_begin('recover', 'nl7');
+    throw new LogicException('Expected recovery redirect');
+} catch (RuntimeException $redirect) {
+    auth_expect('native password recovery route', 'https://gift.example/site/users.php?mode=getpassword', $redirect->getMessage());
+}
+auth_expect('recovery cookie', 'recover:nl7', $cookie[1]);
+$_COOKIE['qa_return'] = 'recover:nl7';
+auth_landing('/site/users.php', array('mode'=>'newpwd','uid'=>'3','rid'=>'fixture123456789'));
+auth_expect('existing recovery takes precedence over old signup', 'recover:nl7', $cookie[1]);
+auth_expect('native password success remains visible', null, auth_landing('/site/users.php', array('msg'=>'53')));
+gift_auth_mark_login(3);
+auth_expect('recovery returns to original gift', 'ready:nl7', $cookie[1]);
+$_CONF['disable_new_user_registration'] = 1;
+auth_expect('registration disabled', false, gift_auth_kind_allowed('signup'));
+auth_expect('recovery remains available', true, gift_auth_kind_allowed('recover'));
 echo "Gift navigation tests passed.\n";

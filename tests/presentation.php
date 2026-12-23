@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | tests/presentation.php
+ * Gift 0.5.9 | tests/presentation.php
  * Exercise backwards-compatible presentation parsing and strict form boundaries.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -127,3 +127,8 @@ if (!$nativeSystem) {
         'guest_content' => '<!-- No visible content -->')) === false,
         'invalid HTML-only content is not silently saved as an empty panel');
 }
+
+gift_presentation_expect(gift_presentation_defaults()['access_mode'] === 'reactivation'
+    && gift_presentation_validate(array('access_mode' => 'bad')) === false
+    && gift_presentation(gift_presentation_storage(gift_presentation_validate(array('access_mode' => 'acquisition'))))['access_mode'] === 'acquisition',
+    'access priority defaults, validation and round trip');

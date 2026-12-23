@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | tests/presentation-migration.php
+ * Gift 0.5.9 | tests/presentation-migration.php
  * Verify the real MySQL/MariaDB native migration over three isolated site prefixes.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -471,3 +471,16 @@ gift_presentation_migration_expect(gift_upgrade_051('0.5.8') && gift_upgrade_051
     && $c->get_config('gift')['public_columns'] === 0 && gift_unicode_storage_ready(true)
     && gift_publication('fbp1')['copy'] === $copy && !gift_upgrade_051('0.5.7'),
     '0.5.8 preserves settings and Unicode on repeated upgrades');
+
+// Simulate the previous schema, then verify retry-safe addition without altering old counts.
+foreach (gift_auth_metrics() as $metric) {
+    DB_query("ALTER TABLE {$_TABLES['gift_stat_daily']} DROP COLUMN $metric");
+}
+gift_presentation_migration_expect(gift_upgrade_051('0.5.9') && gift_upgrade_051('0.5.9')
+    && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.9'
+    && gift_stats_report('2026-12-10', '2026-12-10', 'total')[0]['landings'] === 7
+    && gift_presentation(gift_campaign(1))['access_mode'] === 'reactivation',
+    '0.5.9 preserves previous activity and defaults to reactivation');
+gift_presentation_migration_expect(gift_stats_bump('2026-12-10', 1, 1, 'login_choices')
+    && gift_stats_report('2026-12-10', '2026-12-10', 'total')[0]['login_choices'] === 1,
+    'new aggregate navigation events are recorded independently');

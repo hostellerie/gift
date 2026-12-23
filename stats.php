@@ -33,7 +33,9 @@ function gift_stats_day($now)
     return $date->setTimezone(gift_timezone())->format('Y-m-d');
 }
 
-/** Aggregate navigation metrics introduced in 0.5.9. */
+/** Aggregate navigation metrics introduced in 0.5.9.
+ * @return array Allowlisted metric names.
+ */
 function gift_auth_metrics()
 {
     return array('login_choices', 'recovery_choices', 'signup_choices', 'auth_returns');

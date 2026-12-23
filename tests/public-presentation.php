@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | tests/public-presentation.php
+ * Gift 0.5.9 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -119,7 +119,7 @@ function COM_getLanguageName()
  */
 function plugin_chkVersion_gift()
 {
-    return '0.5.8';
+    return '0.5.9';
 }
 
 /**
@@ -175,7 +175,8 @@ function gift_h($value)
 function gift_strings()
 {
     return array('unavailable'=>'Unavailable', 'return_pending'=>'Pending', 'member'=>'Membership',
-        'register'=>'Sign up', 'signin'=>'Sign in', 'retrieve'=>'Download');
+        'register'=>'Sign up', 'signin'=>'Sign in', 'retrieve'=>'Download',
+        'gift_signin'=>'Sign in to my account', 'gift_recover'=>'Recover account', 'gift_recover_help'=>'Use your existing account.');
 }
 
 /**
@@ -232,7 +233,7 @@ $campaign = array(
     'resources' => '["guide.pdf","../forbidden"]',
     'image_url' => 'https://image.example/cover.png',
     'presentation_fixture' => array(
-        'design' => 'marketing', 'palette' => 'teal', 'subtitle' => 'A clear <subtitle>',
+        'access_mode' => 'acquisition', 'design' => 'marketing', 'palette' => 'teal', 'subtitle' => 'A clear <subtitle>',
         'image_alt' => 'Cover of "Guide"', 'cta_guests' => 'Get the guide',
         'cta_members' => 'Get the PDF', 'feedback_url' => 'https://feedback.example/form', 'feedback_label' => '',
         'thank_you' => 'Thanks <for downloading>',
@@ -257,10 +258,19 @@ presentation_expect('Cover of &quot;Guide&quot;', $v['image_alt']);
 $cta = json_decode($v['early_primary'], true);
 presentation_expect('Get the guide', $cta['values']['label']);
 presentation_expect('https://gift.example/base/gift/fbp8?start=signup', $cta['values']['href']);
-presentation_expect(true, $v['secondary_login']);
+$account = json_decode($v['account_actions_html'], true)['values'];
+presentation_expect(true, $account['secondary_action']);
+presentation_expect('https://gift.example/base/gift/fbp8?start=login', $account['secondary_link']);
+presentation_expect('https://gift.example/base/gift/fbp8?start=recover', $account['recovery_link']);
 presentation_expect(true, $v['pending']);
 presentation_expect('', $v['body_primary']);
 presentation_expect(0, $csrfCreated);
+$offer['campaign']['presentation_fixture']['access_mode'] = 'reactivation';
+$reactivate = json_decode(gift_render_public($offer, array('anonymous' => true, 'can_register' => true,
+    'target' => 'https://gift.example/base/gift/fbp8')), true)['values'];
+presentation_expect('Sign in to my account', json_decode($reactivate['early_primary'], true)['values']['label']);
+presentation_expect('https://gift.example/base/gift/fbp8?start=signup',
+    json_decode($reactivate['account_actions_html'], true)['values']['secondary_link']);
 
 $preview = json_decode(gift_render_public($offer, array('preview' => true, 'member' => true)), true);
 presentation_expect(true, $preview['values']['preview']);
@@ -324,7 +334,7 @@ presentation_expect('https://image.example/cover.png', gift_public_url('https://
 
 $_CONF['disable_new_user_registration'] = 1;
 $mockGuest = json_decode(gift_render_public($offer, array('preview' => true, 'member' => false)), true);
-presentation_expect(false, $mockGuest['values']['secondary_login']);
+presentation_expect(false, json_decode($mockGuest['values']['account_actions_html'], true)['values']['secondary_action']);
 $mockLogin = json_decode($mockGuest['values']['body_primary'], true);
 presentation_expect(true, $mockLogin['values']['preview']);
 presentation_expect('?start=login', $mockLogin['values']['href']);
@@ -333,7 +343,7 @@ $doc = gift_public_document('content', 'Gift');
 presentation_expect('menu', $doc['documentOptions']['what']);
 presentation_expect(true, $doc['documentOptions']['rightblock']);
 presentation_expect('content', $doc['body']);
-presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.8')), $resourceCalls);
+presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.9')), $resourceCalls);
 $fixtureConfig = array('public_columns' => 0);
 $focused = gift_public_document('content', 'Gift');
 presentation_expect('none', $focused['documentOptions']['what']);

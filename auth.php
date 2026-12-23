@@ -103,7 +103,10 @@ function gift_auth_cookie($stage, $reference = '', $ttl = 1200)
         $stage === '' ? time() - 3600 : time() + $ttl, $path, '', $secure, 'Lax');
 }
 
-/** Check whether the requested native account action is supported. */
+/** Check whether the requested native account action is supported.
+ * @param string $kind Account action.
+ * @return bool Whether permitted.
+ */
 function gift_auth_kind_allowed($kind)
 {
     global $_CONF;
