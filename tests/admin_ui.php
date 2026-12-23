@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | tests/admin_ui.php
+ * Gift 0.5.10 | tests/admin_ui.php
  * Render isolated campaign list and editor fixtures without Geeklog services.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -122,3 +122,21 @@ gift_ui_check(gift_config_text('30–365') === '30&ndash;365',
 $css = file_get_contents(dirname(__DIR__) . '/admin/gift-admin.css');
 gift_ui_check(strpos($css, 'prefers-color-scheme') === false && strpos($css, 'background: transparent;') !== false,
     'administration does not switch theme based on browser dark preference');
+
+$activeSection = 'publication';
+$publicationAccessReady = true;
+$publications = array();
+$publicationForm = array('id' => 0, 'copy' => '', 'original_url' => '', 'enabled' => 1,
+    'published_at' => '', 'campaign' => 1, 'channel' => 'facebook/post', 'access_mode' => 'balanced',
+    'image_url' => 'https://example.org/image.png', 'image_alt' => 'Image');
+$choices = array(1 => 'Gift');
+$sourceChoices = array('facebook/post' => 'Facebook');
+$op = '';
+ob_start();
+require dirname(__DIR__) . '/admin/view.php';
+$publicationHtml = ob_get_clean();
+gift_ui_check(strpos($publicationHtml, 'name="access_mode"') !== false
+    && strpos($publicationHtml, 'value="balanced" selected') !== false
+    && strpos($publicationHtml, 'name="image_url"') !== false
+    && strpos($publicationHtml, 'https://example.org/image.png') !== false
+    && strpos($publicationHtml, 'name="image_alt"') !== false, 'publication override and image fields');

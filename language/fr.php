@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | language/fr.php
+ * Gift 0.5.10 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -8,6 +8,12 @@
  * @package Gift
  */
 return array(
+    'publication_image' => 'URL de l’image mise en avant',
+    'publication_image_help' => 'Image publique facultative pour cette publication et son aperçu de partage. Laissez vide pour utiliser l’image du cadeau. Ne sélectionnez pas une ressource privée du cadeau.',
+    'publication_access_mode' => 'Priorité d’accès de la publication',
+    'access_inherit' => 'Hériter de la campagne',
+    'access_balanced' => 'Équilibrée (connexion et inscription au même niveau)',
+    'publication_access_help' => 'Choisissez le public de ce lien. Un même cadeau peut privilégier les comptes existants par email et les inscriptions sur les réseaux sociaux. La récupération reste disponible ; l’inscription respecte les réglages du site.',
     'access_mode' => 'Priorité d’accès à la campagne',
     'access_reactivation' => 'Membres existants (réactivation)',
     'access_acquisition' => 'Nouveaux comptes (acquisition)',
@@ -16,7 +22,7 @@ return array(
     'gift_recover' => 'Mot de passe ou identifiant oublié ?',
     'gift_recover_help' => 'Déjà membre ? Retrouvez votre compte plutôt que d’en créer un autre. Utilisez votre adresse email ou votre identifiant. Terminez la récupération dans ce navigateur, puis connectez-vous ; si nécessaire, rouvrez le lien original du cadeau.',
     'report_auth_actions' => 'Actions d’accès au compte par date d’événement',
-    'report_auth_method' => 'Mesures disponibles depuis Gift 0.5.9 uniquement. Il s’agit de requêtes admissibles et de retours authentifiés, non de visiteurs uniques ni de réinitialisations confirmées. Les dates antérieures ne sont pas mesurées. Le retour est comptabilisé pour l’offre affichée à ce moment.',
+    'report_auth_method' => 'Mesures disponibles depuis Gift 0.5.10 uniquement. Il s’agit de requêtes admissibles et de retours authentifiés, non de visiteurs uniques ni de réinitialisations confirmées. Les dates antérieures ne sont pas mesurées. Le retour est comptabilisé pour l’offre affichée à ce moment.',
     'report_login_choices' => 'Demandes de connexion',
     'report_recovery_choices' => 'Demandes de récupération',
     'report_signup_choices' => 'Demandes d’inscription',
@@ -26,7 +32,7 @@ return array(
     'retrieve'=>'Récupérer votre cadeau', 'not_found'=>'Cadeau introuvable.', 'denied'=>'Accès refusé.',
     'campaigns'=>'Campagnes', 'publications'=>'Publications', 'reports'=>'Résultats', 'settings'=>'Paramètres',
     'title'=>'Titre', 'description'=>'Description (texte brut)', 'resources'=>'Noms des fichiers privés (un par ligne)',
-    'image'=>'URL de l’illustration (facultatif)', 'start'=>'Début', 'end'=>'Fin', 'state'=>'État',
+    'image'=>'URL de l’image mise en avant (facultatif)', 'start'=>'Début', 'end'=>'Fin', 'state'=>'État',
     'save'=>'Enregistrer', 'saved'=>'Enregistré.', 'invalid'=>'Vérifiez les valeurs obligatoires et les dates.',
     'preview'=>'Aperçu', 'edit'=>'Modifier', 'current'=>'Cadeau en cours', 'none'=>'Aucune',
     'source'=>'Canal et format', 'text'=>'Texte de la publication', 'url'=>'URL originale', 'date'=>'Date de publication',

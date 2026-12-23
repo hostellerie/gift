@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | public-presentation.php
+ * Gift 0.5.10 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -71,6 +71,50 @@ function gift_public_url($value)
 }
 
 /**
+ * Resolve the featured image of the displayed gift, including a publication override.
+ * @param array $offer The selected campaign and eligible source.
+ * @return array Safe image URL and its matching plain alternative text.
+ */
+function gift_public_media(array $offer)
+{
+    $campaign = $offer['campaign'];
+    $presentation = gift_presentation($campaign);
+    $source = isset($offer['source']) ? $offer['source'] : null;
+    if ($source && isset($source['campaign_id'], $source['image_url'])
+        && (string) $source['campaign_id'] === (string) $campaign['id']) {
+        $image = gift_public_url($source['image_url']);
+        if ($image !== '') {
+            return array('url' => $image, 'alt' => isset($source['image_alt']) && is_string($source['image_alt']) ? $source['image_alt'] : '');
+        }
+    }
+    return array('url' => gift_public_url($campaign['image_url']),
+        'alt' => isset($presentation['image_alt']) ? $presentation['image_alt'] : '');
+}
+
+/**
+ * Produce escaped Open Graph tags for the selected public gift, not private resources.
+ * @param array $offer The selected campaign and source.
+ * @param string $target Absolute public gift reference.
+ * @return string Head markup, empty when there is no featured image.
+ */
+function gift_public_share_head(array $offer, $target)
+{
+    $media = gift_public_media($offer);
+    if ($media['url'] === '') {
+        return '';
+    }
+    $values = array('og:title' => $offer['campaign']['title'], 'og:type' => 'website',
+        'og:url' => gift_public_url($target), 'og:image' => $media['url'], 'og:image:alt' => $media['alt']);
+    $html = '';
+    foreach ($values as $property => $value) {
+        if ($value !== '') {
+            $html .= '<meta property="' . gift_h($property) . '" content="' . gift_h($value) . '">' . "\n";
+        }
+    }
+    return $html;
+}
+
+/**
  * Render one owned public template through Geeklog.
  *
  * @param string $file Fixed plugin-owned template basename.
@@ -91,14 +135,18 @@ function gift_public_template($file, array $values)
  * @param string $body Rendered plugin fragment.
  * @param string $title Plain document title.
  * @param int $status HTTP status to pass to the native theme.
+ * @param string $headerCode Trusted plugin-generated head markup.
  * @return string Full Geeklog document.
  */
-function gift_public_document($body, $title = 'Gift', $status = 200)
+function gift_public_document($body, $title = 'Gift', $status = 200, $headerCode = '')
 {
     gift_register_public_assets();
     // Core defaults rightblock to -1, which delegates to show_right_blocks and may hide it.
     $information = array('pagetitle' => gift_h($title), 'httpstatus' => $status,
         'what' => 'menu', 'rightblock' => true);
+    if ($headerCode !== '') {
+        $information['headercode'] = $headerCode;
+    }
     $c = config::get_instance();
     $settings = $c->group_exists('gift') ? $c->get_config('gift') : array();
     if (isset($settings['public_columns']) && in_array($settings['public_columns'], array(0, '0', false), true)) {
@@ -311,10 +359,17 @@ function gift_render_public(array $offer, array $view = array())
     $files = $member ? gift_public_files($campaign, $view, $presentation, $base) : '';
     $feedback = $files !== '' ? gift_public_url($presentation['feedback_url']) : '';
     $feedbackLabel = $presentation['feedback_label'] !== '' ? $presentation['feedback_label'] : $labels['feedback'];
-    $acquisition = $signup && $presentation['access_mode'] === 'acquisition';
+    $accessMode = $presentation['access_mode'];
+    if (!empty($offer['source']['access_mode'])
+        && in_array($offer['source']['access_mode'], array('reactivation', 'acquisition', 'balanced'), true)) {
+        $accessMode = $offer['source']['access_mode'];
+    }
+    $acquisition = $signup && $accessMode === 'acquisition';
+    $balanced = $signup && $accessMode === 'balanced';
     $primaryLabel = $acquisition ? $presentation['cta_guests'] : '';
-    $image = gift_public_url($campaign['image_url']);
-    $imageAlt = isset($presentation['image_alt']) ? $presentation['image_alt'] : '';
+    $media = gift_public_media($offer);
+    $image = $media['url'];
+    $imageAlt = $media['alt'];
     $thanks = !empty($presentation['thank_you']) ? $presentation['thank_you'] : $labels['thanks'];
     $primary = $files;
     if ($login) {
@@ -325,13 +380,20 @@ function gift_render_public(array $offer, array $view = array())
             'href' => gift_h($target . $separator . 'start=' . $action),
             'label' => gift_h($primaryLabel !== '' ? $primaryLabel : $actionLabel),
         ));
+        if ($balanced) {
+            $primary .= gift_public_template('primary-action', array(
+                'preview' => $preview,
+                'href' => gift_h($target . $separator . 'start=signup'),
+                'label' => gift_h($base['register']),
+            ));
+        }
     }
     $earlyAction = $design === 'marketing' && $primary !== '' && (!$member || $memberContent === '');
 
     $accountActions = $login ? gift_public_template('account-actions', array(
         'preview' => $preview,
         'account_actions' => $login,
-        'secondary_action' => $signup,
+        'secondary_action' => $signup && !$balanced,
         'secondary_link' => gift_h($target . $separator . 'start=' . ($acquisition ? 'login' : 'signup')),
         'secondary_label' => gift_h($acquisition ? $base['signin'] : $base['register']),
         'recovery_link' => gift_h($target . $separator . 'start=recover'),

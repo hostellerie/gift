@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | admin/index.php
+ * Gift 0.5.10 | admin/index.php
  *
  * Native Gift administration entry point, protected by Gift ACL and CSRF.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -179,14 +179,18 @@ if ($op === 'campaign') {
     }
 }
 
-$publicationForm = array('id' => 0, 'copy' => '', 'original_url' => '', 'enabled' => 1,
-    'published_at' => '', 'campaign' => 0, 'channel' => 'facebook/post');
+$publicationAccessReady = gift_schema_has_0510();
+$publicationForm = array('id' => 0, 'copy' => '', 'original_url' => '', 'enabled' => 1, 'access_mode' => 'inherit',
+    'image_url' => '', 'image_alt' => '', 'published_at' => '', 'campaign' => 0, 'channel' => 'facebook/post');
 $publicationId = $op === 'publication' ? gift_admin_id($_POST, 'id', $lookupErrors) : gift_admin_query_id('publication');
 foreach ($publications as $row) {
     if ($publicationId === (int) $row['id']) {
         $publicationForm = array('id' => $row['id'], 'copy' => $row['copy'], 'original_url' => $row['original_url'],
             'enabled' => $row['enabled'], 'published_at' => gift_admin_datetime($row['published_at']),
-            'campaign' => $row['campaign_id'], 'channel' => '');
+            'campaign' => $row['campaign_id'], 'channel' => '',
+            'access_mode' => isset($row['access_mode']) ? $row['access_mode'] : 'inherit',
+            'image_url' => isset($row['image_url']) ? $row['image_url'] : '',
+            'image_alt' => isset($row['image_alt']) ? $row['image_alt'] : '');
         break;
     }
 }

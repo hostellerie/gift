@@ -3,6 +3,14 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.10 — publication access priority
+
+- Each publication can inherit the campaign or override it with reactivation, acquisition or balanced access.
+- Existing links inherit automatically; direct links retain campaign defaults. Eligible historical links retain their audience preference on fallback to the current gift.
+- Optional public featured image and alternative text per publication, with campaign inheritance and Open Graph share metadata. Expired gifts never show their old image on the replacement gift.
+- Balanced access presents both native actions equally when registration is open; recovery and measurement remain unchanged.
+- Add publication access and featured image columns through a retry-safe native migration, preserving existing campaigns, links and statistics.
+
 ## 0.5.9 — existing account recovery
 
 - Default to existing-member sign-in; acquisition campaigns can explicitly prioritize registration.

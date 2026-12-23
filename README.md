@@ -9,7 +9,7 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog
    MySQL/MariaDB driver. The version requirements are not a claim that every
    combination was tested. Download the latest development ZIP from [`dist/`](dist/)
-   (for example `gift_0.5.9_2.2.2.zip`). The name contains the Gift version
+   (for example `gift_0.5.10_2.2.2.zip`). The name contains the Gift version
    and minimum Geeklog version, both read from `plugin.json`. The ZIP contains
    a top-level `gift/` directory and is refreshed automatically on `main` only
    after all development checks pass. The adjacent SHA-256 file verifies it.
@@ -266,3 +266,9 @@ dossiers ou tables existants sans sauvegarde et sans vérifier leur provenance.
 ### Campaign access priority (0.5.9)
 
 Existing campaigns default to reactivation: sign in, recover an existing account, or create an account if registration is enabled. Select acquisition in the campaign settings to put signup first; the custom guest CTA applies only to that primary signup. Native recovery keeps the original reference for 48 hours in the same browser; if using another browser or device, reopen the original gift link after signing in. No remote login or account linking is added. The new aggregate action counters are available only after native plugin upgrade and respect the existing measurement settings; do not interpret them as unique users or successful password resets.
+
+### Publication access priority (0.5.10)
+
+Each publication can inherit the campaign (default), prioritize existing members, prioritize new registrations, or present both actions equally. Account recovery remains available in every mode; disabled registration is always respected. A direct gift link uses the campaign setting. When an eligible historical publication leads to the current default gift, its audience preference is retained along with its source attribution. Existing publications inherit automatically after upgrade. Use distinct publication references for comparisons and keep their mode fixed while measuring; past statistics are not retroactively labelled by access mode.
+
+Set a public HTTP(S) featured image URL and optional alternative text per publication. Blank inherits the campaign image. The displayed image is also exposed as Open Graph metadata through the native document head; social services may cache previews. For historical links redirected to a newer gift, the current gift image is used rather than advertising an expired gift. Private files remain protected and are never used as public image sources automatically.

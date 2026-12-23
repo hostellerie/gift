@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | tests/presentation-migration.php
+ * Gift 0.5.10 | tests/presentation-migration.php
  * Verify the real MySQL/MariaDB native migration over three isolated site prefixes.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -484,3 +484,42 @@ gift_presentation_migration_expect(gift_upgrade_051('0.5.9') && gift_upgrade_051
 gift_presentation_migration_expect(gift_stats_bump('2026-12-10', 1, 1, 'login_choices')
     && gift_stats_report('2026-12-10', '2026-12-10', 'total')[0]['login_choices'] === 1,
     'new aggregate navigation events are recorded independently');
+
+foreach (array('access_mode','image_url','image_alt') as $column) {
+    DB_query("ALTER TABLE {$_TABLES['gift_publication']} DROP COLUMN $column");
+}
+gift_presentation_migration_expect(gift_upgrade_051('0.5.10') && gift_upgrade_051('0.5.10')
+    && gift_schema_has_0510() && gift_schema_has_059()
+    && gift_publication('fbp1')['access_mode'] === 'inherit'
+    && gift_publication('fbp1')['image_url'] === ''
+    && gift_publication('fbp1')['copy'] === $copy
+    && gift_stats_report('2026-12-10', '2026-12-10', 'total')[0]['login_choices'] === 1,
+    '0.5.10 preserves publications, Unicode and all existing account measurements');
+$baseInput = array('copy' => $copy, 'original_url' => '', 'published_at' => '', 'enabled' => '1');
+$errors = array();
+gift_presentation_migration_expect(gift_admin_save_publication(1, $baseInput + array('access_mode' => 'balanced',
+    'image_url' => 'https://example.org/social.png', 'image_alt' => 'Écologie 🎁'), $errors) === null
+    && gift_publication('fbp1')['access_mode'] === 'balanced'
+    && gift_publication('fbp1')['image_url'] === 'https://example.org/social.png'
+    && gift_publication('fbp1')['image_alt'] === 'Écologie 🎁',
+    'publication access and featured image round trip');
+$errors = array();
+gift_presentation_migration_expect(gift_admin_save_publication(1, $baseInput, $errors) === null
+    && gift_publication('fbp1')['access_mode'] === 'balanced'
+    && gift_publication('fbp1')['image_url'] === 'https://example.org/social.png',
+    'older edit forms never clear existing overrides');
+$errors = array();
+gift_presentation_migration_expect(gift_admin_save_publication(1, $baseInput + array('access_mode' => 'invalid',
+    'image_url' => 'javascript://invalid.example'), $errors) === 'invalid'
+    && isset($errors['access_mode'], $errors['image_url'])
+    && gift_publication('fbp1')['access_mode'] === 'balanced',
+    'invalid publication settings are rejected without writes');
+$errors = array();
+gift_presentation_migration_expect(gift_admin_save_publication(1, $baseInput + array('access_mode' => 'inherit',
+    'image_url' => '', 'image_alt' => ''), $errors) === null
+    && gift_publication('fbp1')['access_mode'] === 'inherit'
+    && gift_publication('fbp1')['image_url'] === '',
+    'publication can restore campaign inheritance');
+gift_presentation_test_site('sibling51_', 'after510');
+gift_presentation_migration_expect(!gift_schema_has_0510() && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.0',
+    'publication migration is scoped to one site');

@@ -1,9 +1,15 @@
 # Gift — development roadmap
 
-**Status (23 December 2026):** 0.5.9 is the current development candidate on
+**Status (23 December 2026):** 0.5.10 is the current development candidate on
 `main`. Field validation is pending. No stable release has been declared.
 See [proposals for future iterations](#7-proposals-for-future-iterations)
 for ideas awaiting prioritization.
+
+### 0.5.10: publication-level access priority
+
+- Test inheritance, explicit overrides, balanced controls, closed registration and historical link fallback. Verify publication image override, campaign fallback, safe metadata and preview cache behavior.
+- Compare publication-specific paths using distinct references with a fixed mode per experiment; do not retroactively classify previous statistics by access mode.
+- Validate migration, existing data, repeated upgrade, shared-site isolation and the actual themes.
 
 ### 0.5.9: reduce existing-account friction
 

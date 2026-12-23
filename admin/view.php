@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | admin/view.php
+ * Gift 0.5.10 | admin/view.php
  *
  * Render the admin controller's prepared campaigns, file library and reports.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -229,6 +229,8 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 </section>
 
 <?php elseif ($activeSection === 'publication'): ?>
+<?php $accessChoices = array('inherit' => $t['access_inherit'], 'reactivation' => $t['access_reactivation'],
+    'acquisition' => $t['access_acquisition'], 'balanced' => $t['access_balanced']); ?>
 <section aria-labelledby="publication">
 <h2 id="publication" tabindex="-1"><?= gift_h($t['publications']) ?></h2>
 <?php if (!$publications): ?><p><?= gift_h($t['admin_empty_publications']) ?></p><?php endif; ?>
@@ -239,6 +241,9 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <li>
         <a href="<?= gift_h(gift_url($label)) ?>"><?= gift_h($label) ?></a>
         <code><?= gift_h(gift_url($label)) ?></code>
+        <?php if ($publicationAccessReady): ?>
+        <span><?= gift_h($accessChoices[isset($row['access_mode']) && isset($accessChoices[$row['access_mode']]) ? $row['access_mode'] : 'inherit']) ?></span>
+        <?php endif; ?>
         <?php if (!empty($options['pretty_links'])): ?>
         <a href="<?= gift_h(gift_url($label, true)) ?>"><?= gift_h($t['portable_link']) ?></a>
         <?php endif; ?>
@@ -256,6 +261,15 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <?php if ((int) $publicationForm['id'] === 0): ?>
     <?= gift_admin_select($t['campaigns'], 'campaign', $choices, $publicationForm['campaign'], $formErrors, $t['invalid_value']) ?>
     <?= gift_admin_select($t['source'], 'channel', $sourceChoices, $publicationForm['channel'], $formErrors, $t['invalid_value']) ?>
+    <?php endif; ?>
+    <?php if ($publicationAccessReady): ?>
+    <?= gift_admin_select($t['publication_access_mode'], 'access_mode', $accessChoices, $publicationForm['access_mode'], $formErrors, $t['invalid_value']) ?>
+    <p><?= gift_h($t['publication_access_help']) ?></p>
+    <?= gift_admin_field($t['publication_image'], 'image_url', $publicationForm['image_url'], 'url', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_field($t['image_alt'], 'image_alt', $publicationForm['image_alt'], 'text', $formErrors, $t['invalid_value']) ?>
+    <p><?= gift_h($t['publication_image_help']) ?></p>
+    <?php else: ?>
+    <p><?= gift_h($t['upgrade_required']) ?></p>
     <?php endif; ?>
     <?= gift_admin_field($t['text'], 'copy', $publicationForm['copy'], 'textarea', $formErrors, $t['invalid_value']) ?>
     <?= gift_admin_field($t['url'], 'original_url', $publicationForm['original_url'], 'url', $formErrors, $t['invalid_value']) ?>

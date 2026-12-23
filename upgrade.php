@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | upgrade.php
+ * Gift 0.5.10 | upgrade.php
  * Native additive migrations from the 0.1.0 development schema.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -330,18 +330,44 @@ function gift_upgrade_auth_metrics()
 }
 
 /**
+ * Add publication access and optional featured image without rewriting existing publications.
+ * @return bool Whether all columns exist or were added successfully.
+ */
+function gift_upgrade_publication_access()
+{
+    global $_TABLES;
+    $table = $_TABLES['gift_publication'];
+    $missing = array('access_mode' => "VARCHAR(12) NOT NULL DEFAULT 'inherit'",
+        'image_url' => "VARCHAR(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT ''",
+        'image_alt' => "VARCHAR(180) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT ''");
+    $result = DB_query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME="
+        . gift_sql($table), 1);
+    if ($result === false) {
+        return false;
+    }
+    while ($row = DB_fetchArray($result, false)) {
+        unset($missing[$row['COLUMN_NAME']]);
+    }
+    $alter = array();
+    foreach ($missing as $name => $definition) {
+        $alter[] = "ADD COLUMN $name $definition";
+    }
+    return !$alter || DB_query("ALTER TABLE $table " . implode(', ', $alter), 1) !== false;
+}
+
+/**
  * Add native settings and migrate Gift content to full Unicode when requested.
  *
  * Keep 0.5.0 usable during a staggered upgrade; register the new configuration
  * only within the selected site and publish the new version last.
  *
- * @param string $target Target version, 0.5.1 through 0.5.9 (additive configuration and Unicode storage).
+ * @param string $target Target version, 0.5.1 through 0.5.10 (additive configuration and Unicode storage).
  * @return bool True when the native configuration and schema are verified.
  */
 function gift_upgrade_051($target = '0.5.1')
 {
     global $_TABLES, $_DB_table_prefix;
-    if (!in_array($target, array('0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9'), true)) {
+    if (!in_array($target, array('0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10'), true)) {
         return false;
     }
     if (!plugin_compatible_with_this_version_gift('gift')) {
@@ -364,13 +390,19 @@ function gift_upgrade_051($target = '0.5.1')
     }
     try {
         $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
-        if (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9'), true)
+        if (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10'), true)
             || version_compare($version, $target, '>')
             || !gift_schema_columns_present($version) || !plugin_load_configuration_gift('gift')
             || (version_compare($target, '0.5.5', '>=') && !gift_upgrade_unicode())) {
             return false;
         }
-        if ($target === '0.5.9' && (!gift_upgrade_auth_metrics() || !gift_schema_columns_present($target))) {
+        if (in_array($target, array('0.5.9', '0.5.10'), true) && !gift_upgrade_auth_metrics()) {
+            return false;
+        }
+        if ($target === '0.5.10' && !gift_upgrade_publication_access()) {
+            return false;
+        }
+        if (in_array($target, array('0.5.9', '0.5.10'), true) && !gift_schema_columns_present($target)) {
             return false;
         }
         if ($version !== $target && DB_query("UPDATE {$_TABLES['plugins']} SET pi_version='$target'

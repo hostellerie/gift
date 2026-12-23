@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.5.9
+ * Gift for Geeklog 0.5.10
  * public_html/index.php (installed as public_html/gift/index.php)
  *
  * Public landing and member-only delivery controller; uses native Geeklog accounts.
@@ -105,4 +105,4 @@ echo gift_public_document(gift_render_public($offer, array(
     'can_register' => empty($_CONF['disable_new_user_registration']),
     'target' => $target,
     'navigation' => $navigation,
-)), $campaign['title']);
+)), $campaign['title'], 200, gift_public_share_head($offer, $target));

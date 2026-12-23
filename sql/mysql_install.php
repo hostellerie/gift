@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | sql/mysql_install.php
+ * Gift 0.5.10 | sql/mysql_install.php
  * Fresh MySQL/MariaDB schema for campaigns, publications and operational data.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -26,6 +26,9 @@ $_SQL[] = "CREATE TABLE {$_TABLES['gift_publication']} (
     original_url VARCHAR(500) NOT NULL DEFAULT '',
     published_at BIGINT NULL,
     enabled TINYINT NOT NULL DEFAULT 1,
+    access_mode VARCHAR(12) NOT NULL DEFAULT 'inherit',
+    image_url VARCHAR(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+    image_alt VARCHAR(180) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
     KEY gift_publication_campaign (campaign_id)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
 $_SQL[] = "CREATE TABLE {$_TABLES['gift_options']} (

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | language/en.php
+ * Gift 0.5.10 | language/en.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -8,6 +8,12 @@
  * @package Gift
  */
 return array(
+    'publication_image' => 'Featured image URL',
+    'publication_image_help' => 'Optional public image URL for this publication and its sharing preview. Leave blank to inherit the gift image. Do not use a private gift resource.',
+    'publication_access_mode' => 'Publication access priority',
+    'access_inherit' => 'Inherit campaign',
+    'access_balanced' => 'Balanced (sign-in and registration equally prominent)',
+    'publication_access_help' => 'Choose the audience for this link. The same gift can prioritize existing accounts for email and new registrations for social media. Recovery stays available; registration respects the site settings.',
     'access_mode' => 'Campaign access priority',
     'access_reactivation' => 'Existing members first (reactivation)',
     'access_acquisition' => 'New accounts first (acquisition)',
@@ -16,7 +22,7 @@ return array(
     'gift_recover' => 'Forgot your password or username?',
     'gift_recover_help' => 'Already a member? Recover your existing account rather than creating another. Use your email address or username. Complete recovery in this browser, then sign in; if needed, reopen the original gift link.',
     'report_auth_actions' => 'Account access actions by event date',
-    'report_auth_method' => 'Measured since Gift 0.5.9 only. These are eligible action requests and authenticated returns, not unique visitors or confirmed password resets. Earlier dates have no data. A return counts against the offer displayed at the time.',
+    'report_auth_method' => 'Measured since Gift 0.5.10 only. These are eligible action requests and authenticated returns, not unique visitors or confirmed password resets. Earlier dates have no data. A return counts against the offer displayed at the time.',
     'report_login_choices' => 'Sign-in requests',
     'report_recovery_choices' => 'Recovery requests',
     'report_signup_choices' => 'Sign-up requests',
@@ -26,7 +32,7 @@ return array(
     'retrieve'=>'Retrieve your gift', 'not_found'=>'Gift not found.', 'denied'=>'Access denied.',
     'campaigns'=>'Campaigns', 'publications'=>'Publications', 'reports'=>'Results', 'settings'=>'Settings',
     'title'=>'Title', 'description'=>'Description (plain text)', 'resources'=>'Private filenames (one per line)',
-    'image'=>'Illustration URL (optional)', 'start'=>'Starts', 'end'=>'Ends', 'state'=>'State',
+    'image'=>'Featured image URL (optional)', 'start'=>'Starts', 'end'=>'Ends', 'state'=>'State',
     'save'=>'Save', 'saved'=>'Saved.', 'invalid'=>'Please check the required values and dates.',
     'preview'=>'Preview', 'edit'=>'Edit', 'current'=>'Current gift', 'none'=>'None',
     'source'=>'Channel and format', 'text'=>'Publication text', 'url'=>'Original URL', 'date'=>'Publication date',

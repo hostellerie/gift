@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.9 | admin/actions.php
+ * Gift 0.5.10 | admin/actions.php
  *
  * Process validated administrative writes under native ACL and CSRF checks.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -254,6 +254,32 @@ function gift_admin_save_publication($id, array $input, array &$errors)
     $url = gift_admin_read($input, 'original_url', 500, $errors);
     $when = gift_admin_timestamp(gift_admin_read($input, 'published_at', 16, $errors), 'published_at', $errors);
     $enabled = gift_admin_checked($input, 'enabled', $errors);
+    $mode = null;
+    if (array_key_exists('access_mode', $input)) {
+        if (!gift_schema_has_0510()) {
+            return 'upgrade_required';
+        }
+        if (!in_array($input['access_mode'], array('inherit', 'reactivation', 'acquisition', 'balanced'), true)) {
+            $errors['access_mode'] = true;
+        } else {
+            $mode = $input['access_mode'];
+        }
+    }
+    $imageFields = array();
+    foreach (array('image_url' => 500, 'image_alt' => 720) as $key => $limit) {
+        if (!array_key_exists($key, $input)) {
+            continue;
+        }
+        if (!gift_schema_has_0510()) {
+            return 'upgrade_required';
+        }
+        $value = gift_admin_read($input, $key, $limit, $errors);
+        if (($key === 'image_url' && !gift_admin_valid_url($value))
+            || ($key === 'image_alt' && !gift_presentation_text_valid($value, 180))) {
+            $errors[$key] = true;
+        }
+        $imageFields[$key] = $value;
+    }
     if (!gift_admin_valid_url($url)) {
         $errors['original_url'] = true;
     }
@@ -283,6 +309,12 @@ function gift_admin_save_publication($id, array $input, array &$errors)
     }
     $fields = 'copy=' . gift_unicode_sql($copy) . ', original_url=' . gift_unicode_sql($url) . ', enabled=' . $enabled
         . ', published_at=' . ($when === null ? 'NULL' : (string) $when);
+    if ($mode !== null) {
+        $fields .= ', access_mode=' . gift_sql($mode);
+    }
+    foreach ($imageFields as $key => $value) {
+        $fields .= ', ' . $key . '=' . gift_unicode_sql($value);
+    }
     $sql = $id ? "UPDATE {$_TABLES['gift_publication']} SET $fields WHERE id=$id"
         : "INSERT INTO {$_TABLES['gift_publication']} SET $fields, campaign_id=$cid, prefix=" . gift_unicode_sql($prefix);
     return gift_admin_write($sql) ? null : 'save_failed';

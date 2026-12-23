@@ -1,4 +1,4 @@
-/* Gift 0.5.9 | admin/gift-admin-editor.js
+/* Gift 0.5.10 | admin/gift-admin-editor.js
  * Progressive integration with the installed Geeklog Advanced Editor.
  * Copyright attribution and distribution licence are not declared in this repository.
  */
