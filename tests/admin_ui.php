@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.10 | tests/admin_ui.php
+ * Gift 0.5.11 | tests/admin_ui.php
  * Render isolated campaign list and editor fixtures without Geeklog services.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -78,6 +78,7 @@ gift_ui_check(strpos($list, 'new=1#campaign-form') !== false
     && strpos($list, 'Gift &lt;unsafe&gt;') !== false
     && strpos($list, 'gift-admin__campaign-form') === false, 'compact list, escaped titles and explicit creation');
 $campaignEditor = true;
+$imageGalleryUrl = 'https://example.org/filemanager/index.php?Type=Image';
 $op = 'campaign';
 $errors = array('description' => true, 'presentation' => true);
 ob_start();
@@ -86,6 +87,7 @@ $form = ob_get_clean();
 gift_ui_check(strpos($form, 'gift-admin__campaign-list') === false
     && substr_count($form, '<form ') === 1
     && substr_count($form, '<details class="gift-admin__panel" open>') === 5, 'dedicated editor with five sections');
+gift_ui_check(strpos($form, 'data-gift-gallery=') !== false && strpos($form, 'data-gift-image-preview') !== false, 'campaign native gallery chooser');
 foreach (array_keys($campaignForm) as $field) {
     gift_ui_check(substr_count($form, 'name="' . $field . '"') === 1, 'preserve field ' . $field);
 }
@@ -139,4 +141,6 @@ gift_ui_check(strpos($publicationHtml, 'name="access_mode"') !== false
     && strpos($publicationHtml, 'value="balanced" selected') !== false
     && strpos($publicationHtml, 'name="image_url"') !== false
     && strpos($publicationHtml, 'https://example.org/image.png') !== false
-    && strpos($publicationHtml, 'name="image_alt"') !== false, 'publication override and image fields');
+    && strpos($publicationHtml, 'name="image_alt"') !== false
+    && strpos($publicationHtml, 'data-gift-gallery=') !== false
+    && strpos($publicationHtml, 'data-gift-image-preview') !== false, 'publication override and image fields');

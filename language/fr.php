@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.10 | language/fr.php
+ * Gift 0.5.11 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -8,6 +8,9 @@
  * @package Gift
  */
 return array(
+    'gallery_select' => 'Ajouter ou sélectionner dans la galerie',
+    'gallery_invalid' => 'Sélectionnez une image publique JPEG, PNG, GIF, WebP ou AVIF dans la galerie.',
+    'gallery_popup_blocked' => 'Impossible d’ouvrir la galerie. Autorisez les fenêtres contextuelles ou saisissez l’URL publique de l’image.',
     'publication_image' => 'URL de l’image mise en avant',
     'publication_image_help' => 'Image publique facultative pour cette publication et son aperçu de partage. Laissez vide pour utiliser l’image du cadeau. Ne sélectionnez pas une ressource privée du cadeau.',
     'publication_access_mode' => 'Priorité d’accès de la publication',
@@ -22,7 +25,7 @@ return array(
     'gift_recover' => 'Mot de passe ou identifiant oublié ?',
     'gift_recover_help' => 'Déjà membre ? Retrouvez votre compte plutôt que d’en créer un autre. Utilisez votre adresse email ou votre identifiant. Terminez la récupération dans ce navigateur, puis connectez-vous ; si nécessaire, rouvrez le lien original du cadeau.',
     'report_auth_actions' => 'Actions d’accès au compte par date d’événement',
-    'report_auth_method' => 'Mesures disponibles depuis Gift 0.5.10 uniquement. Il s’agit de requêtes admissibles et de retours authentifiés, non de visiteurs uniques ni de réinitialisations confirmées. Les dates antérieures ne sont pas mesurées. Le retour est comptabilisé pour l’offre affichée à ce moment.',
+    'report_auth_method' => 'Mesures disponibles depuis Gift 0.5.11 uniquement. Il s’agit de requêtes admissibles et de retours authentifiés, non de visiteurs uniques ni de réinitialisations confirmées. Les dates antérieures ne sont pas mesurées. Le retour est comptabilisé pour l’offre affichée à ce moment.',
     'report_login_choices' => 'Demandes de connexion',
     'report_recovery_choices' => 'Demandes de récupération',
     'report_signup_choices' => 'Demandes d’inscription',

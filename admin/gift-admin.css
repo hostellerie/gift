@@ -1,5 +1,5 @@
 /*
- * Gift 0.5.10 | admin/gift-admin.css
+ * Gift 0.5.11 | admin/gift-admin.css
  * Scoped, theme-neutral administration: compact lists, readable controls,
  * responsive campaign panels and visible focus. Public previews own their CSS.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -438,3 +438,8 @@
         flex: 1 1 100%;
     }
 }
+
+.gift-admin__image-picker { min-width: 0; }
+.gift-admin__image-preview { display: block; max-width: 100%; max-height: 160px; margin-top: .5rem; object-fit: contain; }
+.gift-admin__image-preview[hidden], .gift-admin__image-picker button[hidden] { display: none; }
+.gift-admin__image-picker [data-gift-image-status]:empty { display: none; }

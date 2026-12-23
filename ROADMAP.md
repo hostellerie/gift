@@ -1,9 +1,14 @@
 # Gift — development roadmap
 
-**Status (23 December 2026):** 0.5.10 is the current development candidate on
+**Status (23 December 2026):** 0.5.11 is the current development candidate on
 `main`. Field validation is pending. No stable release has been declared.
 See [proposals for future iterations](#7-proposals-for-future-iterations)
 for ideas awaiting prioritization.
+
+### 0.5.11: native gallery image chooser
+
+- Validate gallery selection/upload on real Geeklog 2.2.2 and 2.2.3 with authorized and unauthorized users, pop-up restrictions, manual URL and image previews.
+- Keep storage and permissions native; no public exposure of private gift files.
 
 ### 0.5.10: publication-level access priority
 

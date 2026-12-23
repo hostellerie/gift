@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.10 | tests/schema-status.php
+ * Gift 0.5.11 | tests/schema-status.php
  * Check runtime compatibility and schema scope with a metadata-only DB stub.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -104,8 +104,8 @@ function gift_check_schema($prefix, $version, $expected)
     $GLOBALS['fixture_versions'][$_TABLES['plugins']] = $version;
     $before = $GLOBALS['fixture_schema_queries'];
     if (gift_schema_state() !== $expected || gift_enabled() !== ($expected !== 'unavailable')
-        || gift_schema_has_059() !== (in_array($version, array('0.5.9', '0.5.10'), true) && $expected === 'current')
-        || gift_schema_has_0510() !== ($version === '0.5.10' && $expected === 'current')
+        || gift_schema_has_059() !== (in_array($version, array('0.5.9', '0.5.10', '0.5.11'), true) && $expected === 'current')
+        || gift_schema_has_0510() !== (in_array($version, array('0.5.10', '0.5.11'), true) && $expected === 'current')
         || gift_schema_has_030() !== in_array($expected, array('current', 'legacy_040', 'legacy_030'), true)
         || gift_measures(array('measure' => 1)) !== in_array($expected, array('current', 'legacy_040', 'legacy_030'), true)
         || gift_presentation_sql_available() !== in_array($expected, array('current', 'legacy_040'), true)
@@ -118,7 +118,7 @@ function gift_check_schema($prefix, $version, $expected)
         throw new RuntimeException('Unexpected Gift result for ' . $prefix . $version);
     }
     $used = $GLOBALS['fixture_schema_queries'] - $before;
-    $countExpected = in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10'), true) ? ($expected === 'unavailable' ? 2 : 3)
+    $countExpected = in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10', '0.5.11'), true) ? ($expected === 'unavailable' ? 2 : 3)
         : ($version === '0.4.0' ? 2 : (in_array($version, array('0.2.0', '0.3.0'), true) ? 1 : 0));
     if ($used !== $countExpected) {
         throw new RuntimeException('Unexpected/repeated metadata check for ' . $version);
@@ -138,6 +138,7 @@ gift_check_schema('current57_', '0.5.7', 'current');
 gift_check_schema('current58_', '0.5.8', 'current');
 gift_check_schema('current59_', '0.5.9', 'current');
 gift_check_schema('current510_', '0.5.10', 'current');
+gift_check_schema('current511_', '0.5.11', 'current');
 gift_check_schema('legacy040_', '0.4.0', 'legacy_040');
 gift_check_schema('alpha_', '0.3.0', 'legacy_030');
 gift_check_schema('bravo_', '0.2.0', 'legacy');

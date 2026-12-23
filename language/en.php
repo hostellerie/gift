@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.10 | language/en.php
+ * Gift 0.5.11 | language/en.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -8,6 +8,9 @@
  * @package Gift
  */
 return array(
+    'gallery_select' => 'Add or select from the image gallery',
+    'gallery_invalid' => 'Select a public JPEG, PNG, GIF, WebP or AVIF image from the gallery.',
+    'gallery_popup_blocked' => 'The gallery could not be opened. Allow pop-ups or enter the public image URL.',
     'publication_image' => 'Featured image URL',
     'publication_image_help' => 'Optional public image URL for this publication and its sharing preview. Leave blank to inherit the gift image. Do not use a private gift resource.',
     'publication_access_mode' => 'Publication access priority',
@@ -22,7 +25,7 @@ return array(
     'gift_recover' => 'Forgot your password or username?',
     'gift_recover_help' => 'Already a member? Recover your existing account rather than creating another. Use your email address or username. Complete recovery in this browser, then sign in; if needed, reopen the original gift link.',
     'report_auth_actions' => 'Account access actions by event date',
-    'report_auth_method' => 'Measured since Gift 0.5.10 only. These are eligible action requests and authenticated returns, not unique visitors or confirmed password resets. Earlier dates have no data. A return counts against the offer displayed at the time.',
+    'report_auth_method' => 'Measured since Gift 0.5.11 only. These are eligible action requests and authenticated returns, not unique visitors or confirmed password resets. Earlier dates have no data. A return counts against the offer displayed at the time.',
     'report_login_choices' => 'Sign-in requests',
     'report_recovery_choices' => 'Recovery requests',
     'report_signup_choices' => 'Sign-up requests',

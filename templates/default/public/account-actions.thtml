@@ -1,4 +1,4 @@
-<!-- Gift 0.5.10 | templates/default/public/account-actions.thtml. Native account actions. -->
+<!-- Gift 0.5.11 | templates/default/public/account-actions.thtml. Native account actions. -->
 {!if account_actions}
         <div class="gift-page__actions gift-page__actions--secondary">
             {!if preview}

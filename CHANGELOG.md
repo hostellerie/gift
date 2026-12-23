@@ -3,6 +3,13 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.11 — native gallery image chooser
+
+- Select or upload a public featured image using Geeklog's native Filemanager in campaign and publication editors.
+- Respect Core permissions and disabled gallery configuration; show the selected thumbnail and retain the manual URL field.
+- Validate message origin, originating popup and image URL; no new upload endpoint or public exposure of private Gift files.
+- No new schema beyond 0.5.10.
+
 ## 0.5.10 — publication access priority
 
 - Each publication can inherit the campaign or override it with reactivation, acquisition or balanced access.

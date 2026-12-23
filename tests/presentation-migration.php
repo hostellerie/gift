@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.10 | tests/presentation-migration.php
+ * Gift 0.5.11 | tests/presentation-migration.php
  * Verify the real MySQL/MariaDB native migration over three isolated site prefixes.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -523,3 +523,11 @@ gift_presentation_migration_expect(gift_admin_save_publication(1, $baseInput + a
 gift_presentation_test_site('sibling51_', 'after510');
 gift_presentation_migration_expect(!gift_schema_has_0510() && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.0',
     'publication migration is scoped to one site');
+
+gift_presentation_test_site('new51_', 'after511');
+gift_presentation_migration_expect(gift_upgrade_051('0.5.11') && gift_upgrade_051('0.5.11')
+    && gift_schema_has_0510() && gift_schema_has_059()
+    && gift_publication('fbp1')['access_mode'] === 'inherit'
+    && gift_publication('fbp1')['copy'] === $copy
+    && gift_stats_report('2026-12-10', '2026-12-10', 'total')[0]['login_choices'] === 1,
+    '0.5.11 retains the verified publication schema and measurements');

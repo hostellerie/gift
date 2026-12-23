@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.10 | admin/helpers.php
+ * Gift 0.5.11 | admin/helpers.php
  *
  * Strict form parsing and presentation helpers for the Gift administration.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -135,6 +135,31 @@ function gift_admin_field($label, $name, $value, $type, array $errors, $invalid)
     return '<div class="gift-admin__field' . ($type === 'textarea' ? ' gift-admin__field--wide' : '')
         . '"><label><span class="gift-admin__label">' . gift_h($label) . '</span>' . $input
         . '</label>' . $note . '</div>';
+}
+
+/**
+ * Render a featured image URL, public gallery chooser and preview.
+ * @param string $label Translated field label.
+ * @param string $value Current URL.
+ * @param string $galleryUrl Native gallery URL, empty when unavailable.
+ * @param array $errors Validation errors.
+ * @param array $t Translation catalogue.
+ * @return string Escaped form controls.
+ */
+function gift_admin_image_picker($label, $value, $galleryUrl, array $errors, array $t)
+{
+    $html = '<div class="gift-admin__image-picker" data-gift-image-picker>'
+        . gift_admin_field($label, 'image_url', $value, 'url', $errors, $t['invalid_value']);
+    if ($galleryUrl !== '') {
+        $html .= '<button type="button" class="gift-admin__button" data-gift-gallery="' . gift_h($galleryUrl)
+            . '" data-invalid-image="' . gift_h($t['gallery_invalid']) . '" data-popup-blocked="'
+            . gift_h($t['gallery_popup_blocked']) . '" hidden>' . gift_h($t['gallery_select']) . '</button>';
+    }
+    $url = is_string($value) && gift_admin_valid_url($value) ? $value : '';
+    $html .= '<img class="gift-admin__image-preview" data-gift-image-preview alt="" referrerpolicy="no-referrer"'
+        . ($url !== '' ? ' src="' . gift_h($url) . '"' : ' hidden') . '>'
+        . '<p role="status" data-gift-image-status></p></div>';
+    return $html;
 }
 
 /**

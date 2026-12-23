@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.10 | admin/view.php
+ * Gift 0.5.11 | admin/view.php
  *
  * Render the admin controller's prepared campaigns, file library and reports.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -122,7 +122,7 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <details class="gift-admin__panel" open>
         <summary><?= gift_h($t['admin_appearance']) ?></summary>
         <div class="gift-admin__panel-body gift-admin__grid">
-            <?= gift_admin_field($t['image'], 'image_url', $campaignForm['image_url'], 'url', $formErrors, $t['invalid_value']) ?>
+            <?= gift_admin_image_picker($t['image'], $campaignForm['image_url'], isset($imageGalleryUrl) ? $imageGalleryUrl : '', $formErrors, $t) ?>
             <?php if ($presentationReady): ?>
             <?= gift_admin_field($t['image_alt'], 'image_alt', $campaignForm['image_alt'], 'text', $formErrors, $t['invalid_value']) ?>
             <?php if (isset($formErrors['presentation'])): ?><p class="gift-admin__field--wide gift-admin__error" role="alert"><?= gift_h($t['presentation_invalid']) ?></p><?php endif; ?>
@@ -265,7 +265,7 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <?php if ($publicationAccessReady): ?>
     <?= gift_admin_select($t['publication_access_mode'], 'access_mode', $accessChoices, $publicationForm['access_mode'], $formErrors, $t['invalid_value']) ?>
     <p><?= gift_h($t['publication_access_help']) ?></p>
-    <?= gift_admin_field($t['publication_image'], 'image_url', $publicationForm['image_url'], 'url', $formErrors, $t['invalid_value']) ?>
+    <?= gift_admin_image_picker($t['publication_image'], $publicationForm['image_url'], isset($imageGalleryUrl) ? $imageGalleryUrl : '', $formErrors, $t) ?>
     <?= gift_admin_field($t['image_alt'], 'image_alt', $publicationForm['image_alt'], 'text', $formErrors, $t['invalid_value']) ?>
     <p><?= gift_h($t['publication_image_help']) ?></p>
     <?php else: ?>

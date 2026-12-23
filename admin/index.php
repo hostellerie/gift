@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.10 | admin/index.php
+ * Gift 0.5.11 | admin/index.php
  *
  * Native Gift administration entry point, protected by Gift ACL and CSRF.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -246,6 +246,16 @@ if ($activeSection === 'publication' && (int) $publicationForm['id'] > 0) {
 }
 $actionMenu = $actions ? ADMIN_createMenu($actions, '') : '';
 
+// Use Core's own gallery and authorization; Gift never exposes its private file library.
+$imageGalleryUrl = '';
+if (empty($_CONF['filemanager_disabled']) && (SEC_inGroup('Root') || SEC_inGroup('Filemanager Admin')
+        || SEC_hasRights('filemanager.admin') || SEC_hasRights('story.edit') || SEC_hasRights('story.submit'))) {
+    $imageGalleryUrl = rtrim($_CONF['site_url'], '/') . '/filemanager/index.php?Type=Image';
+}
+if (($activeSection === 'campaign' && $campaignEditor) || $activeSection === 'publication') {
+    $_SCRIPTS->setJavaScriptFile('gift-image-picker', $_CONF['site_admin_url'] . '/plugins/gift/gift-admin-image.js?v='
+        . rawurlencode(plugin_chkVersion_gift()), true);
+}
 $_SCRIPTS->setCSSFile('gift-admin', $_CONF['site_admin_url'] . '/plugins/gift/gift-admin.css?v='
     . rawurlencode(plugin_chkVersion_gift() . '-' . substr(sha1_file(__DIR__ . '/gift-admin.css'), 0, 12)));
 if ($activeSection === 'campaign' && $campaignEditor && $richPresentationReady && function_exists('COM_setupAdvancedEditor')) {

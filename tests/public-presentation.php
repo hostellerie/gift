@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.10 | tests/public-presentation.php
+ * Gift 0.5.11 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -119,7 +119,7 @@ function COM_getLanguageName()
  */
 function plugin_chkVersion_gift()
 {
-    return '0.5.10';
+    return '0.5.11';
 }
 
 /**
@@ -343,7 +343,7 @@ $doc = gift_public_document('content', 'Gift');
 presentation_expect('menu', $doc['documentOptions']['what']);
 presentation_expect(true, $doc['documentOptions']['rightblock']);
 presentation_expect('content', $doc['body']);
-presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.10')), $resourceCalls);
+presentation_expect(array(array('gift-public', 'https://gift.example/base/gift/css/public.css?v=0.5.11')), $resourceCalls);
 $fixtureConfig = array('public_columns' => 0);
 $focused = gift_public_document('content', 'Gift');
 presentation_expect('none', $focused['documentOptions']['what']);
