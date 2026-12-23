@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | presentation.php
+ * Gift 0.5.9 | presentation.php
  * Validate presentation-only campaign options and provide a safe legacy read model.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -21,6 +21,7 @@ function gift_presentation_base_defaults()
         'image_alt' => '',
         'thank_you' => '',
         'cta_guests' => '',
+        'access_mode' => 'reactivation',
         'cta_members' => '',
         'feedback_label' => '',
         'feedback_url' => '',
@@ -243,6 +244,7 @@ function gift_presentation_validate(array $input)
 {
     $values = gift_presentation_defaults();
     $enums = array(
+        'access_mode' => array('reactivation', 'acquisition'),
         'design' => array('minimal', 'editorial', 'marketing'),
         'palette' => array('slate', 'teal', 'indigo'),
         'guest_mode' => array('plain', 'html'),

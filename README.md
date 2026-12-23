@@ -9,7 +9,7 @@ nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog
    MySQL/MariaDB driver. The version requirements are not a claim that every
    combination was tested. Download the latest development ZIP from [`dist/`](dist/)
-   (for example `gift_0.5.8_2.2.2.zip`). The name contains the Gift version
+   (for example `gift_0.5.9_2.2.2.zip`). The name contains the Gift version
    and minimum Geeklog version, both read from `plugin.json`. The ZIP contains
    a top-level `gift/` directory and is refreshed automatically on `main` only
    after all development checks pass. The adjacent SHA-256 file verifies it.
@@ -262,3 +262,7 @@ internes dans `plugins/gift`, ses fichiers `public_html/` dans
 `public_html/gift` et ses fichiers `admin/` dans `public_html/admin/plugins/gift`.
 Utilisez ensuite le bouton **Installer** de Geeklog. Ne remplacez pas des
 dossiers ou tables existants sans sauvegarde et sans vérifier leur provenance.
+
+### Campaign access priority (0.5.9)
+
+Existing campaigns default to reactivation: sign in, recover an existing account, or create an account if registration is enabled. Select acquisition in the campaign settings to put signup first; the custom guest CTA applies only to that primary signup. Native recovery keeps the original reference for 48 hours in the same browser; if using another browser or device, reopen the original gift link after signing in. No remote login or account linking is added. The new aggregate action counters are available only after native plugin upgrade and respect the existing measurement settings; do not interpret them as unique users or successful password resets.

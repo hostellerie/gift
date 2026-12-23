@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.5.8
+ * Gift for Geeklog 0.5.9
  * plugins/gift/auth.php
  *
  * Return to the selected gift after native account operations. This state is
@@ -79,7 +79,7 @@ function gift_auth_state()
 {
     $name = gift_auth_cookie_name();
     $value = isset($_COOKIE[$name]) ? $_COOKIE[$name] : null;
-    if (!is_string($value) || !preg_match('/\A(login|signup|registered|pending|ready|verify):(.*)\z/D', $value, $match)) {
+    if (!is_string($value) || !preg_match('/\A(login|signup|registered|pending|ready|verify|recover):(.*)\z/D', $value, $match)) {
         return null;
     }
     $reference = gift_parse_reference($match[2]);
@@ -103,6 +103,14 @@ function gift_auth_cookie($stage, $reference = '', $ttl = 1200)
         $stage === '' ? time() - 3600 : time() + $ttl, $path, '', $secure, 'Lax');
 }
 
+/** Check whether the requested native account action is supported. */
+function gift_auth_kind_allowed($kind)
+{
+    global $_CONF;
+    return $kind === 'login' || $kind === 'recover'
+        || ($kind === 'signup' && empty($_CONF['disable_new_user_registration']));
+}
+
 /** Carry the selected gift into a native account flow without handling passwords.
  *
  * @param string $kind Explicit login/signup choice or an unsupported value.
@@ -112,11 +120,12 @@ function gift_auth_cookie($stage, $reference = '', $ttl = 1200)
 function gift_auth_begin($kind, $reference)
 {
     global $_CONF;
-    if ($kind !== 'login' && ($kind !== 'signup' || !empty($_CONF['disable_new_user_registration']))) {
+    if (!gift_auth_kind_allowed($kind)) {
         return;
     }
-    gift_auth_cookie($kind, $reference);
-    COM_redirect(rtrim($_CONF['site_url'], '/') . '/users.php' . ($kind === 'signup' ? '?mode=new' : ''));
+    gift_auth_cookie($kind, $reference, $kind === 'recover' ? 172800 : 1200);
+    $mode = $kind === 'signup' ? '?mode=new' : ($kind === 'recover' ? '?mode=getpassword' : '');
+    COM_redirect(rtrim($_CONF['site_url'], '/') . '/users.php' . $mode);
 }
 
 /** Read a still-valid server-side return for one account.
@@ -168,7 +177,7 @@ function gift_auth_mark_login($uid)
         return;
     }
     $state = gift_auth_state();
-    $reference = $state && ($state['stage'] === 'login' || $state['stage'] === 'verify')
+    $reference = $state && in_array($state['stage'], array('login', 'verify', 'recover'), true)
         ? $state['reference'] : gift_auth_saved($uid);
     if ($reference !== null) {
         gift_auth_cookie('ready', $reference, 300);
@@ -244,7 +253,7 @@ function gift_auth_handle_landing()
         && strlen($_GET['rid']) === 16) {
         $uid = (int) $_GET['uid'];
         $reference = gift_auth_saved($uid);
-        if ($reference !== null && DB_count($_TABLES['users'], array('uid', 'pwrequestid'),
+        if ((!$state || $state['stage'] !== 'recover') && $reference !== null && DB_count($_TABLES['users'], array('uid', 'pwrequestid'),
                 array($uid, $_GET['rid'])) == 1) {
             gift_auth_cookie('verify', $reference);
         }

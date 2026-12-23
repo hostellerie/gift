@@ -1,9 +1,15 @@
 # Gift — development roadmap
 
-**Status (20 December 2026):** 0.5.8 is the current development candidate on
+**Status (23 December 2026):** 0.5.9 is the current development candidate on
 `main`. Field validation is pending. No stable release has been declared.
 See [proposals for future iterations](#7-proposals-for-future-iterations)
 for ideas awaiting prioritization.
+
+### 0.5.9: reduce existing-account friction
+
+- Test reactivation and acquisition modes, disabled registration, native email/username recovery and authenticated continuation with each theme.
+- Verify migration and measurement opt-out, prefetch filtering, and distinct request and return counters.
+- Remote identity association remains dependent on Geeklog Core issue #1346. Do not enable a workaround that creates duplicate accounts.
 
 ### 0.5.8: comfortable reading width
 

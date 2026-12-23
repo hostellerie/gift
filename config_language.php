@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | config_language.php
+ * Gift 0.5.9 | config_language.php
  * Labels for the native Geeklog configuration group, scoped to Gift.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

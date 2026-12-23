@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | runtime.php
+ * Gift 0.5.9 | runtime.php
  * Native campaign, protected delivery, measurement and retention services.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -36,12 +36,12 @@ function gift_schema_state()
     }
     $readiness[$key] = 'unavailable';
     $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'");
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9'), true)) {
         return $readiness[$key];
     }
 
     if (gift_schema_columns_present($version)) {
-        $states = array('0.5.8' => 'current', '0.5.7' => 'current', '0.5.6' => 'current', '0.5.5' => 'current', '0.5.4' => 'current', '0.5.3' => 'current', '0.5.2' => 'current', '0.5.1' => 'current', '0.5.0' => 'current', '0.4.0' => 'legacy_040',
+        $states = array('0.5.9' => 'current', '0.5.8' => 'current', '0.5.7' => 'current', '0.5.6' => 'current', '0.5.5' => 'current', '0.5.4' => 'current', '0.5.3' => 'current', '0.5.2' => 'current', '0.5.1' => 'current', '0.5.0' => 'current', '0.4.0' => 'legacy_040',
             '0.3.0' => 'legacy_030', '0.2.0' => 'legacy');
         $readiness[$key] = $states[$version];
     }
@@ -51,13 +51,13 @@ function gift_schema_state()
 /**
  * Validate structure through metadata only, avoiding SQL against absent tables.
  *
- * @param string $version Supported persisted version (0.2.0 through 0.5.8).
+ * @param string $version Supported persisted version (0.2.0 through 0.5.9).
  * @return bool Whether every required column in the mapped site schema exists.
  */
 function gift_schema_columns_present($version)
 {
     global $_TABLES;
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9'), true)) {
         return false;
     }
     $columns = array(
@@ -84,6 +84,9 @@ function gift_schema_columns_present($version)
         $columns['gift_stat_lifecycle'][] = 'visit_day';
         $columns['gift_stat_touch'] = array('token_hash', 'campaign_id', 'source_id', 'visit_day', 'expires_at', 'claimed');
     }
+    if ($version === '0.5.9') {
+        $columns['gift_stat_daily'] = array_merge($columns['gift_stat_daily'], gift_auth_metrics());
+    }
     $conditions = array();
     $required = 0;
     foreach ($columns as $table => $fields) {
@@ -97,8 +100,8 @@ function gift_schema_columns_present($version)
     $check = gift_row('SELECT COUNT(*) AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ('
         . implode(' OR ', $conditions) . ')');
     return $check && (int) $check['found'] === $required
-        && (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8'), true) || gift_presentation_column_present())
-        && (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8'), true) || gift_presentation_column_present('presentation_v050'));
+        && (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9'), true) || gift_presentation_column_present())
+        && (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9'), true) || gift_presentation_column_present('presentation_v050'));
 }
 
 /**
@@ -128,6 +131,14 @@ function gift_presentation_column_present($column = 'presentation')
 function gift_enabled()
 {
     return gift_schema_state() !== 'unavailable';
+}
+
+/** Require a verified 0.5.9 schema before navigation measurement. */
+function gift_schema_has_059()
+{
+    global $_TABLES;
+    return gift_schema_state() === 'current'
+        && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.5.9';
 }
 
 /**
@@ -381,6 +392,22 @@ function gift_touch($now)
     $key = gift_sql(hash('sha256', $_COOKIE[$name]));
     return gift_row("SELECT token_hash, source_id, campaign_id FROM {$_TABLES['gift_touch']}
         WHERE token_hash = $key AND expires_at > " . (int) $now);
+}
+
+/** Record a permitted aggregate account navigation event, never personal data. */
+function gift_record_auth_action($options, $offer, $now, $metric)
+{
+    if (!gift_measures($options) || !gift_schema_has_059() || empty($offer['campaign'])
+        || !in_array($metric, gift_auth_metrics(), true)) {
+        return;
+    }
+    $agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
+    if ($agent === '' || preg_match('/bot|crawler|spider|preview|facebookexternalhit|slack|telegram/i', $agent)
+        || isset($_SERVER['HTTP_SEC_PURPOSE']) || isset($_SERVER['HTTP_PURPOSE'])) {
+        return;
+    }
+    gift_stats_bump(gift_stats_day($now), $offer['campaign']['id'],
+        $offer['source'] ? $offer['source']['id'] : 0, $metric);
 }
 
 /**

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | stats.php
+ * Gift 0.5.9 | stats.php
  *
  * Atomic MySQL/MariaDB measurement and site-local, anonymous aggregate reports.
  *
@@ -33,6 +33,12 @@ function gift_stats_day($now)
     return $date->setTimezone(gift_timezone())->format('Y-m-d');
 }
 
+/** Aggregate navigation metrics introduced in 0.5.9. */
+function gift_auth_metrics()
+{
+    return array('login_choices', 'recovery_choices', 'signup_choices', 'auth_returns');
+}
+
 /**
  * Increment up to two named measures on the anonymous daily aggregate.
  *
@@ -52,6 +58,7 @@ function gift_stats_bump($day, $campaignId, $sourceId, $metric, $count = 1, $sec
         'unique_retrievals', 'repeat_retrievals', 'confirmation_events', 'first_login_events',
         'attributable_visits', 'visit_registrations', 'visit_confirmed', 'visit_first_logins',
         'new_recipients', 'existing_recipients');
+    $metrics = array_merge($metrics, gift_auth_metrics());
     if (!in_array($metric, $metrics, true) || ($second !== null
         && ($second === $metric || !in_array($second, $metrics, true)))) {
         return false;
@@ -383,6 +390,10 @@ function gift_stats_report($from, $to, $group)
     foreach ($extra as $name) {
         $sums[] = ($has030 ? "SUM(a.$name)" : '0') . " AS $name";
     }
+    $has059 = function_exists('gift_schema_has_059') && gift_schema_has_059();
+    foreach (gift_auth_metrics() as $name) {
+        $sums[] = ($has059 ? "SUM(a.$name)" : '0') . " AS $name";
+    }
     $extraFields = implode(',', $sums);
     $result = DB_query("SELECT $campaign AS campaign_id,$source AS source_id,$channel AS channel,
         SUM(a.landings) AS landings,SUM(a.registrations) AS registrations,
@@ -400,6 +411,9 @@ function gift_stats_report($from, $to, $group)
                 'repeat_retrievals', 'confirmation_events', 'first_login_events', 'attributable_visits',
                 'visit_registrations', 'visit_confirmed', 'visit_first_logins', 'new_recipients', 'existing_recipients') as $key) {
                 $row[$key] = (int) $row[$key];
+            }
+            foreach (gift_auth_metrics() as $name) {
+                $row[$name] = $has059 ? (int) $row[$name] : null;
             }
             $row['confirmation_rate'] = $row['registrations'] > 0
                 ? 100.0 * $row['confirmed'] / $row['registrations'] : null;

@@ -3,6 +3,14 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.5.9 — existing account recovery
+
+- Default to existing-member sign-in; acquisition campaigns can explicitly prioritize registration.
+- Link to native Geeklog account recovery, preserving the gift reference for 48 hours in the same browser. Reopen the original link if recovering elsewhere.
+- Measure eligible login, recovery and registration requests and authenticated returns separately; historical counts are not reconstructed. No additional personal data or remote authentication.
+- Add four aggregate counters through an idempotent native upgrade; preserve existing results, campaign content and private delivery.
+- Field validation remains required on Geeklog 2.2.2 and 2.2.3.
+
 ## 0.5.8 — comfortable reading width
 
 - Preserve the full-width campaign panel when sidebars are disabled, while restoring the selected reading width (58ch, 66ch or 70ch) for copy and the heading area.

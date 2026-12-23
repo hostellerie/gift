@@ -1,13 +1,27 @@
 <?php
 /**
- * Gift 0.5.8 | language/en.php
+ * Gift 0.5.9 | language/en.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
  * @package Gift
  */
-return array('unavailable'=>'No gift is currently available.', 'signin'=>'Sign in', 'register'=>'Create a free account',
+return array(
+    'access_mode' => 'Campaign access priority',
+    'access_reactivation' => 'Existing members first (reactivation)',
+    'access_acquisition' => 'New accounts first (acquisition)',
+    'access_mode_help' => 'Use reactivation for emails to existing members. The custom guest button label applies only when new account creation is the primary action.',
+    'gift_signin' => 'Sign in to my account',
+    'gift_recover' => 'Forgot your password or username?',
+    'gift_recover_help' => 'Already a member? Recover your existing account rather than creating another. Use your email address or username. Complete recovery in this browser, then sign in; if needed, reopen the original gift link.',
+    'report_auth_actions' => 'Account access actions by event date',
+    'report_auth_method' => 'Measured since Gift 0.5.9 only. These are eligible action requests and authenticated returns, not unique visitors or confirmed password resets. Earlier dates have no data. A return counts against the offer displayed at the time.',
+    'report_login_choices' => 'Sign-in requests',
+    'report_recovery_choices' => 'Recovery requests',
+    'report_signup_choices' => 'Sign-up requests',
+    'report_auth_returns' => 'Authenticated returns',
+    'unavailable'=>'No gift is currently available.', 'signin'=>'Sign in', 'register'=>'Create a free account',
     'member'=>'Sign in with an active account to retrieve your gift.',
     'retrieve'=>'Retrieve your gift', 'not_found'=>'Gift not found.', 'denied'=>'Access denied.',
     'campaigns'=>'Campaigns', 'publications'=>'Publications', 'reports'=>'Results', 'settings'=>'Settings',

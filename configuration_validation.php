@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | configuration_validation.php
+ * Gift 0.5.9 | configuration_validation.php
  * Validate and reject invalid values in the native Geeklog configuration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

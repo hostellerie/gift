@@ -1,13 +1,27 @@
 <?php
 /**
- * Gift 0.5.8 | language/fr.php
+ * Gift 0.5.9 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
  * @package Gift
  */
-return array('unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'signin'=>'Se connecter', 'register'=>'Créer un compte gratuit',
+return array(
+    'access_mode' => 'Priorité d’accès à la campagne',
+    'access_reactivation' => 'Membres existants (réactivation)',
+    'access_acquisition' => 'Nouveaux comptes (acquisition)',
+    'access_mode_help' => 'Pour un email aux membres, privilégiez la réactivation. Le libellé personnalisé de l’action visiteur s’applique uniquement si la création de compte est l’action principale.',
+    'gift_signin' => 'Me connecter à mon compte',
+    'gift_recover' => 'Mot de passe ou identifiant oublié ?',
+    'gift_recover_help' => 'Déjà membre ? Retrouvez votre compte plutôt que d’en créer un autre. Utilisez votre adresse email ou votre identifiant. Terminez la récupération dans ce navigateur, puis connectez-vous ; si nécessaire, rouvrez le lien original du cadeau.',
+    'report_auth_actions' => 'Actions d’accès au compte par date d’événement',
+    'report_auth_method' => 'Mesures disponibles depuis Gift 0.5.9 uniquement. Il s’agit de requêtes admissibles et de retours authentifiés, non de visiteurs uniques ni de réinitialisations confirmées. Les dates antérieures ne sont pas mesurées. Le retour est comptabilisé pour l’offre affichée à ce moment.',
+    'report_login_choices' => 'Demandes de connexion',
+    'report_recovery_choices' => 'Demandes de récupération',
+    'report_signup_choices' => 'Demandes d’inscription',
+    'report_auth_returns' => 'Retours authentifiés',
+    'unavailable'=>'Aucun cadeau n’est disponible actuellement.', 'signin'=>'Se connecter', 'register'=>'Créer un compte gratuit',
     'member'=>'Connectez-vous avec un compte actif pour récupérer votre cadeau.',
     'retrieve'=>'Récupérer votre cadeau', 'not_found'=>'Cadeau introuvable.', 'denied'=>'Accès refusé.',
     'campaigns'=>'Campagnes', 'publications'=>'Publications', 'reports'=>'Résultats', 'settings'=>'Paramètres',

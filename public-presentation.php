@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | public-presentation.php
+ * Gift 0.5.9 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -311,14 +311,15 @@ function gift_render_public(array $offer, array $view = array())
     $files = $member ? gift_public_files($campaign, $view, $presentation, $base) : '';
     $feedback = $files !== '' ? gift_public_url($presentation['feedback_url']) : '';
     $feedbackLabel = $presentation['feedback_label'] !== '' ? $presentation['feedback_label'] : $labels['feedback'];
-    $primaryLabel = $presentation['cta_guests'];
+    $acquisition = $signup && $presentation['access_mode'] === 'acquisition';
+    $primaryLabel = $acquisition ? $presentation['cta_guests'] : '';
     $image = gift_public_url($campaign['image_url']);
     $imageAlt = isset($presentation['image_alt']) ? $presentation['image_alt'] : '';
     $thanks = !empty($presentation['thank_you']) ? $presentation['thank_you'] : $labels['thanks'];
     $primary = $files;
     if ($login) {
-        $action = $signup ? 'signup' : 'login';
-        $actionLabel = $signup ? $base['register'] : $base['signin'];
+        $action = $acquisition ? 'signup' : 'login';
+        $actionLabel = $acquisition ? $base['register'] : $base['gift_signin'];
         $primary = gift_public_template('primary-action', array(
             'preview' => $preview,
             'href' => gift_h($target . $separator . 'start=' . $action),
@@ -326,6 +327,17 @@ function gift_render_public(array $offer, array $view = array())
         ));
     }
     $earlyAction = $design === 'marketing' && $primary !== '' && (!$member || $memberContent === '');
+
+    $accountActions = $login ? gift_public_template('account-actions', array(
+        'preview' => $preview,
+        'account_actions' => $login,
+        'secondary_action' => $signup,
+        'secondary_link' => gift_h($target . $separator . 'start=' . ($acquisition ? 'login' : 'signup')),
+        'secondary_label' => gift_h($acquisition ? $base['signin'] : $base['register']),
+        'recovery_link' => gift_h($target . $separator . 'start=recover'),
+        'recovery_label' => gift_h($base['gift_recover']),
+        'recovery_help' => gift_h($base['gift_recover_help']),
+    )) : '';
 
     return gift_public_template('campaign', array(
         'preview' => $preview,
@@ -351,9 +363,7 @@ function gift_render_public(array $offer, array $view = array())
         'guest' => !$member,
         'early_primary' => $earlyAction ? $primary : '',
         'body_primary' => !$earlyAction ? $primary : '',
-        'secondary_login' => $login && $signup,
-        'login_link' => gift_h($target . $separator . 'start=login'),
-        'login_label' => gift_h($base['signin']),
+        'account_actions_html' => $accountActions,
         'member_without_file' => $member && $files === '',
         'member_without_file_notice' => gift_h($labels['no_download']),
         'show_thanks' => $member && $files !== '',

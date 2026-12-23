@@ -1,0 +1,18 @@
+<!-- Gift 0.5.9 | Native account actions -->
+{!if account_actions}
+        <div class="gift-page__actions gift-page__actions--secondary">
+            {!if preview}
+            <button type="button" class="gift-button gift-button--quiet" disabled>{recovery_label}</button>
+            {!else}
+            <a class="gift-button gift-button--quiet" href="{recovery_link}">{recovery_label}</a>
+            {!endif}
+            {!if secondary_action}
+            {!if preview}
+            <button type="button" class="gift-button gift-button--quiet" disabled>{secondary_label}</button>
+            {!else}
+            <a class="gift-button gift-button--quiet" href="{secondary_link}">{secondary_label}</a>
+            {!endif}
+            {!endif}
+        </div>
+        <p class="gift-page__access-note">{recovery_help}</p>
+        {!endif}

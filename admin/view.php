@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | admin/view.php
+ * Gift 0.5.9 | admin/view.php
  *
  * Render the admin controller's prepared campaigns, file library and reports.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -110,6 +110,8 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 
             <?php if ($presentationReady): ?>
             <div class="gift-admin__grid">
+                <?= gift_admin_select($t['access_mode'], 'access_mode', array('reactivation' => $t['access_reactivation'], 'acquisition' => $t['access_acquisition']), $campaignForm['access_mode'], $formErrors, $t['invalid_value']) ?>
+                <p><?= gift_h($t['access_mode_help']) ?></p>
                 <?php foreach (array('cta_guests', 'cta_members', 'thank_you', 'feedback_label', 'feedback_url') as $field): ?>
                 <?= gift_admin_field($t[$field], $field, $campaignForm[$field], $field === 'feedback_url' ? 'url' : 'text', $formErrors, $t['invalid_value']) ?>
                 <?php endforeach; ?>
@@ -346,6 +348,11 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
             array('visit_registration_rate' => 'report_visit_registration_rate',
                 'visit_confirmation_rate' => 'report_visit_confirmation_rate')),
     );
+    if (gift_schema_has_059()) {
+        $reportTables[] = array('report_auth_actions', 'report_auth_method', array(
+            'login_choices' => 'report_login_choices', 'recovery_choices' => 'report_recovery_choices',
+            'signup_choices' => 'report_signup_choices', 'auth_returns' => 'report_auth_returns'), array());
+    }
     ?>
     <?php foreach ($reportTables as $table): ?>
     <div class="gift-admin__scroll" role="region" aria-label="<?= gift_h($t[$table[0]]) ?>" tabindex="0">

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.8 | sql/statistics.php
+ * Gift 0.5.9 | sql/statistics.php
  *
  * MySQL/MariaDB aggregate and lifecycle schema, owned by Gift alone.
  *
@@ -38,6 +38,10 @@ function gift_stats_install_sql($retry = false)
             visit_first_logins BIGINT UNSIGNED NOT NULL DEFAULT 0,
             new_recipients BIGINT UNSIGNED NOT NULL DEFAULT 0,
             existing_recipients BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            login_choices BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            recovery_choices BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            signup_choices BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            auth_returns BIGINT UNSIGNED NOT NULL DEFAULT 0,
             PRIMARY KEY (event_day,campaign_id,source_id)
         ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
         "$create{$_TABLES['gift_stat_lifecycle']} (

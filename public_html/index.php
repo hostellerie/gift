@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.5.8
+ * Gift for Geeklog 0.5.9
  * public_html/index.php (installed as public_html/gift/index.php)
  *
  * Public landing and member-only delivery controller; uses native Geeklog accounts.
@@ -76,13 +76,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD
 $navigation = '';
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (!$uid && COM_isAnonUser() && $campaign && isset($_GET['start']) && is_string($_GET['start'])) {
-        gift_auth_begin($_GET['start'], $reference);
+        $kind = $_GET['start'];
+        if (gift_auth_kind_allowed($kind)) {
+            $metrics = array('login' => 'login_choices', 'recover' => 'recovery_choices', 'signup' => 'signup_choices');
+            gift_record_auth_action($options, $offer, $now, $metrics[$kind]);
+            gift_auth_begin($kind, $reference);
+        }
     }
     $state = gift_auth_state();
     if ($uid && $reference === '' && $state && $state['stage'] === 'ready' && $state['reference'] !== '') {
         COM_redirect(gift_url($state['reference']));
     }
     $navigation = gift_auth_consume($reference, $uid);
+    if ($navigation === 'resumed') {
+        gift_record_auth_action($options, $offer, $now, 'auth_returns');
+    }
     if ($navigation === '') {
         gift_record_landing($options, $offer, $now, COM_isAnonUser());
     }

@@ -1,4 +1,4 @@
-<!-- Gift 0.5.8 | templates/default/public/campaign.thtml. Shared live and preview campaign layout.
+<!-- Gift 0.5.9 | templates/default/public/campaign.thtml. Shared live and preview campaign layout.
     Copyright attribution and distribution licence are not declared in this repository. -->
 <section lang="{language}" class="gift-page gift-page--{design} gift-palette--{palette} {style_classes}" aria-labelledby="{heading_id}">
     {!if preview}
@@ -11,7 +11,8 @@
                 {!if show_subtitle}<p class="gift-page__subtitle">{subtitle}</p>{!endif}
             </header>
             {!if pending}<p class="gift-page__notice" role="status">{pending_label}</p>{!endif}
-            {!if early_primary}<div class="gift-page__actions">{early_primary}</div>{!endif}
+            {!if early_primary}<div class="gift-page__actions">{early_primary}</div>
+            {account_actions_html}{!endif}
         </div>
         {!if image}
         <figure class="gift-page__media">
@@ -22,18 +23,11 @@
     <div class="gift-page__body">
         {!if guest_content}<div class="gift-page__rich gift-page__rich--guest">{guest_content}</div>{!endif}
         {!if member_content}<div class="gift-page__rich gift-page__rich--member">{member_content}</div>{!endif}
-        {!if body_primary}<div class="gift-page__actions">{body_primary}</div>{!endif}
+        {!if body_primary}<div class="gift-page__actions">{body_primary}</div>
+        {account_actions_html}{!endif}
         {!if guest}
         <p class="gift-page__access-note">{member_notice}</p>
-        {!if secondary_login}
-        <div class="gift-page__actions gift-page__actions--secondary">
-            {!if preview}
-            <button type="button" class="gift-button gift-button--quiet" disabled>{login_label}</button>
-            {!else}
-            <a class="gift-button gift-button--quiet" href="{login_link}">{login_label}</a>
-            {!endif}
-        </div>
-        {!endif}
+
         {!endif}
         {!if member_without_file}<p class="gift-page__notice" role="status">{member_without_file_notice}</p>{!endif}
         {!if show_thanks}
