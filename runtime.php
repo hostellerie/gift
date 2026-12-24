@@ -37,12 +37,12 @@ function gift_schema_state()
     }
     $readiness[$key] = 'unavailable';
     $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'gift'");
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10', '0.5.11', '0.6.0'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10', '0.5.11', '0.6.0', '0.6.1'), true)) {
         return $readiness[$key];
     }
 
     if (gift_schema_columns_present($version)) {
-        $states = array('0.6.0' => 'current', '0.5.11' => 'current', '0.5.10' => 'current', '0.5.9' => 'current', '0.5.8' => 'current', '0.5.7' => 'current', '0.5.6' => 'current', '0.5.5' => 'current', '0.5.4' => 'current', '0.5.3' => 'current', '0.5.2' => 'current', '0.5.1' => 'current', '0.5.0' => 'current', '0.4.0' => 'legacy_040',
+        $states = array('0.6.1' => 'current', '0.6.0' => 'current', '0.5.11' => 'current', '0.5.10' => 'current', '0.5.9' => 'current', '0.5.8' => 'current', '0.5.7' => 'current', '0.5.6' => 'current', '0.5.5' => 'current', '0.5.4' => 'current', '0.5.3' => 'current', '0.5.2' => 'current', '0.5.1' => 'current', '0.5.0' => 'current', '0.4.0' => 'legacy_040',
             '0.3.0' => 'legacy_030', '0.2.0' => 'legacy');
         $readiness[$key] = $states[$version];
     }
@@ -58,7 +58,7 @@ function gift_schema_state()
 function gift_schema_columns_present($version)
 {
     global $_TABLES;
-    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10', '0.5.11', '0.6.0'), true)) {
+    if (!in_array($version, array('0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10', '0.5.11', '0.6.0', '0.6.1'), true)) {
         return false;
     }
     $columns = array(
@@ -85,13 +85,13 @@ function gift_schema_columns_present($version)
         $columns['gift_stat_lifecycle'][] = 'visit_day';
         $columns['gift_stat_touch'] = array('token_hash', 'campaign_id', 'source_id', 'visit_day', 'expires_at', 'claimed');
     }
-    if (in_array($version, array('0.5.9', '0.5.10', '0.5.11', '0.6.0'), true)) {
+    if (in_array($version, array('0.5.9', '0.5.10', '0.5.11', '0.6.0', '0.6.1'), true)) {
         $columns['gift_stat_daily'] = array_merge($columns['gift_stat_daily'], gift_auth_metrics());
     }
-    if (in_array($version, array('0.5.10', '0.5.11', '0.6.0'), true)) {
+    if (in_array($version, array('0.5.10', '0.5.11', '0.6.0', '0.6.1'), true)) {
         $columns['gift_publication'] = array_merge($columns['gift_publication'], array('access_mode', 'image_url', 'image_alt'));
     }
-    if ($version === '0.6.0') {
+    if (in_array($version, array('0.6.0', '0.6.1'), true)) {
         $columns['gift_subscriber'] = array('uid', 'excluded', 'email_hold', 'group_id', 'marker', 'cursor_uid');
     }
     $conditions = array();
@@ -107,8 +107,8 @@ function gift_schema_columns_present($version)
     $check = gift_row('SELECT COUNT(*) AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ('
         . implode(' OR ', $conditions) . ')');
     return $check && (int) $check['found'] === $required
-        && (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10', '0.5.11', '0.6.0'), true) || gift_presentation_column_present())
-        && (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10', '0.5.11', '0.6.0'), true) || gift_presentation_column_present('presentation_v050'));
+        && (!in_array($version, array('0.4.0', '0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10', '0.5.11', '0.6.0', '0.6.1'), true) || gift_presentation_column_present())
+        && (!in_array($version, array('0.5.0', '0.5.1', '0.5.2', '0.5.3', '0.5.4', '0.5.5', '0.5.6', '0.5.7', '0.5.8', '0.5.9', '0.5.10', '0.5.11', '0.6.0', '0.6.1'), true) || gift_presentation_column_present('presentation_v050'));
 }
 
 /**
@@ -147,7 +147,7 @@ function gift_schema_has_059()
 {
     global $_TABLES;
     return gift_schema_state() === 'current'
-        && in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.5.9', '0.5.10', '0.5.11', '0.6.0'), true);
+        && in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.5.9', '0.5.10', '0.5.11', '0.6.0', '0.6.1'), true);
 }
 
 /**
@@ -158,7 +158,7 @@ function gift_schema_has_0510()
 {
     global $_TABLES;
     return gift_schema_state() === 'current'
-        && in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.5.10', '0.5.11', '0.6.0'), true);
+        && in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.5.10', '0.5.11', '0.6.0', '0.6.1'), true);
 }
 
 /**
