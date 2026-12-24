@@ -74,3 +74,7 @@ applicable preferences and legal rules; no default row or automatic
 membership is consent. A future queue must durably deduplicate by campaign
 event identity (and by member for individual delivery). Candidate retrieval
 and event identity generation themselves never trigger an email.
+
+## 0.6.1 — Member synchronization
+
+Open Admin → Gift → Member synchronization. Counts exclude the anonymous account; eligibility means active and not explicitly excluded, not email consent. The progress denominator is eligible accounts. Each manual POST uses the existing site lock and persisted cursor to process up to 250 accounts, even with cron disabled. Repeat until complete; no preference is reset. Cron configuration is not proof of execution.
