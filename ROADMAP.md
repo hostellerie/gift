@@ -321,6 +321,14 @@ or duplicating account logic.
 
 No automated social publishing, CRM, paid-product funnel, mass mailing or general marketing platform in the initial scope.
 
+## 7A. Optional new-gift email subscription
+
+**Approved direction, 24 December 2026; implementation and release assignment pending.** Offer authenticated members an optional, unchecked subscription to notifications of newly available gifts, on the member-only gift page beside or after the recovery action. Do not gate recovery, membership or access on subscribing. Display existing preference and unsubscribe/manage-preferences action when supported.
+
+Hello (or a compatible public communication service) owns subscription state, consent history, notification recipient selection and delivery through its controlled queue. Gift owns the campaign and its publication event. Use an optional, authorized public interface; no direct access to other plugin tables, no second subscriber database, no dependency on Hello. Hide the subscription control when no compatible service is available. A new gift announcement uses a distinct Gift opt-in, not newsletter/digest consent and not the transactional channel. No automatic enrollment or unattended mass send by default. Deduplicate publication-triggered requests and preserve the member's access after unsubscribing.
+
+Coordinate functional parity with Gift for WordPress and the [Hello communication preferences roadmap](https://github.com/hostellerie/hello/blob/hello-2.3.0/ROADMAP.md#11b-independent-communication-preferences-and-new-gift-notifications). Qualify both provider-present and provider-absent paths, opt-in/out, authenticated permissions, CSRF, repeated events and access regression. Non-blocking for current candidates.
+
 ## 8. Development and release policy
 
 The CI builds and verifies a reproducible `dist/gift_<version>_<minimum Geeklog>.zip`
