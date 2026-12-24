@@ -146,9 +146,22 @@ UI rather than maintaining a second prompt here.
 - [ ] Decide whether PostgreSQL support is needed; the current driver and DDL are MySQL/MariaDB only.
 - [ ] Expand fault-injection coverage for an interrupted update, beyond the verified legacy migration and previous partial-install conflict check.
 
+## Orientation fonctionnelle commune — décision validée le 24 décembre 2026
+
+**Positionnement officiel :** Gift permet de développer et de fidéliser la communauté d'un site Internet en proposant régulièrement des cadeaux numériques réservés à ses membres.
+
+- Gift for Geeklog et Gift for WordPress visent la parité fonctionnelle. Les versions, architectures, API et contraintes de compatibilité restent propres à chaque CMS.
+- Le cadeau est un avantage communautaire : compte membre natif actif obligatoire, y compris pour chaque téléchargement et tout contenu réservé. Respecter les réglages d'inscription et les droits du site.
+- Acquisition de nouveaux membres, réactivation et fidélisation des membres existants sont les objectifs centraux.
+- Pas de liste parallèle de prospects, de téléchargement anonyme ni de récupération contre une simple adresse email. Aucun système d'identité parallèle.
+- Newsletter, consentement commercial et emailing restent indépendants ; aucune inscription automatique à une liste de diffusion.
+- Conserver les campagnes, publications, références courtes sans UTM ni données personnelles, fichiers protégés, présentations, aide bilingue et mesure facultative. Comparer les fonctionnalités et les définitions des indicateurs entre CMS avant toute évolution ; documenter les écarts temporaires et leur rattrapage.
+- Les évolutions fonctionnelles sont étudiées conjointement, sans imposer de dépendance entre plugins ni de synchronisation des numéros de version. Les propositions historiques restent soumises à validation.
+- Aucun déploiement, publication officielle ou engagement commercial sans autorisation distincte.
+
 ## 1. Purpose
 
-Gift is a standalone Geeklog plugin for creating, scheduling and measuring digital gift campaigns. It provides a reusable landing page that encourages visitors to create a site account and allows existing members to retrieve the current gift. Administrators can identify which campaigns and publications lead to confirmed registrations and gift retrievals.
+Gift is a standalone Geeklog plugin for developing and retaining a site's community through recurring digital gifts reserved for members. Its WordPress counterpart is [Gift for WordPress](https://github.com/hostellerie/wp-gift). It provides a reusable landing page that encourages visitors to create a site account and allows existing members to retrieve the current gift. Administrators can identify which campaigns and publications lead to confirmed registrations and gift retrievals.
 
 Keep the first version small, reusable across sites, and independent of other plugins. Use Geeklog's native accounts, permissions, configuration, installation lifecycle and public APIs.
 
