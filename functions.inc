@@ -38,7 +38,7 @@ function plugin_chkVersion_gift()
 function plugin_upgrade_gift()
 {
     require_once __DIR__ . '/upgrade.php';
-    return gift_upgrade_060();
+    return gift_upgrade_061();
 }
 
 /**
@@ -52,7 +52,7 @@ function plugin_autouninstall_gift()
     global $_TABLES;
     $groups = array_keys($metadata['groups']);
     require_once __DIR__ . '/runtime.php';
-    if (DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.6.0'
+    if (in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1'), true)
         && gift_schema_columns_present('0.6.0') && gift_sb_group(false, true)) {
         $groups[] = 'Gift Subscribers';
     }
