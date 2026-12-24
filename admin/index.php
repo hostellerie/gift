@@ -16,6 +16,19 @@ if (!isset($_PLUGINS) || !in_array('gift', $_PLUGINS, true)) {
 require_once $_CONF['path'] . 'plugins/gift/runtime.php';
 header('Cache-Control: private, no-store');
 $t = gift_strings();
+$t += gift_public_language() === 'french' || gift_public_language() === 'fr' ? array(
+    'sync_members' => 'Synchronisation des membres', 'sync_total' => 'Comptes existants',
+    'sync_eligible' => 'Comptes admissibles', 'sync_integrated' => 'Membres intégrés',
+    'sync_cron_off' => 'Tâches planifiées désactivées', 'sync_cron_on' => 'Tâches planifiées configurées',
+    'sync_continue' => 'Poursuivre la synchronisation (250 comptes maximum)',
+    'sync_saved' => 'Lot traité.', 'sync_failed' => 'Synchronisation indisponible ou occupée. Réessayez.'
+) : array(
+    'sync_members' => 'Member synchronization', 'sync_total' => 'Existing accounts',
+    'sync_eligible' => 'Eligible accounts', 'sync_integrated' => 'Integrated members',
+    'sync_cron_off' => 'Scheduled tasks disabled', 'sync_cron_on' => 'Scheduled tasks configured',
+    'sync_continue' => 'Continue synchronization (up to 250 accounts)',
+    'sync_saved' => 'Batch processed.', 'sync_failed' => 'Synchronization unavailable or busy. Retry.'
+);
 if (!SEC_hasRights('gift.admin')) {
     http_response_code(403);
     echo COM_createHTMLDocument('<p>' . gift_h($t['denied']) . '</p>', array('pagetitle' => 'Gift'));
@@ -45,11 +58,11 @@ $channels = array('facebook/post', 'facebook/reel', 'instagram/post', 'instagram
     'telegram/message', 'newsletter/newsletter', 'website/article');
 $errors = array();
 $success = isset($_GET['saved']) && is_string($_GET['saved']) ? $_GET['saved'] : '';
-$feedbackKeys = array('saved', 'uploaded', 'deleted', 'current_saved');
+$feedbackKeys = array('sync_saved', 'sync_failed', 'saved', 'uploaded', 'deleted', 'current_saved');
 $message = $success === '1' ? $t['saved'] : (in_array($success, $feedbackKeys, true) ? $t[$success] : '');
 $op = '';
 $sectionLabels = array('campaign' => 'campaigns', 'publication' => 'publications',
-    'files' => 'nav_files', 'reports' => 'reports', 'configuration' => 'native_configuration', 'help' => 'help');
+    'files' => 'nav_files', 'sync' => 'sync_members', 'reports' => 'reports', 'configuration' => 'native_configuration', 'help' => 'help');
 $redirectAnchor = array('campaign' => 'campaign', 'publication' => 'publication', 'current' => 'campaign', 'settings' => 'campaign',
     'upload' => 'files', 'delete_file' => 'files');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -59,6 +72,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
     $op = gift_admin_read($_POST, 'op', 20, $errors);
+    if ($op === 'sync') {
+        $feedback = gift_sb_ready() && gift_sb_batch() ? 'sync_saved' : 'sync_failed';
+        COM_redirect($admin . '?section=sync&saved=' . $feedback . '#sync');
+        exit;
+    }
     $result = gift_admin_action($op, $_POST, $_FILES, $states, $errors);
     if ($result === null && isset($redirectAnchor[$op])) {
         $resultLabels = array('upload' => 'uploaded', 'delete_file' => 'deleted', 'current' => 'current_saved',
