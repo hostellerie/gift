@@ -346,3 +346,7 @@ commits do not retrigger CI. Pull requests build an artifact but never write
 back to the repository. This does not authorize a stable release or production deployment.
 
 Implement in small coherent increments on `main`, with reproducible tests and conservative failure handling. Resolve ordinary implementation decisions autonomously within this roadmap and record significant deviations. A development ZIP is not a stable release. Do not create a release/tag, publish to an upstream repository, deploy to production or claim unsupported compatibility without explicit approval and verified evidence.
+
+### 0.6.1 — Manual synchronization
+
+Implemented on development branch; validate migration, 1,270-account fixture, disabled cron, concurrent requests, exclusions and packaging before release.
