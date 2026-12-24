@@ -29,7 +29,7 @@ function gift_sb_sql($retry)
 function gift_sb_ready()
 {
     global $_TABLES;
-    return gift_enabled() && DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.6.0';
+    return gift_enabled() && in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1'), true);
 }
 
 /** Serialize Gift assignment changes, including legacy MyISAM Core tables.
@@ -381,4 +381,23 @@ function gift_sb_provider_withdraw($uid)
         $valid = gift_row("SELECT uid FROM {$_TABLES['users']} WHERE uid=$uid");
         return $group && $valid && gift_sb_withdraw_locked($uid, $group);
     });
+}
+
+/** Read aggregate synchronization progress without changing preferences. */
+function gift_sb_progress()
+{
+    global $_TABLES;
+    $group = gift_sb_group();
+    if (!$group) {
+        return null;
+    }
+    $gid = (int) $group['group_id'];
+    $active = (int) USER_ACCOUNT_ACTIVE;
+    return gift_row("SELECT COUNT(*) AS total,
+        COALESCE(SUM(u.status=$active AND COALESCE(p.excluded,0)=0),0) AS eligible,
+        COALESCE(SUM(u.status=$active AND COALESCE(p.excluded,0)=0 AND
+            EXISTS(SELECT 1 FROM {$_TABLES['group_assignments']} a
+                WHERE a.ug_main_grp_id=$gid AND a.ug_uid=u.uid AND a.ug_grp_id IS NULL)),0) AS integrated
+        FROM {$_TABLES['users']} u LEFT JOIN {$_TABLES['gift_subscriber']} p ON p.uid=u.uid
+        WHERE u.uid>1");
 }
