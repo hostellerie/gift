@@ -36,6 +36,30 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 <p class="gift-admin__notice<?= $_SERVER['REQUEST_METHOD'] === 'POST' ? ' gift-admin__notice--error' : '' ?>" role="<?= $_SERVER['REQUEST_METHOD'] === 'POST' ? 'alert' : 'status' ?>"><?= gift_h($message) ?></p>
 <?php endif; ?>
 
+<?php if ($activeSection === 'sync'): ?>
+<section aria-labelledby="sync">
+<h2 id="sync"><?= gift_h($t['sync_members']) ?></h2>
+<?php $progress = gift_sb_progress(); ?>
+<?php if ($progress): ?>
+<dl>
+<?php foreach (array('total', 'eligible', 'integrated') as $key): ?>
+<dt><?= gift_h($t['sync_' . $key]) ?></dt><dd><?= (int) $progress[$key] ?></dd>
+<?php endforeach; ?>
+</dl>
+<?php $percent = (int) $progress['eligible'] ? round(100 * $progress['integrated'] / $progress['eligible'], 1) : 100; ?>
+<progress max="100" value="<?= gift_h($percent) ?>" aria-label="<?= gift_h($t['sync_members']) ?>"></progress>
+<span><?= gift_h($percent) ?>%</span>
+<?php else: ?>
+<p><?= gift_h($t['sync_failed']) ?></p>
+<?php endif; ?>
+<p><?= gift_h($t[empty($_CONF['cron_schedule_interval']) ? 'sync_cron_off' : 'sync_cron_on']) ?></p>
+<form method="post" action="<?= gift_h($admin) ?>">
+<input type="hidden" name="<?= gift_h(CSRF_TOKEN) ?>" value="<?= gift_h($token) ?>">
+<input type="hidden" name="op" value="sync">
+<button class="gift-admin__button" type="submit"><?= gift_h($t['sync_continue']) ?></button>
+</form>
+</section>
+<?php endif; ?>
 <?php if ($activeSection === 'campaign'): ?>
 <section aria-labelledby="campaign">
 <div class="gift-admin__section-head">
