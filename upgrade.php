@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.11 | upgrade.php
+ * Gift 0.6.0 | upgrade.php
  * Native additive migrations from the 0.1.0 development schema.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -413,4 +413,39 @@ function gift_upgrade_051($target = '0.5.1')
     } finally {
         DB_query("SELECT RELEASE_LOCK('$lock')", 1);
     }
+}
+
+/** Install the new site-local segment independently of normal Gift delivery.
+ * @return bool Whether the verified 0.6.0 schema was registered.
+ */
+function gift_upgrade_060()
+{
+    global $_TABLES;
+    if (!plugin_compatible_with_this_version_gift('gift')) {
+        return false;
+    }
+    require_once __DIR__ . '/runtime.php';
+    $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+    if ($version !== '0.6.0' && !gift_upgrade_051('0.5.11')) {
+        return false;
+    }
+    $applied = gift_sb_locked(function () {
+        global $_TABLES;
+        $version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'");
+        if ($version !== '0.5.11' && $version !== '0.6.0') {
+            return false;
+        }
+        if (DB_query(gift_sb_sql(true), 1) === false || !gift_schema_columns_present('0.6.0')) {
+            return false;
+        }
+        return $version === '0.6.0' || DB_query("UPDATE {$_TABLES['plugins']} SET pi_version='0.6.0'
+            WHERE pi_name='gift' AND pi_version='0.5.11'", 1) !== false;
+    });
+    if (!$applied || DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") !== '0.6.0') {
+        return false;
+    }
+    if (!gift_sb_batch()) {
+        COM_errorLog('Gift: subscriber group pending; verify ownership and privileges before retrying.');
+    }
+    return true;
 }

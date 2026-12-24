@@ -5,6 +5,12 @@
 See [proposals for future iterations](#7-proposals-for-future-iterations)
 for ideas awaiting prioritization.
 
+### 0.6.0: native Gift Subscribers
+
+- Keep the existing campaign and download paths independent of segment and consent.
+- Populate the owned group progressively and retain explicit refusals; see [the member and integration guide](SUBSCRIBERS.md).
+- The real Hello provider is not part of this candidate. No announcement or emailing workflow is enabled.
+
 ### 0.5.11: native gallery image chooser
 
 - Validate gallery selection/upload on real Geeklog 2.2.2 and 2.2.3 with authorized and unauthorized users, pop-up restrictions, manual URL and image previews.

@@ -4,6 +4,8 @@ Gift manages digital gifts, tracks the publications that promote them, and uses
 Geeklog accounts to authorize file retrieval. Existing site email and newsletter features remain independent of Gift. Download buttons use the campaign member-action label (or the localized default); multiple resources are numbered without exposing their filenames in the button. It neither manages a mailing list
 nor requires a subscription. It does not depend on GUS, Hello or Marketing.
 
+The 0.6.0 development candidate adds a native, optional [Gift audience segment](SUBSCRIBERS.md). It does not send mail or infer consent from group membership.
+
 ## Installation and first campaign
 
 1. Target Geeklog 2.2.2 or later, PHP 5.6.40 or later, and the Geeklog

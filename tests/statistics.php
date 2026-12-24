@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.11 | tests/statistics.php
+ * Gift 0.6.0 | tests/statistics.php
  *
  * Integration tests for real MariaDB with a disposable database; no Geeklog bootstrap.
  *
@@ -133,11 +133,12 @@ function gift_stats_test_total($from, $to)
     return $rows[0];
 }
 
+define('VERSION', '2.2.2');
 require dirname(__DIR__) . '/stats.php';
 require dirname(__DIR__) . '/sql/statistics.php';
 $_TABLES = array();
 foreach (array('campaign', 'publication', 'options', 'visit', 'acquisition',
-    'retrieval', 'touch', 'return', 'stat_daily', 'stat_lifecycle', 'stat_meta', 'stat_touch') as $name) {
+    'retrieval', 'touch', 'return', 'stat_daily', 'stat_lifecycle', 'stat_meta', 'stat_touch', 'subscriber') as $name) {
     $_TABLES['gift_' . $name] = 'qa_gift_' . $name;
 }
 $early = strtotime('2026-11-27 20:00:00 UTC');

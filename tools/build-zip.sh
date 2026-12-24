@@ -16,7 +16,7 @@ filename=$(php -r '$m = json_decode(file_get_contents("plugin.json"), true);
 stage=$(mktemp -d "$PWD/dist/.staging.XXXXXX")
 trap 'rm -r -- "$stage"' EXIT HUP INT TERM
 mkdir "$stage/gift"
-cp -R README.md ROADMAP.md CHANGELOG.md plugin.json autoinstall.php domain.php presentation.php public-presentation.php functions.inc runtime.php auth.php stats.php upgrade.php config_language.php configuration_validation.php admin language public_html sql templates "$stage/gift/"
+cp -R README.md ROADMAP.md CHANGELOG.md plugin.json autoinstall.php domain.php presentation.php public-presentation.php functions.inc runtime.php auth.php stats.php upgrade.php config_language.php configuration_validation.php subscribers.php SUBSCRIBERS.md admin language public_html sql templates "$stage/gift/"
 if [ -n "$(find "$stage/gift" -type l -print -quit)" ]; then
     echo "Symbolic links are not allowed in Gift archives" >&2
     exit 1
@@ -29,7 +29,7 @@ out="$PWD/dist/$filename"
 (cd "$stage" && find gift -type f | LC_ALL=C sort | zip -q -X "$stage/candidate.zip" -@)
 unzip -tq "$stage/candidate.zip"
 unzip -Z1 "$stage/candidate.zip" > "$stage/entries"
-for required in gift/plugin.json gift/autoinstall.php gift/functions.inc gift/admin/index.php gift/admin/install.php gift/public_html/index.php gift/sql/mysql_install.php; do
+for required in gift/plugin.json gift/autoinstall.php gift/functions.inc gift/subscribers.php gift/admin/index.php gift/admin/install.php gift/public_html/index.php gift/sql/mysql_install.php; do
     grep -Fxq "$required" "$stage/entries"
 done
 # Reject unexpected archive paths, hidden files, tests and local build metadata.

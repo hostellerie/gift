@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.11 | functions.inc
+ * Gift 0.6.0 | functions.inc
  * Native Geeklog callbacks and per-installation table registration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -38,7 +38,7 @@ function plugin_chkVersion_gift()
 function plugin_upgrade_gift()
 {
     require_once __DIR__ . '/upgrade.php';
-    return gift_upgrade_051('0.5.11');
+    return gift_upgrade_060();
 }
 
 /**
@@ -49,7 +49,14 @@ function plugin_upgrade_gift()
 function plugin_autouninstall_gift()
 {
     $metadata = plugin_autoinstall_gift('gift');
-    return array('tables' => $metadata['tables'], 'groups' => array_keys($metadata['groups']),
+    global $_TABLES;
+    $groups = array_keys($metadata['groups']);
+    require_once __DIR__ . '/runtime.php';
+    if (DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'") === '0.6.0'
+        && gift_schema_columns_present('0.6.0') && gift_sb_group(false, true)) {
+        $groups[] = 'Gift Subscribers';
+    }
+    return array('tables' => $metadata['tables'], 'groups' => $groups,
         'features' => array_keys($metadata['features']), 'php_blocks' => array(), 'vars' => array());
 }
 
@@ -109,6 +116,7 @@ function plugin_user_create_gift($uid)
     require_once __DIR__ . '/runtime.php';
     if (gift_enabled()) {
         require_once __DIR__ . '/auth.php';
+        gift_sb_sync((int) $uid);
         gift_capture_registration((int) $uid);
         gift_auth_capture_registration((int) $uid);
     }
@@ -123,6 +131,7 @@ function plugin_user_create_gift($uid)
 function plugin_user_changed_gift($uid)
 {
     require_once __DIR__ . '/runtime.php';
+    gift_sb_sync((int) $uid);
     gift_confirm_registration((int) $uid);
 }
 
@@ -138,6 +147,7 @@ function plugin_user_login_gift($uid)
     if (gift_enabled()) {
         require_once __DIR__ . '/auth.php';
         $uid = (int) $uid;
+        gift_sb_sync($uid);
         gift_record_first_login($uid);
         gift_auth_mark_login($uid);
     }
@@ -176,6 +186,7 @@ function plugin_user_delete_gift($uid)
     DB_query("DELETE FROM {$_TABLES['gift_retrieval']} WHERE uid = $uid", 1);
     DB_query("DELETE FROM {$_TABLES['gift_return']} WHERE uid = $uid", 1);
     gift_stats_forget($uid);
+    gift_sb_forget($uid);
 }
 
 /**
@@ -186,6 +197,9 @@ function plugin_user_delete_gift($uid)
 function plugin_runScheduledTask_gift()
 {
     require_once __DIR__ . '/runtime.php';
+    if (gift_sb_ready()) {
+        gift_sb_batch();
+    }
     $options = gift_options();
     if ($options && gift_schema_has_030()) {
         gift_prune($options, time());
@@ -193,4 +207,40 @@ function plugin_runScheduledTask_gift()
         require_once __DIR__ . '/auth.php';
         gift_auth_prune();
     }
+}
+
+/** Private in-process interoperability contract; never register as a web service.
+ * @param array $request Version and action; optional keyset pagination.
+ * @return array|null Application result, or null when unsupported/unavailable.
+ */
+function gift_subscriptions_v1(array $request)
+{
+    require_once __DIR__ . '/runtime.php';
+    if (!isset($request['version'], $request['action']) || $request['version'] !== 1) {
+        return null;
+    }
+    if ($request['action'] === 'active_public_campaign') {
+        return gift_sb_campaign();
+    }
+    if ($request['action'] === 'candidate_member_ids') {
+        return gift_sb_candidates(isset($request['after']) ? $request['after'] : 1,
+            isset($request['limit']) ? $request['limit'] : 100);
+    }
+    if ($request['action'] === 'record_email_withdrawal' && isset($request['member_id'])
+        && is_int($request['member_id'])) {
+        return array('applied' => gift_sb_provider_withdraw($request['member_id']));
+    }
+    $uid = gift_active_member();
+    if (!$uid) {
+        return null;
+    }
+    if ($request['action'] === 'get_segment_membership') {
+        return gift_sb_status($uid);
+    }
+    if ($request['action'] === 'set_segment_membership' && isset($request['member'])
+        && is_bool($request['member']) && isset($_SERVER['REQUEST_METHOD'])
+        && $_SERVER['REQUEST_METHOD'] === 'POST' && SEC_checkToken()) {
+        return array('applied' => gift_sb_update($request['member'] ? 'join' : 'leave', $uid));
+    }
+    return null;
 }

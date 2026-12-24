@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.11 | public-presentation.php
+ * Gift 0.6.0 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -238,12 +238,13 @@ function gift_public_empty_fragment(array $settings)
  * Render the empty page as a native document, distinct from error responses.
  *
  * @param array $options Resolved installation settings.
+ * @param string $subscriptionPanel Verified live-member form markup, otherwise empty.
  * @return string Complete document.
  */
-function gift_public_unavailable(array $options)
+function gift_public_unavailable(array $options, $subscriptionPanel = '')
 {
     $settings = gift_public_empty_settings($options);
-    return gift_public_document(gift_public_empty_fragment($settings), $settings['title']);
+    return gift_public_document(gift_public_empty_fragment($settings) . $subscriptionPanel, $settings['title']);
 }
 
 /**
@@ -425,6 +426,7 @@ function gift_render_public(array $offer, array $view = array())
         'guest' => !$member,
         'early_primary' => $earlyAction ? $primary : '',
         'body_primary' => !$earlyAction ? $primary : '',
+        'subscription_panel' => $member && !$preview && isset($view['subscription_panel']) ? $view['subscription_panel'] : '',
         'account_actions_html' => $accountActions,
         'member_without_file' => $member && $files === '',
         'member_without_file_notice' => gift_h($labels['no_download']),
@@ -433,5 +435,37 @@ function gift_render_public(array $offer, array $view = array())
         'feedback' => gift_h($feedback),
         'feedback_help' => gift_h($labels['feedback_help']),
         'feedback_label' => gift_h($feedbackLabel),
+    ));
+}
+
+/** Render localized independent group and optional email controls for live members.
+ * @param int $uid Authenticated member.
+ * @param string $target Canonical Gift form and return URL.
+ * @return string Escaped native template or empty when the segment is unavailable.
+ */
+function gift_public_subscription_panel($uid, $target)
+{
+    $status = gift_sb_status($uid);
+    if (!$status) {
+        return '';
+    }
+    $labels = gift_public_strings();
+    $provider = gift_sb_provider('get', $uid);
+    $groupEnabled = $status['segment_enabled'];
+    $subscribed = $groupEnabled && !$status['email_held']
+        && $provider !== null && $provider['subscribed'] === true;
+    return gift_public_template('subscriptions', array(
+        'title' => gift_h($labels['segment_title']),
+        'segment_status' => gift_h($labels[$groupEnabled ? 'segment_on' : 'segment_off']),
+        'segment_action' => $groupEnabled ? 'leave' : 'join',
+        'segment_action_label' => gift_h($labels[$groupEnabled ? 'segment_leave' : 'segment_join']),
+        'provider_available' => $provider !== null,
+        'email_intro' => gift_h($labels['email_intro']),
+        'email_status' => gift_h($labels[$subscribed ? 'email_on' : 'email_off']),
+        'email_action' => $subscribed ? 'unsubscribe' : 'subscribe',
+        'email_action_label' => gift_h($labels[$subscribed ? 'email_unsubscribe' : 'email_subscribe']),
+        'target' => gift_h($target),
+        'token_name' => gift_h(CSRF_TOKEN),
+        'token' => gift_h(SEC_createToken()),
     ));
 }

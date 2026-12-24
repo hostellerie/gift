@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.11 | admin/help.php
+ * Gift 0.6.0 | admin/help.php
  * Installed, localized help for operating Gift without reading its source.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

@@ -3,6 +3,12 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.6.0 — Gift Subscribers development candidate
+
+- Add the isolated native audience group, progressive membership sync, and durable voluntary exceptions.
+- Add French and English member controls and a documented optional communication provider; no bulk send or live Hello integration.
+- Keep group membership and communication consent separate, without changing eligibility to download gifts.
+
 ## 0.5.11 — native gallery image chooser
 
 - Select or upload a public featured image using Geeklog's native Filemanager in campaign and publication editors.

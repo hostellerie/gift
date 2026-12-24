@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.11 | autoinstall.php
+ * Gift 0.6.0 | autoinstall.php
  * Native installer metadata, access mappings, preflight and configuration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -17,7 +17,7 @@ function plugin_autoinstall_gift($pi_name)
 {
     return array(
         'info' => array('pi_name' => 'gift', 'pi_display_name' => 'Gift',
-            'pi_version' => '0.5.11', 'pi_gl_version' => '2.2.2',
+            'pi_version' => '0.6.0', 'pi_gl_version' => '2.2.2',
             'pi_homepage' => 'https://github.com/hostellerie/gift'),
         'groups' => array('Gift Admin' => 'Administer Gift campaigns and reporting'),
         'features' => array('gift.admin' => 'Manage Gift campaigns and reporting',
@@ -25,7 +25,7 @@ function plugin_autoinstall_gift($pi_name)
         'mappings' => array('gift.admin' => array('Gift Admin'), 'config.gift.tab_main' => array('Gift Admin')),
         'tables' => array('gift_campaign', 'gift_publication', 'gift_options',
             'gift_visit', 'gift_touch', 'gift_acquisition', 'gift_retrieval', 'gift_return',
-            'gift_stat_daily', 'gift_stat_lifecycle', 'gift_stat_meta', 'gift_stat_touch'),
+            'gift_stat_daily', 'gift_stat_lifecycle', 'gift_stat_meta', 'gift_stat_touch', 'gift_subscriber'),
     );
 }
 
@@ -74,7 +74,14 @@ function plugin_postinstall_gift($pi_name)
     global $_TABLES;
     DB_query("INSERT INTO {$_TABLES['gift_options']} (id, current_id, measure, retention_days)
         VALUES (1, 0, 0, 90)", 1);
-    return !DB_error();
+    if (DB_error()) {
+        return false;
+    }
+    require_once __DIR__ . '/runtime.php';
+    if (!gift_sb_batch()) {
+        COM_errorLog('Gift: subscriber group pending; verify ownership and privileges before retrying.');
+    }
+    return true;
 }
 
 /**

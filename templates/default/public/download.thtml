@@ -1,4 +1,4 @@
-<!-- Gift 0.5.11 | templates/default/public/download.thtml. One native attachment action.
+<!-- Gift 0.6.0 | templates/default/public/download.thtml. One native attachment action.
     Copyright attribution and distribution licence are not declared in this repository. -->
 {!if preview}
 <button type="button" class="gift-button gift-button--primary gift-page__file" disabled>{label}</button>

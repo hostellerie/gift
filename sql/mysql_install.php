@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.5.11 | sql/mysql_install.php
+ * Gift 0.6.0 | sql/mysql_install.php
  * Fresh MySQL/MariaDB schema for campaigns, publications and operational data.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -70,7 +70,10 @@ $_SQL[] = "CREATE TABLE {$_TABLES['gift_touch']} (
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
 
 require_once dirname(__DIR__) . '/upgrade.php';
+require_once dirname(__DIR__) . '/subscribers.php';
 require_once __DIR__ . '/statistics.php';
 $_SQL[] = gift_return_sql(false);
 $_SQL = array_merge($_SQL, gift_stats_install_sql());
 $_SQL[] = gift_stats_touch_sql(false);
+
+$_SQL[] = gift_sb_sql(false);
