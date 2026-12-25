@@ -115,6 +115,14 @@ function COM_getLanguageName()
 }
 
 /**
+ * @return string Core language filename fixture after user preference resolution.
+ */
+function COM_getLanguage()
+{
+    return $GLOBALS['fixtureLanguage'];
+}
+
+/**
  * @return string Fixed plugin version fixture.
  */
 function plugin_chkVersion_gift()
