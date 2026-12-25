@@ -16,7 +16,8 @@ if (!isset($_PLUGINS) || !in_array('gift', $_PLUGINS, true)) {
 require_once $_CONF['path'] . 'plugins/gift/runtime.php';
 header('Cache-Control: private, no-store');
 $t = gift_strings();
-$t += gift_public_language() === 'french' || gift_public_language() === 'fr' ? array(
+$giftLanguage = strtolower(COM_getLanguage());
+$t += strpos($giftLanguage, 'french') === 0 ? array(
     'sync_members' => 'Synchronisation des membres', 'sync_total' => 'Comptes existants',
     'sync_eligible' => 'Comptes admissibles', 'sync_integrated' => 'Membres intégrés',
     'sync_cron_off' => 'Tâches planifiées désactivées', 'sync_cron_on' => 'Tâches planifiées configurées',
