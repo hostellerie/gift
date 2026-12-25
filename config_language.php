@@ -30,8 +30,8 @@ function gift_config_text($text)
         ? html_entity_decode($encoded, ENT_NOQUOTES, $legacy[$charset]) : $encoded;
 }
 
-global $LANG_configsections, $LANG_confignames, $LANG_configsubgroups, $LANG_tab, $LANG_fs, $LANG_configselects, $_CONF;
-$gift_french = isset($_CONF['language']) && strpos(strtolower($_CONF['language']), 'french') === 0;
+global $LANG_configsections, $LANG_confignames, $LANG_configsubgroups, $LANG_tab, $LANG_fs, $LANG_configselects;
+$gift_french = strpos(strtolower(COM_getLanguage()), 'french') === 0;
 $gift_parameters = gift_config_text($gift_french ? 'Paramètres Gift' : 'Gift configuration');
 $LANG_configsections['gift'] = array('label' => 'Gift', 'title' => $gift_parameters);
 $LANG_configsubgroups['gift'] = array('sg_main' => $gift_parameters);
