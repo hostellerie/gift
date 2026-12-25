@@ -15,7 +15,7 @@
  */
 function gift_public_language()
 {
-    return strpos(strtolower(COM_getLanguageName()), 'french') === 0 ? 'fr' : 'en';
+    return strpos(strtolower(COM_getLanguage()), 'french') === 0 ? 'fr' : 'en';
 }
 
 /**
