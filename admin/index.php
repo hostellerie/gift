@@ -16,20 +16,6 @@ if (!isset($_PLUGINS) || !in_array('gift', $_PLUGINS, true)) {
 require_once $_CONF['path'] . 'plugins/gift/runtime.php';
 header('Cache-Control: private, no-store');
 $t = gift_strings();
-$giftLanguage = strtolower(COM_getLanguage());
-$t += strpos($giftLanguage, 'french') === 0 ? array(
-    'sync_members' => 'Synchronisation des membres', 'sync_total' => 'Comptes existants',
-    'sync_eligible' => 'Comptes admissibles', 'sync_integrated' => 'Membres intégrés',
-    'sync_cron_off' => 'Tâches planifiées désactivées', 'sync_cron_on' => 'Tâches planifiées configurées',
-    'sync_continue' => 'Poursuivre la synchronisation (250 comptes maximum)',
-    'sync_saved' => 'Lot traité.', 'sync_failed' => 'Synchronisation indisponible ou occupée. Réessayez.'
-) : array(
-    'sync_members' => 'Member synchronization', 'sync_total' => 'Existing accounts',
-    'sync_eligible' => 'Eligible accounts', 'sync_integrated' => 'Integrated members',
-    'sync_cron_off' => 'Scheduled tasks disabled', 'sync_cron_on' => 'Scheduled tasks configured',
-    'sync_continue' => 'Continue synchronization (up to 250 accounts)',
-    'sync_saved' => 'Batch processed.', 'sync_failed' => 'Synchronization unavailable or busy. Retry.'
-);
 if (!SEC_hasRights('gift.admin')) {
     http_response_code(403);
     echo COM_createHTMLDocument('<p>' . gift_h($t['denied']) . '</p>', array('pagetitle' => 'Gift'));
