@@ -101,6 +101,12 @@ gift_ui_check(gift_admin_html_charset($html, 'UTF-8') === $html, 'UTF-8 unchange
 gift_ui_check(gift_admin_html_charset($html, 'iso-8859-1') ===
     '<p>&#201;t&#233; &#8212; &#127873; &amp;</p>', 'legacy charset preserves accents, punctuation and emoji');
 
+/** @return string Simulated Geeklog language after user preference resolution. */
+function COM_getLanguage()
+{
+    return isset($GLOBALS['_CONF']['language']) ? $GLOBALS['_CONF']['language'] : 'english';
+}
+
 /** @return string Simulated Core document charset. */
 function COM_getCharset()
 {
