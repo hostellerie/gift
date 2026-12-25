@@ -25,7 +25,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: ctype, json, tokenizer
           coverage: none
-      - run: find . -not -path "./.git/*" \\( -name "*.php" -o -name "*.inc" \\) -print0 | xargs -0 -n1 php -l
+      - run: find . -not -path "./.git/*" \( -name "*.php" -o -name "*.inc" \) -print0 | xargs -0 -n1 php -l
       - run: php tests/domain.php
       - run: php tests/auth.php
       - run: php tests/metadata.php
@@ -139,7 +139,7 @@ jobs:
           (cd "$RUNNER_TEMP/gift-package" && sha256sum -c "$filename.sha256")
           mkdir -p dist
           # Retain only the current development candidate (older ones remain in Git history).
-          find dist -maxdepth 1 -type f \\( -name 'gift_*.zip' -o -name 'gift_*.zip.sha256' \\) -delete
+          find dist -maxdepth 1 -type f \( -name 'gift_*.zip' -o -name 'gift_*.zip.sha256' \) -delete
           cp "$1" "$1.sha256" dist/
           git add -A -- dist/
           if git diff --cached --quiet; then
