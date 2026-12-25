@@ -1,19 +1,22 @@
-# Gift Subscribers (0.6.0 development candidate)
+# Gift Subscribers (0.6.2 development candidate)
 
 ## Member guide / Guide membre
 
-**EN.** On the Gift page when you are signed in, even between gifts, you can leave or rejoin the Gift
-group. This does not affect your account, permissions or downloads and does
-not authorize any email. With a compatible optional provider, use the separate
-Gift email control to opt in, unsubscribe, or explicitly opt back in. An
-unsubscribed member can still get every gift available to members.
+**EN.** In your native account settings (while signed in), open Gift preferences
+to opt out of or rejoin the audience for gift announcements. This does not affect
+your account, permissions or downloads and does not authorize email. When a
+compatible communication provider is available, a separate email control in
+account settings and on the active gift page lets you subscribe or unsubscribe.
+Without a provider, the gift page contains no subscription or group control.
 
-**FR.** Dans la page Gift après connexion, même entre deux cadeaux, vous pouvez quitter ou rejoindre
-le groupe Gift. Cela ne change ni votre compte, ni vos droits, ni vos
-téléchargements. L’appartenance ne vaut pas consentement aux courriels. Si un
-service de communication compatible est disponible, utilisez la commande
-distincte pour vous abonner aux avis de nouveaux cadeaux, vous désabonner ou
-vous réabonner volontairement.
+**FR.** Dans les paramètres de votre compte, après connexion, ouvrez
+« Préférences relatives aux cadeaux » pour participer ou non aux annonces.
+Cela ne change ni votre compte, ni vos droits, ni vos téléchargements ; ce choix
+ne constitue pas un abonnement aux emails. Si un service de communication
+compatible est disponible, un contrôle email distinct est proposé dans les
+paramètres du compte et sur la page du cadeau actif : « M’informer des prochains
+cadeaux » ou « Ne plus recevoir ces emails ». Sans fournisseur, aucun contrôle
+de groupe ou d'abonnement n’apparaît sur la page cadeau.
 
 ## Operator notes / Notes d’administration
 

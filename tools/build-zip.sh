@@ -1,5 +1,5 @@
 #!/bin/sh
-# Gift 0.5.8 | tools/build-zip.sh
+# Gift 0.6.2 | tools/build-zip.sh
 # Assemble and verify the native Geeklog development archive.
 # Copyright attribution and distribution licence are not declared in this repository.
 set -eu

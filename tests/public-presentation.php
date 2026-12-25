@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.0 | tests/public-presentation.php
+ * Gift 0.6.2 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -194,6 +194,25 @@ function gift_presentation(array $campaign)
 function gift_active_member()
 {
     return $GLOBALS['activeFixtureUid'];
+}
+
+/** Return the current member's fixture audience status.
+ * @param int $uid Current test account.
+ * @return array|null Audience state.
+ */
+function gift_sb_status($uid)
+{
+    return $GLOBALS['fixtureSubscriberStatus'];
+}
+
+/** Simulate a compatible optional Hello provider.
+ * @param string $action Requested operation.
+ * @param int $uid Native member.
+ * @return array|null Scoped provider state.
+ */
+function gift_sb_provider($action, $uid)
+{
+    return $GLOBALS['fixtureSubscriberProvider'];
 }
 
 /**
@@ -403,3 +422,42 @@ presentation_expect('Récupérer votre cadeau', $frPublic['retrieve']);
 presentation_expect('Retrieve your gift', $enPublic['retrieve']);
 presentation_expect(false, stripos($frPublic['member'], 'newsletter'));
 presentation_expect(false, stripos($enPublic['member'], 'newsletter'));
+
+// The public gift page never exposes internal group controls; unavailable providers show nothing.
+$activeFixtureUid = 12;
+$fixtureSubscriberStatus = array('segment_enabled' => true, 'email_held' => false);
+$fixtureSubscriberProvider = null;
+$target = 'https://gift.example/base/gift/';
+$before = $csrfCreated;
+presentation_expect('', gift_public_subscription_panel(12, $target));
+presentation_expect($before, $csrfCreated);
+$account = json_decode(gift_account_preferences_panel(12, $target), true);
+presentation_expect('account-preferences.thtml', $account['file']);
+presentation_expect('leave', $account['values']['segment_action']);
+presentation_expect('', $account['values']['email_panel']);
+presentation_expect('', gift_account_preferences_panel(13, $target));
+
+$fixtureSubscriberProvider = array('subscribed' => false);
+$email = json_decode(gift_public_subscription_panel(12, $target), true);
+presentation_expect('subscriptions.thtml', $email['file']);
+presentation_expect('subscribe', $email['values']['email_action']);
+presentation_expect('M’informer des prochains cadeaux', $email['values']['email_action_label']);
+presentation_expect('gift', $email['values']['context']);
+presentation_expect(false, isset($email['values']['segment_action']));
+$fixtureSubscriberProvider = array('subscribed' => true);
+$email = json_decode(gift_public_subscription_panel(12, $target), true);
+presentation_expect('unsubscribe', $email['values']['email_action']);
+presentation_expect(true, $email['values']['subscribed']);
+
+$fixtureSubscriberStatus['email_held'] = true;
+$email = json_decode(gift_public_subscription_panel(12, $target), true);
+presentation_expect('subscribe', $email['values']['email_action']);
+$account = json_decode(gift_account_preferences_panel(12, $target), true);
+presentation_expect('account', json_decode($account['values']['email_panel'], true)['values']['context']);
+$activeFixtureUid = 0;
+presentation_expect('', gift_public_subscription_panel(12, $target));
+presentation_expect('', gift_account_preferences_panel(12, $target));
+$markup = file_get_contents(dirname(__DIR__) . '/templates/default/public/subscriptions.thtml');
+presentation_expect(false, strpos($markup, 'segment_'));
+presentation_expect(true, strpos($markup, 'gift_preference_context') !== false);
+echo "Gift member preference presentation checks passed.\n";

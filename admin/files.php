@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.0 | admin/files.php
+ * Gift 0.6.2 | admin/files.php
  *
  * Private resource storage. No filename is overwritten silently, and resources
  * already selected in a campaign cannot be removed from this screen.

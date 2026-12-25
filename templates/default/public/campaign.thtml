@@ -1,4 +1,4 @@
-<!-- Gift 0.6.0 | templates/default/public/campaign.thtml. Shared live and preview campaign layout.
+<!-- Gift 0.6.2 | templates/default/public/campaign.thtml. Shared live and preview campaign layout.
     Copyright attribution and distribution licence are not declared in this repository. -->
 <section lang="{language}" class="gift-page gift-page--{design} gift-palette--{palette} {style_classes}" aria-labelledby="{heading_id}">
     {!if preview}
@@ -30,7 +30,6 @@
 
         {!endif}
         {!if member_without_file}<p class="gift-page__notice" role="status">{member_without_file_notice}</p>{!endif}
-        {subscription_panel}
         {!if show_thanks}
         <aside class="gift-page__thanks">
             <p>{thanks}</p>
@@ -44,5 +43,6 @@
             {!endif}
         </aside>
         {!endif}
+        {subscription_panel}
     </div>
 </section>

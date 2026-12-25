@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.0 | functions.inc
+ * Gift 0.6.2 | functions.inc
  * Native Geeklog callbacks and per-installation table registration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -38,7 +38,7 @@ function plugin_chkVersion_gift()
 function plugin_upgrade_gift()
 {
     require_once __DIR__ . '/upgrade.php';
-    return gift_upgrade_061();
+    return gift_upgrade_062();
 }
 
 /**
@@ -52,7 +52,7 @@ function plugin_autouninstall_gift()
     global $_TABLES;
     $groups = array_keys($metadata['groups']);
     require_once __DIR__ . '/runtime.php';
-    if (in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1'), true)
+    if (in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1', '0.6.2'), true)
         && gift_schema_columns_present('0.6.0') && gift_sb_group(false, true)) {
         $groups[] = 'Gift Subscribers';
     }
@@ -166,6 +166,21 @@ function plugin_getheadercode_gift()
         gift_auth_handle_landing();
     }
     return '';
+}
+
+/** Render Gift audience and optional email preferences in native account settings.
+ * @param int $uid Account being edited by Geeklog.
+ * @return string Preferences for the current active member only.
+ */
+function plugin_profileblocksedit_gift($uid)
+{
+    require_once __DIR__ . '/runtime.php';
+    if (!gift_enabled() || (int) $uid < 2 || (int) $uid !== gift_active_member()) {
+        return '';
+    }
+    require_once __DIR__ . '/auth.php';
+    require_once __DIR__ . '/public-presentation.php';
+    return gift_account_preferences_panel((int) $uid, gift_url());
 }
 
 /**

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.6.0
+ * Gift for Geeklog 0.6.2
  * public_html/index.php (installed as public_html/gift/index.php)
  *
  * Public landing and member-only delivery controller; uses native Geeklog accounts.
@@ -51,12 +51,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (array_key_exists('gift_subscriber_action', $_POST)) {
         $action = $_POST['gift_subscriber_action'];
-        if (!is_string($action) || !gift_sb_update($action, $uid)) {
+        $context = isset($_POST['gift_preference_context']) ? $_POST['gift_preference_context'] : 'gift';
+        if (!gift_sb_form_action_allowed($action, $context) || !gift_sb_update($action, $uid)) {
             http_response_code(403);
             echo gift_public_message($strings['denied'], 403);
             exit;
         }
-        header('Location: ' . $target, true, 303);
+        $return = $context === 'account' ? rtrim($_CONF['site_url'], '/') . '/usersettings.php' : $target;
+        header('Location: ' . $return, true, 303);
         exit;
     }
     $cid = isset($_POST['campaign']) && is_string($_POST['campaign']) ? $_POST['campaign'] : '';
@@ -105,10 +107,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         gift_record_landing($options, $offer, $now, COM_isAnonUser());
     }
 }
-$subscriptionPanel = $uid && $_SERVER['REQUEST_METHOD'] === 'GET'
+$subscriptionPanel = $campaign && $uid && $_SERVER['REQUEST_METHOD'] === 'GET'
     ? gift_public_subscription_panel($uid, $target) : '';
 if (!$campaign) {
-    echo gift_public_unavailable(is_array($options) ? $options : array(), $subscriptionPanel);
+    echo gift_public_unavailable(is_array($options) ? $options : array());
     exit;
 }
 echo gift_public_document(gift_render_public($offer, array(

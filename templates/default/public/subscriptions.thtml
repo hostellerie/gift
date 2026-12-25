@@ -1,17 +1,16 @@
-<!-- Gift 0.6.0 | templates/default/public/subscriptions.thtml
-     Member-controlled audience and independent Gift email preference.
+<!-- Gift 0.6.2 | templates/default/public/subscriptions.thtml
+     Optional email announcements only; no internal audience terminology.
      Copyright attribution and distribution licence are not declared. -->
-<aside class="gift-page__thanks" aria-label="{title}">
+<aside class="gift-email-preference gift-page__thanks" aria-label="{title}">
+    <h3>{title}</h3>
+    <p>{email_message}</p>
     <form action="{target}" method="post">
-        <p>{segment_status}</p>
         <input type="hidden" name="{token_name}" value="{token}">
-        <button class="gift-button gift-button--quiet" type="submit" name="gift_subscriber_action" value="{segment_action}">{segment_action_label}</button>
-    </form>
-    {!if provider_available}
-    <form action="{target}" method="post">
-        <p>{email_intro} {email_status}</p>
-        <input type="hidden" name="{token_name}" value="{token}">
+        <input type="hidden" name="gift_preference_context" value="{context}">
+        {!if subscribed}
         <button class="gift-button gift-button--quiet" type="submit" name="gift_subscriber_action" value="{email_action}">{email_action_label}</button>
+        {!else}
+        <button class="gift-button gift-button--primary" type="submit" name="gift_subscriber_action" value="{email_action}">{email_action_label}</button>
+        {!endif}
     </form>
-    {!endif}
 </aside>

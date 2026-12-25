@@ -1,4 +1,4 @@
-/* Gift 0.6.0 | admin/gift-admin-image.js
+/* Gift 0.6.2 | admin/gift-admin-image.js
  * Select public featured images from Core's native Rich Filemanager.
  * Copyright attribution and distribution licence are not declared in this repository.
  */

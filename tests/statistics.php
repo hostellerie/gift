@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.0 | tests/statistics.php
+ * Gift 0.6.2 | tests/statistics.php
  *
  * Integration tests for real MariaDB with a disposable database; no Geeklog bootstrap.
  *

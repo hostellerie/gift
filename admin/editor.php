@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.0 | admin/editor.php
+ * Gift 0.6.2 | admin/editor.php
  * Accessible guest and member copy fields; the Geeklog Advanced Editor is optional.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

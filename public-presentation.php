@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.0 | public-presentation.php
+ * Gift 0.6.2 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -238,13 +238,12 @@ function gift_public_empty_fragment(array $settings)
  * Render the empty page as a native document, distinct from error responses.
  *
  * @param array $options Resolved installation settings.
- * @param string $subscriptionPanel Verified live-member form markup, otherwise empty.
  * @return string Complete document.
  */
-function gift_public_unavailable(array $options, $subscriptionPanel = '')
+function gift_public_unavailable(array $options)
 {
     $settings = gift_public_empty_settings($options);
-    return gift_public_document(gift_public_empty_fragment($settings) . $subscriptionPanel, $settings['title']);
+    return gift_public_document(gift_public_empty_fragment($settings), $settings['title']);
 }
 
 /**
@@ -438,34 +437,65 @@ function gift_render_public(array $offer, array $view = array())
     ));
 }
 
-/** Render localized independent group and optional email controls for live members.
+/** Render only an optional email announcement preference, never audience-group internals.
  * @param int $uid Authenticated member.
- * @param string $target Canonical Gift form and return URL.
- * @return string Escaped native template or empty when the segment is unavailable.
+ * @param string $target Canonical Gift form URL.
+ * @param bool $account Whether rendered in native account settings.
+ * @return string Escaped preference form or empty when no compatible provider is available.
  */
-function gift_public_subscription_panel($uid, $target)
+function gift_public_subscription_panel($uid, $target, $account = false)
 {
+    if ($uid < 2 || $uid !== gift_active_member()) {
+        return '';
+    }
+    $status = gift_sb_status($uid);
+    if (!$status) {
+        return '';
+    }
+    $provider = gift_sb_provider('get', $uid);
+    if ($provider === null) {
+        return '';
+    }
+    $labels = gift_public_strings();
+    $subscribed = $status['segment_enabled'] && !$status['email_held']
+        && $provider['subscribed'] === true;
+    return gift_public_template('subscriptions', array(
+        'title' => gift_h($labels['email_title']),
+        'email_message' => gift_h($labels[$subscribed ? 'email_on' : 'email_intro']),
+        'email_action' => $subscribed ? 'unsubscribe' : 'subscribe',
+        'email_action_label' => gift_h($labels[$subscribed ? 'email_unsubscribe' : 'email_subscribe']),
+        'subscribed' => $subscribed,
+        'context' => $account ? 'account' : 'gift',
+        'target' => gift_h($target),
+        'token_name' => gift_h(CSRF_TOKEN),
+        'token' => gift_h(SEC_createToken()),
+    ));
+}
+
+/** Render the separate audience preference in native account settings.
+ * @param int $uid Authenticated member whose own profile is being edited.
+ * @param string $target Canonical Gift form URL.
+ * @return string Localized member preference markup or empty for unavailable accounts.
+ */
+function gift_account_preferences_panel($uid, $target)
+{
+    if ($uid < 2 || $uid !== gift_active_member()) {
+        return '';
+    }
     $status = gift_sb_status($uid);
     if (!$status) {
         return '';
     }
     $labels = gift_public_strings();
-    $provider = gift_sb_provider('get', $uid);
-    $groupEnabled = $status['segment_enabled'];
-    $subscribed = $groupEnabled && !$status['email_held']
-        && $provider !== null && $provider['subscribed'] === true;
-    return gift_public_template('subscriptions', array(
+    $enabled = $status['segment_enabled'];
+    return gift_public_template('account-preferences', array(
         'title' => gift_h($labels['segment_title']),
-        'segment_status' => gift_h($labels[$groupEnabled ? 'segment_on' : 'segment_off']),
-        'segment_action' => $groupEnabled ? 'leave' : 'join',
-        'segment_action_label' => gift_h($labels[$groupEnabled ? 'segment_leave' : 'segment_join']),
-        'provider_available' => $provider !== null,
-        'email_intro' => gift_h($labels['email_intro']),
-        'email_status' => gift_h($labels[$subscribed ? 'email_on' : 'email_off']),
-        'email_action' => $subscribed ? 'unsubscribe' : 'subscribe',
-        'email_action_label' => gift_h($labels[$subscribed ? 'email_unsubscribe' : 'email_subscribe']),
+        'segment_status' => gift_h($labels[$enabled ? 'segment_on' : 'segment_off']),
+        'segment_action' => $enabled ? 'leave' : 'join',
+        'segment_action_label' => gift_h($labels[$enabled ? 'segment_leave' : 'segment_join']),
         'target' => gift_h($target),
         'token_name' => gift_h(CSRF_TOKEN),
         'token' => gift_h(SEC_createToken()),
+        'email_panel' => gift_public_subscription_panel($uid, $target, true),
     ));
 }

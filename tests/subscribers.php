@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.0 | tests/subscribers.php
+ * Gift 0.6.2 | tests/subscribers.php
  * Real disposable MariaDB membership and simulated scoped provider controls.
  * Copyright attribution and distribution licence are not declared.
  * @package Gift
@@ -225,3 +225,14 @@ DB_query("INSERT INTO {$_TABLES['access']} VALUES ($gid)", 1);
 gift_sb_expect(gift_sb_group() === null && gift_sb_candidates(1, 1) === null, 'privileged group quarantined');
 $_TABLES = $site;
 gift_sb_expect(gift_sb_group()['marker'] === $idA['marker'], 'site B collision and rights do not affect site A');
+
+if (!gift_sb_form_action_allowed('subscribe', 'gift')
+    || !gift_sb_form_action_allowed('unsubscribe', 'gift')
+    || gift_sb_form_action_allowed('leave', 'gift')
+    || gift_sb_form_action_allowed('join', 'gift')
+    || !gift_sb_form_action_allowed('leave', 'account')
+    || !gift_sb_form_action_allowed('join', 'account')
+    || gift_sb_form_action_allowed('join', array())
+    || gift_sb_form_action_allowed(array(), 'account')) {
+    throw new RuntimeException('Unexpected preference action validation.');
+}

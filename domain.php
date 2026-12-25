@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.0 | domain.php
+ * Gift 0.6.2 | domain.php
  * Campaign rules independent of Geeklog and the database.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

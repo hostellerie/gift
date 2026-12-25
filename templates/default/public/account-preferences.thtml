@@ -1,0 +1,13 @@
+<!-- Gift 0.6.2 | templates/default/public/account-preferences.thtml
+     Separate member audience preference in native account settings.
+     Copyright attribution and distribution licence are not declared. -->
+<section class="gift-account-preferences" aria-label="{title}">
+    <h2>{title}</h2>
+    <p>{segment_status}</p>
+    <form action="{target}" method="post">
+        <input type="hidden" name="{token_name}" value="{token}">
+        <input type="hidden" name="gift_preference_context" value="account">
+        <button type="submit" name="gift_subscriber_action" value="{segment_action}">{segment_action_label}</button>
+    </form>
+    {email_panel}
+</section>

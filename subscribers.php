@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.0 | subscribers.php
+ * Gift 0.6.2 | subscribers.php
  * Native audience membership and optional email preference boundary.
  * Copyright attribution and distribution licence are not declared.
  * @package Gift
@@ -29,7 +29,7 @@ function gift_sb_sql($retry)
 function gift_sb_ready()
 {
     global $_TABLES;
-    return gift_enabled() && in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1'), true);
+    return gift_enabled() && in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1', '0.6.2'), true);
 }
 
 /** Serialize Gift assignment changes, including legacy MyISAM Core tables.
@@ -305,6 +305,17 @@ function gift_sb_provider($action, $uid, $allowed = null)
         && (is_bool($result['subscribed']) || ($action === 'get' && $result['subscribed'] === null)) ? $result : null;
 }
 
+/** Validate the presentation's requested preference action.
+ * @param mixed $action Submitted action name.
+ * @param mixed $context Submitted fixed form context.
+ * @return bool Whether the action belongs to that form.
+ */
+function gift_sb_form_action_allowed($action, $context)
+{
+    return ($context === 'gift' && in_array($action, array('subscribe', 'unsubscribe'), true))
+        || ($context === 'account' && in_array($action, array('join', 'leave', 'subscribe', 'unsubscribe'), true));
+}
+
 /** Apply explicit current-member input; group rejoin does not reinstate old consent.
  * @param string $action join, leave, subscribe or unsubscribe.
  * @param int $uid Verified active member and Core request token owner.
@@ -383,7 +394,9 @@ function gift_sb_provider_withdraw($uid)
     });
 }
 
-/** Read aggregate synchronization progress without changing preferences. */
+/** Read aggregate synchronization progress without changing preferences.
+ * @return array|null Aggregate active, eligible and integrated account counts.
+ */
 function gift_sb_progress()
 {
     global $_TABLES;

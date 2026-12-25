@@ -5,6 +5,14 @@
 See [proposals for future iterations](#7-proposals-for-future-iterations)
 for ideas awaiting prioritization.
 
+### 0.6.2: member-friendly preferences
+
+Keep the native audience group internal to the gift landing. Move member audience
+preferences to the account edit page using Geeklog's profile block hook. Render the
+optional announcement opt-in only when Hello provides a valid scoped response,
+with a separate unsubscribe action; keep all existing access and consent guarantees.
+Qualify both native themes and the no-provider, provider-enabled and opted-out cases.
+
 ### 0.6.0: native Gift Subscribers
 
 - Keep the existing campaign and download paths independent of segment and consent.

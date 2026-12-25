@@ -3,6 +3,17 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.6.2 — member-friendly gift preferences
+
+- Hide internal group membership on the gift landing. Show a short localized announcement opt-in only to active members when a compatible provider responds; subscribed members instead see confirmation and an explicit unsubscribe action.
+- Move the independent audience preference into native Geeklog account settings, including when no gift is active. No access rights, stored consent, configuration or campaign data change.
+- Keep all writes authenticated, CSRF-checked and scoped to the current account; return to account settings or the original gift after the action.
+- Advance the native package version without changing the 0.6.0 subscriber schema. Add presentation and schema regression checks.
+
+## 0.6.1 — member synchronization
+
+- Manual batch reconciliation and progress in the administration, including sites where native cron has not completed; no preference reset.
+
 ## 0.6.0 — Gift Subscribers development candidate
 
 - Add the isolated native audience group, progressive membership sync, and durable voluntary exceptions.
