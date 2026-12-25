@@ -644,5 +644,5 @@ function gift_resource_directory()
 function gift_strings()
 {
     return require __DIR__ . '/language/' .
-        (strpos(strtolower(COM_getLanguageName()), 'french') === 0 ? 'fr.php' : 'en.php');
+        (strpos(strtolower(COM_getLanguage()), 'french') === 0 ? 'fr.php' : 'en.php');
 }
