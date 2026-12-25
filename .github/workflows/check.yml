@@ -1,6 +1,5 @@
-# Gift 0.5.8 | .github/workflows/check.yml
-# Development checks only; no release or deployment.
-# Copyright attribution and distribution licence are not declared in this repository.
+# Gift 0.6.2 | .github/workflows/check.yml
+# Development checks and reproducible installable archive generation.
 name: Development checks
 on:
   push:
@@ -26,7 +25,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: ctype, json, tokenizer
           coverage: none
-      - run: find . -not -path "./.git/*" \( -name "*.php" -o -name "*.inc" \) -print0 | xargs -0 -n1 php -l
+      - run: find . -not -path "./.git/*" \\( -name "*.php" -o -name "*.inc" \\) -print0 | xargs -0 -n1 php -l
       - run: php tests/domain.php
       - run: php tests/auth.php
       - run: php tests/metadata.php
@@ -96,10 +95,6 @@ jobs:
         run: |
           sh tools/build-zip.sh
           filename=$(php -r '$m=json_decode(file_get_contents("plugin.json"),true); echo "gift_".$m["version"]."_".$m["requires"]["geeklog"].".zip";')
-          if [ "$GITHUB_REF" = "refs/heads/develop/gift-subscribers" ]; then
-            git show "HEAD:dist/$filename" | cmp - "dist/$filename"
-            git show "HEAD:dist/$filename.sha256" | cmp - "dist/$filename.sha256"
-          fi
           mkdir -p "$RUNNER_TEMP/gift-package"
           cp "dist/$filename" "dist/$filename.sha256" "$RUNNER_TEMP/gift-package/"
           sh tools/build-zip.sh
@@ -114,7 +109,7 @@ jobs:
   publish-dist:
     name: Update development ZIP in dist
     needs: package
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop/gift-subscribers')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -127,12 +122,13 @@ jobs:
         with:
           name: gift-development-zip
           path: ${{ runner.temp }}/gift-package
-      - name: Commit current tested ZIP to main
+      - name: Commit current tested ZIP to the triggering branch
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin main
-          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+          branch="$GITHUB_REF_NAME"
+          git fetch origin "$branch"
+          if [ "$(git rev-parse "origin/$branch")" != "$GITHUB_SHA" ]; then
             echo "Branch advanced; skip publishing this stale build."
             exit 0
           fi
@@ -143,7 +139,7 @@ jobs:
           (cd "$RUNNER_TEMP/gift-package" && sha256sum -c "$filename.sha256")
           mkdir -p dist
           # Retain only the current development candidate (older ones remain in Git history).
-          find dist -maxdepth 1 -type f \( -name 'gift_*.zip' -o -name 'gift_*.zip.sha256' \) -delete
+          find dist -maxdepth 1 -type f \\( -name 'gift_*.zip' -o -name 'gift_*.zip.sha256' \\) -delete
           cp "$1" "$1.sha256" dist/
           git add -A -- dist/
           if git diff --cached --quiet; then
@@ -154,4 +150,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "build: refresh installable Gift development ZIP"
           # A non-fast-forward push fails safely if another source commit arrives.
-          git push origin HEAD:main
+          git push origin HEAD:"$branch"
