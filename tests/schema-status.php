@@ -148,6 +148,17 @@ gift_check_schema('fresh_060_', '0.6.0', 'current');
 gift_check_schema('fresh_061_', '0.6.1', 'current');
 gift_check_schema('fresh_062_', '0.6.2', 'current');
 gift_check_schema('fresh_070_', '0.7.0', 'current');
+// The admin calls this independent charset check without a version argument.
+set_error_handler(function ($severity, $message) {
+    throw new RuntimeException($message);
+}, E_WARNING | E_NOTICE);
+try {
+    if (!gift_unicode_storage_ready(true) || !gift_unicode_storage_ready()) {
+        throw new RuntimeException('Administration charset check failed');
+    }
+} finally {
+    restore_error_handler();
+}
 gift_check_schema('ahead_', '0.8.0', 'unavailable');
 gift_check_schema('old_', '0.1.0', 'unavailable');
 echo "Gift schema and site scope checks passed.\n";

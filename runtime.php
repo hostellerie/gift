@@ -228,9 +228,6 @@ function gift_unicode_storage_ready($refresh = false)
     if (!$refresh && isset($cache[$key])) {
         return $cache[$key];
     }
-    if ($version==='0.7.0') {
-        $columns['gift_email'] = array('k','expires','hits','uid','binding','day_key','cid','pid','requests','sent','redeemed','deliveries');
-    }
     $conditions = array();
     $count = 0;
     foreach (gift_unicode_columns() as $table => $fields) {
