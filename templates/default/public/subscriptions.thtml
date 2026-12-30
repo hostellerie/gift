@@ -1,4 +1,4 @@
-<!-- Gift 0.6.2 | templates/default/public/subscriptions.thtml
+<!-- Gift 0.7.0 | templates/default/public/subscriptions.thtml
      Optional email announcements only; no internal audience terminology.
      Copyright attribution and distribution licence are not declared. -->
 <aside class="gift-email-preference gift-page__thanks" aria-label="{title}">

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | sql/mysql_install.php
+ * Gift 0.7.0 | sql/mysql_install.php
  * Fresh MySQL/MariaDB schema for campaigns, publications and operational data.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -77,3 +77,6 @@ $_SQL = array_merge($_SQL, gift_stats_install_sql());
 $_SQL[] = gift_stats_touch_sql(false);
 
 $_SQL[] = gift_sb_sql(false);
+
+require_once __DIR__ . '/email.php';
+$_SQL[] = GiftEmail::ddl();

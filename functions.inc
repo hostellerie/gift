@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | functions.inc
+ * Gift 0.7.0 | functions.inc
  * Native Geeklog callbacks and per-installation table registration.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -38,7 +38,7 @@ function plugin_chkVersion_gift()
 function plugin_upgrade_gift()
 {
     require_once __DIR__ . '/upgrade.php';
-    return gift_upgrade_062();
+    return gift_upgrade_070();
 }
 
 /**
@@ -52,7 +52,7 @@ function plugin_autouninstall_gift()
     global $_TABLES;
     $groups = array_keys($metadata['groups']);
     require_once __DIR__ . '/runtime.php';
-    if (in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1', '0.6.2'), true)
+    if (in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1', '0.6.2', '0.7.0'), true)
         && gift_schema_columns_present('0.6.0') && gift_sb_group(false, true)) {
         $groups[] = 'Gift Subscribers';
     }
@@ -202,6 +202,9 @@ function plugin_user_delete_gift($uid)
     DB_query("DELETE FROM {$_TABLES['gift_return']} WHERE uid = $uid", 1);
     gift_stats_forget($uid);
     gift_sb_forget($uid);
+    if ($uid>1 && GiftEmail::ready()) {
+        DB_query("DELETE FROM {$_TABLES['gift_email']} WHERE uid=".(int)$uid,1);
+    }
 }
 
 /**
@@ -212,6 +215,7 @@ function plugin_user_delete_gift($uid)
 function plugin_runScheduledTask_gift()
 {
     require_once __DIR__ . '/runtime.php';
+    if (GiftEmail::ready()) { GiftEmail::prune(); }
     if (gift_sb_ready()) {
         gift_sb_batch();
     }

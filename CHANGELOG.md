@@ -3,6 +3,10 @@
 Versions below are development candidates, not official releases. No licence
 or copyright attribution has been declared in this project.
 
+## 0.7.0 — optional passwordless gift retrieval per publication
+
+- Add email delivery, expiring file grants and request-date reporting. Upgrade each installation before enabling.
+
 ## 0.6.2 — member-friendly gift preferences
 
 - Hide internal group membership on the gift landing. Show a short localized announcement opt-in only to active members when a compatible provider responds; subscribed members instead see confirmation and an explicit unsubscribe action.

@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | language/fr.php
+ * Gift 0.7.0 | language/fr.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -15,6 +15,7 @@ return array(
     'publication_image_help' => 'Image publique facultative pour cette publication et son aperçu de partage. Laissez vide pour utiliser l’image du cadeau. Ne sélectionnez pas une ressource privée du cadeau.',
     'publication_access_mode' => 'Priorité d’accès de la publication',
     'access_inherit' => 'Hériter de la campagne',
+    'access_email' => 'Membres — recevoir le cadeau par email',
     'access_balanced' => 'Équilibrée (connexion et inscription au même niveau)',
     'publication_access_help' => 'Choisissez le public de ce lien. Un même cadeau peut privilégier les comptes existants par email et les inscriptions sur les réseaux sociaux. La récupération reste disponible ; l’inscription respecte les réglages du site.',
     'access_mode' => 'Priorité d’accès à la campagne',

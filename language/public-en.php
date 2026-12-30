@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | language/public-en.php
+ * Gift 0.7.0 | language/public-en.php
  * English labels specific to campaign layouts.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

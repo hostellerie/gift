@@ -1,4 +1,4 @@
-<!-- Gift 0.6.2 | templates/default/public/account-preferences.thtml
+<!-- Gift 0.7.0 | templates/default/public/account-preferences.thtml
      Separate member audience preference in native account settings.
      Copyright attribution and distribution licence are not declared. -->
 <section class="gift-account-preferences" aria-label="{title}">

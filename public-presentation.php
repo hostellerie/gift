@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | public-presentation.php
+ * Gift 0.7.0 | public-presentation.php
  * Shared theme-independent presentation for live pages and safe previews.
  * Copyright attribution and distribution licence are not declared in this repository.
  *
@@ -387,6 +387,11 @@ function gift_render_public(array $offer, array $view = array())
                 'label' => gift_h($base['register']),
             ));
         }
+    }
+    if ($login && !$preview && isset($offer['source']['access_mode']) && $offer['source']['access_mode']==='email'
+        && GiftEmail::ready() && strpos($target,'https://')===0) {
+        $primary = GiftEmail::form($target,gift_public_language()==='fr').'<p><a href="'
+            .gift_h($target.$separator.'start=login').'">'.gift_h($base['signin']).'</a></p>';
     }
     $earlyAction = $design === 'marketing' && $primary !== '' && (!$member || $memberContent === '');
 

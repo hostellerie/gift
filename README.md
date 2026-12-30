@@ -278,3 +278,13 @@ Set a public HTTP(S) featured image URL and optional alternative text per public
 ### Featured image chooser (0.5.11)
 
 Campaign and publication forms offer the native Geeklog Rich Filemanager gallery when Core enables it and the administrator has the required rights. Upload or select a public image, then save the Gift form. The chooser accepts same-site public JPEG, PNG, GIF, WebP and AVIF URLs from the originating trusted gallery window; manual HTTP(S) URLs remain available. Preview thumbnails help confirm the selected image. Core retains control of permissions, upload limits and storage; Gift never exposes its private download library.
+
+## Relance des membres par email
+
+Sur une copie HTTPS, mettre à jour le plugin et ouvrir son administration. Créer une publication dédiée à la relance, choisir « Membres — recevoir le cadeau par email », enregistrer et utiliser son lien de publication. Les autres publications et les comptes connectés gardent leur parcours habituel. Exclure les routes Gift du cache et masquer le paramètre gift_pass dans les journaux du serveur et du proxy.
+
+Tester avec une boîte de test liée à un seul compte actif en navigation privée. Vérifier la réponse identique avec une adresse inconnue, puis ouvrir le lien reçu, cliquer sur le téléchargement et vérifier que le même fichier ne peut plus être servi avec ce lien. Vérifier aussi l’expiration, la désactivation du compte et le changement de publication. Aucune connexion, inscription ou modification d’abonnement. Le lien est transmissible comme tout lien porteur. Ne pas utiliser pour des données personnelles.
+
+Le lien expire après 30 minutes. Un seul téléchargement autorisé par fichier. Limites par fenêtres fixes et par site, indépendantes de Hello : une demande par adresse sur 5 minutes, 10 par IP sur 15 minutes, 3 envois par membre et 60 envois au total par heure. Prévoir la marge nécessaire sur le quota partagé et fractionner la relance. Les messages passent par le transport natif.
+
+Résultats, tous canaux : tableau par publication et date de demande lorsque les mesures sont autorisées. Les demandes valides après filtrage IP et adresse incluent les adresses inconnues. Un envoi accepté ne garantit pas la réception. Un lien utilisé correspond au premier fichier servi, pas à une ouverture ni à un visiteur unique. Le serveur ne confirme pas la fin du transfert. Les compteurs habituels restent dédupliqués par campagne et membre.

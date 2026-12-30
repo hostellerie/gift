@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift for Geeklog 0.6.2
+ * Gift for Geeklog 0.7.0
  * public_html/index.php (installed as public_html/gift/index.php)
  *
  * Public landing and member-only delivery controller; uses native Geeklog accounts.
@@ -42,6 +42,14 @@ $uid = gift_active_member();
 $files = $campaign ? json_decode($campaign['resources'], true) : null;
 $files = is_array($files) ? $files : array();
 $target = gift_url($reference);
+if (isset($_GET['gift_pass']) || isset($_POST['gift_pass']) || isset($_POST['gift_email'])) {
+    GiftEmail::handle(array(
+        'enabled'=>GiftEmail::ready() && isset($offer['source']['access_mode']) && $offer['source']['access_mode']==='email',
+        'cid'=>$campaign ? (int)$campaign['id'] : 0, 'pid'=>$offer['source'] ? (int)$offer['source']['id'] : 0,
+        'url'=>gift_url($reference,true), 'files'=>$files, 'fr'=>gift_public_language()==='fr',
+        'measure'=>gift_measures($options), 'day'=>gift_stats_day($now), 'offer'=>$offer, 'options'=>$options,
+    ));
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$uid || !SEC_checkToken()) {

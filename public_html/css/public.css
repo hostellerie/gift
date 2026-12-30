@@ -1,5 +1,5 @@
 /*
- * Gift 0.6.2 | public_html/css/public.css
+ * Gift 0.7.0 | public_html/css/public.css
  * Theme-independent styles scoped to the live and preview campaign container.
  * Copyright attribution and distribution licence are not declared in this repository.
  */
@@ -403,3 +403,6 @@
     margin: 0 0 .45rem;
     font-size: 1.05rem;
 }
+
+.gift-email {display:grid;gap:1rem;max-width:30rem;margin:1rem auto;text-align:left}
+.gift-email input[type=email] {display:block;box-sizing:border-box;width:100%;margin-top:.5rem;padding:.75rem;font:inherit;border:1px solid #64748b;border-radius:.4rem;color:#183747;background:#fff}

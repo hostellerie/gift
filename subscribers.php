@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | subscribers.php
+ * Gift 0.7.0 | subscribers.php
  * Native audience membership and optional email preference boundary.
  * Copyright attribution and distribution licence are not declared.
  * @package Gift
@@ -29,7 +29,7 @@ function gift_sb_sql($retry)
 function gift_sb_ready()
 {
     global $_TABLES;
-    return gift_enabled() && in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1', '0.6.2'), true);
+    return gift_enabled() && in_array(DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name='gift'"), array('0.6.0', '0.6.1', '0.6.2', '0.7.0'), true);
 }
 
 /** Serialize Gift assignment changes, including legacy MyISAM Core tables.

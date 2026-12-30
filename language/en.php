@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | language/en.php
+ * Gift 0.7.0 | language/en.php
  *
  * Display text for the public and administrative interfaces.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -15,6 +15,7 @@ return array(
     'publication_image_help' => 'Optional public image URL for this publication and its sharing preview. Leave blank to inherit the gift image. Do not use a private gift resource.',
     'publication_access_mode' => 'Publication access priority',
     'access_inherit' => 'Inherit campaign',
+    'access_email' => 'Members — receive gift by email',
     'access_balanced' => 'Balanced (sign-in and registration equally prominent)',
     'publication_access_help' => 'Choose the audience for this link. The same gift can prioritize existing accounts for email and new registrations for social media. Recovery stays available; registration respects the site settings.',
     'access_mode' => 'Campaign access priority',

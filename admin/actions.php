@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | admin/actions.php
+ * Gift 0.7.0 | admin/actions.php
  *
  * Process validated administrative writes under native ACL and CSRF checks.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -256,10 +256,10 @@ function gift_admin_save_publication($id, array $input, array &$errors)
     $enabled = gift_admin_checked($input, 'enabled', $errors);
     $mode = null;
     if (array_key_exists('access_mode', $input)) {
-        if (!gift_schema_has_0510()) {
+        if (!gift_schema_has_0510() || ($input['access_mode']==='email' && !GiftEmail::ready())) {
             return 'upgrade_required';
         }
-        if (!in_array($input['access_mode'], array('inherit', 'reactivation', 'acquisition', 'balanced'), true)) {
+        if (!in_array($input['access_mode'], array('inherit', 'reactivation', 'acquisition', 'balanced', 'email'), true)) {
             $errors['access_mode'] = true;
         } else {
             $mode = $input['access_mode'];

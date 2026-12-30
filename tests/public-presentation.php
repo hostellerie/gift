@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | tests/public-presentation.php
+ * Gift 0.7.0 | tests/public-presentation.php
  * Tests renderer values and native API boundaries without a live Geeklog site.
  * Copyright attribution and distribution licence are not declared in this repository.
  *

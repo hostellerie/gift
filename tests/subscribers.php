@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | tests/subscribers.php
+ * Gift 0.7.0 | tests/subscribers.php
  * Real disposable MariaDB membership and simulated scoped provider controls.
  * Copyright attribution and distribution licence are not declared.
  * @package Gift

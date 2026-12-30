@@ -1,6 +1,6 @@
 <?php
 /**
- * Gift 0.6.2 | admin/view.php
+ * Gift 0.7.0 | admin/view.php
  *
  * Render the admin controller's prepared campaigns, file library and reports.
  * Copyright attribution and distribution licence are not declared in this repository.
@@ -254,7 +254,8 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
 
 <?php elseif ($activeSection === 'publication'): ?>
 <?php $accessChoices = array('inherit' => $t['access_inherit'], 'reactivation' => $t['access_reactivation'],
-    'acquisition' => $t['access_acquisition'], 'balanced' => $t['access_balanced']); ?>
+    'acquisition' => $t['access_acquisition'], 'balanced' => $t['access_balanced']);
+if (GiftEmail::ready()) { $accessChoices['email'] = $t['access_email']; } ?>
 <section aria-labelledby="publication">
 <h2 id="publication" tabindex="-1"><?= gift_h($t['publications']) ?></h2>
 <?php if (!$publications): ?><p><?= gift_h($t['admin_empty_publications']) ?></p><?php endif; ?>
@@ -357,6 +358,9 @@ if (!defined('VERSION') || !isset($token, $campaignForm)) {
     <?php else: ?>
     <p><?= gift_h($reportGroups[$group] . ': ' . $from . ' – ' . $to) ?></p>
     <?php
+    if (GiftEmail::ready()) {
+        GiftEmail::report(strpos(strtolower(COM_getLanguage()),'french')===0,$from,$to,$labels);
+    }
     $reportRows = array();
     foreach ($report as $row) {
         $name = $t['total'];
