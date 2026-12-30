@@ -21,8 +21,62 @@ function gift_parse_reference($value)
     if ($value === '') {
         return '';
     }
-    return preg_match('/\A(?:fbp|fbr|igp|igs|igr|tgm|nl|art)[1-9][0-9]{0,17}\z/D', $value)
-        ? $value : null;
+    return preg_match('/\A([a-z]{2,3})[1-9][0-9]{0,17}\z/D', $value, $match)
+        && in_array($match[1], gift_publication_formats(), true) ? $value : null;
+}
+
+/** Permanent route prefixes shared by administration, routing and reports.
+ * @return array Channel/format pairs mapped to unique URL prefixes.
+ */
+function gift_publication_formats()
+{
+    return array(
+        'facebook/post' => 'fbp',
+        'facebook/reel' => 'fbr',
+        'facebook/story' => 'fbs',
+        'facebook/group' => 'fbg',
+        'instagram/post' => 'igp',
+        'instagram/story' => 'igs',
+        'instagram/reel' => 'igr',
+        'instagram/bio' => 'igb',
+        'linkedin/post' => 'lip',
+        'linkedin/article' => 'lia',
+        'linkedin/newsletter' => 'lin',
+        'linkedin/video' => 'liv',
+        'linkedin/document' => 'lid',
+        'linkedin/group' => 'lig',
+        'x/post' => 'xtp',
+        'x/thread' => 'xtf',
+        'x/reply' => 'xtr',
+        'youtube/video' => 'ytv',
+        'youtube/short' => 'yts',
+        'youtube/post' => 'ytp',
+        'tiktok/video' => 'ttv',
+        'tiktok/bio' => 'ttb',
+        'pinterest/pin' => 'pin',
+        'threads/post' => 'thp',
+        'threads/thread' => 'thf',
+        'bluesky/post' => 'bsp',
+        'bluesky/thread' => 'bsf',
+        'mastodon/post' => 'map',
+        'reddit/post' => 'rdp',
+        'reddit/comment' => 'rdc',
+        'whatsapp/message' => 'wam',
+        'whatsapp/channel' => 'wac',
+        'whatsapp/status' => 'was',
+        'messenger/message' => 'msm',
+        'telegram/message' => 'tgm',
+        'discord/message' => 'dsm',
+        'email/campaign' => 'emc',
+        'email/reminder' => 'emr',
+        'email/signature' => 'ems',
+        'newsletter/newsletter' => 'nl',
+        'website/article' => 'art',
+        'website/banner' => 'web',
+        'podcast/episode' => 'pod',
+        'sms/message' => 'sms',
+        'print/qr' => 'qrc',
+    );
 }
 
 /**
@@ -34,11 +88,7 @@ function gift_parse_reference($value)
  */
 function gift_publication_prefix($channel, $format)
 {
-    $prefixes = array(
-        'facebook/post' => 'fbp', 'facebook/reel' => 'fbr',
-        'instagram/post' => 'igp', 'instagram/story' => 'igs', 'instagram/reel' => 'igr',
-        'telegram/message' => 'tgm', 'newsletter/newsletter' => 'nl', 'website/article' => 'art',
-    );
+    $prefixes = gift_publication_formats();
     $key = $channel . '/' . $format;
     return isset($prefixes[$key]) ? $prefixes[$key] : null;
 }

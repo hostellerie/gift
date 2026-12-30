@@ -367,17 +367,21 @@ function gift_stats_report($from, $to, $group)
         || !checkdate((int) substr($to, 5, 2), (int) substr($to, 8, 2), (int) substr($to, 0, 4))) {
         return array();
     }
+    require_once __DIR__ . '/domain.php';
+    $channelCases = '';
+    if ($group === 'channel') {
+        foreach (gift_publication_formats() as $pair => $prefix) {
+            list($network) = explode('/', $pair, 2);
+            $channelCases .= " WHEN p.prefix='$prefix' THEN '$network'";
+        }
+    }
     $dims = array(
         'total' => array('0', '0', "''", ''),
         'campaign' => array('a.campaign_id', '0', "''", ' GROUP BY a.campaign_id'),
         'publication' => array('0', 'a.source_id', "''", ' GROUP BY a.source_id'),
         'channel' => array('0', '0', "CASE
             WHEN a.source_id=0 THEN 'direct'
-            WHEN p.prefix IN ('fbp','fbr') THEN 'facebook'
-            WHEN p.prefix IN ('igp','igs','igr') THEN 'instagram'
-            WHEN p.prefix='tgm' THEN 'telegram'
-            WHEN p.prefix='nl' THEN 'newsletter'
-            WHEN p.prefix='art' THEN 'website'
+            $channelCases
             ELSE 'unknown' END", ' GROUP BY channel'),
     );
     if (!isset($dims[$group])) {

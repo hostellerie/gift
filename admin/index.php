@@ -42,8 +42,7 @@ $admin = $_CONF['site_admin_url'] . '/plugins/gift/index.php';
 $configuration = $_CONF['site_admin_url'] . '/configuration.php';
 $root = $_CONF['site_url'] . '/gift/';
 $states = array('draft', 'scheduled', 'active', 'ended', 'archived');
-$channels = array('facebook/post', 'facebook/reel', 'instagram/post', 'instagram/story', 'instagram/reel',
-    'telegram/message', 'newsletter/newsletter', 'website/article');
+$channels = array_keys(gift_publication_formats());
 $errors = array();
 $success = isset($_GET['saved']) && is_string($_GET['saved']) ? $_GET['saved'] : '';
 $feedbackKeys = array('sync_saved', 'sync_failed', 'saved', 'uploaded', 'deleted', 'current_saved');

@@ -288,3 +288,29 @@ Tester avec une boîte de test liée à un seul compte actif en navigation priv�
 Le lien expire après 2 heures. Un seul téléchargement autorisé par fichier. Limites par fenêtres fixes et par site, indépendantes de Hello : une demande par adresse sur 5 minutes, 10 par IP sur 15 minutes, 3 envois par membre et 60 envois au total par heure. Prévoir la marge nécessaire sur le quota partagé et fractionner la relance. Les messages passent par le transport natif.
 
 Résultats, tous canaux : tableau par publication et date de demande lorsque les mesures sont autorisées. Les demandes valides après filtrage IP et adresse incluent les adresses inconnues. Un envoi accepté ne garantit pas la réception. Un lien utilisé correspond au premier fichier servi, pas à une ouverture ni à un visiteur unique. Le serveur ne confirme pas la fin du transfert. Les compteurs habituels restent dédupliqués par campagne et membre.
+
+## Canaux et formats
+
+Créer une publication pour chaque diffusion. Le canal et le format déterminent sa référence permanente.
+
+- Facebook — Publication, Reel, Story, Publication de groupe
+- Instagram — Publication, Story, Reel, Lien en bio
+- LinkedIn — Publication, Article, Infolettre, Vidéo, Document / carrousel, Publication de groupe
+- X — Publication, Fil de discussion, Réponse
+- YouTube — Vidéo, Short, Publication
+- TikTok — Vidéo, Lien en bio
+- Pinterest — Épingle
+- Threads — Publication, Fil de discussion
+- Bluesky — Publication, Fil de discussion
+- Mastodon — Publication
+- Reddit — Publication, Commentaire
+- WhatsApp — Message, Chaîne, Statut
+- Messenger — Message
+- Telegram — Message
+- Discord — Message
+- Email — Campagne, Relance, Signature
+- Newsletter — Infolettre
+- Website — Article, Bannière
+- Podcast — Épisode
+- SMS — Message
+- Print — QR code

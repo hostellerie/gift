@@ -364,3 +364,11 @@ if (function_exists('pcntl_fork')) {
     $n = DB_fetchArray(DB_query('SELECT COUNT(*) AS count FROM qa_gift_stat_lifecycle WHERE uid IN (220,221,222)'));
     gift_stats_test_check((int) $n['count'] === 1, 'three concurrent accounts can claim the same visit only once');
 }
+
+DB_query("INSERT INTO qa_gift_publication (id,campaign_id,prefix,copy) VALUES (91,2,'lip',''),(92,2,'lia',''),(93,2,'xtf','')");
+foreach (array(91,92,93) as $sourceId) {
+    gift_stats_landing($sourceId,2,strtotime('2027-01-15 12:00:00 UTC'));
+}
+$networks=gift_stats_report('2027-01-15','2027-01-15','channel');
+gift_stats_test_check(count($networks)===2 && $networks[0]['channel']==='linkedin'
+    && (int)$networks[0]['landings']===2 && $networks[1]['channel']==='x','LinkedIn formats aggregate separately from X');

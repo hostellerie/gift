@@ -28,7 +28,14 @@ gift_expect('no numeric campaign routes', null, gift_parse_reference('15'));
 gift_expect('leading zero reserved', null, gift_parse_reference('fbp015'));
 gift_expect('invalid input type', null, gift_parse_reference(array('fbp15')));
 gift_expect('format prefix', 'igs', gift_publication_prefix('instagram', 'story'));
-gift_expect('unknown format', null, gift_publication_prefix('facebook', 'story'));
+gift_expect('unknown format', null, gift_publication_prefix('facebook', 'unsupported'));
+gift_expect('LinkedIn post', 'lip', gift_publication_prefix('linkedin', 'post'));
+gift_expect('X thread', 'xtf', gift_publication_prefix('x', 'thread'));
+$catalog = gift_publication_formats();
+gift_expect('distinct permanent codes', count($catalog), count(array_unique($catalog)));
+foreach ($catalog as $pair=>$code) {
+    gift_expect($pair, $code.'12', gift_parse_reference($code.'12'));
+}
 $zone = new DateTimeZone('Europe/Paris');
 gift_expect('local time', 1798797600, gift_local_timestamp('2027-01-01T11:00', $zone));
 gift_expect('spring gap', null, gift_local_timestamp('2027-03-28T02:30', $zone));

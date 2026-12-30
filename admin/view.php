@@ -262,10 +262,13 @@ if (!empty($emailReady)) { $accessChoices['email'] = $t['access_email']; } ?>
 <p><?= gift_h(!empty($options['pretty_links']) ? $t['pretty_on'] : $t['pretty_off']) ?></p>
 <ul>
 <?php foreach ($publications as $row): ?>
-    <?php $label = $labels[$row['id']]; ?>
+    <?php $label = $labels[$row['id']];
+        $pair = array_search($row['prefix'], gift_publication_formats(), true); ?>
+
     <li>
         <a href="<?= gift_h(gift_url($label)) ?>"><?= gift_h($label) ?></a>
         <code><?= gift_h(gift_url($label)) ?></code>
+        <?php if ($pair !== false): ?><span><?= gift_h($t[$pair]) ?></span><?php endif; ?>
         <?php if ($publicationAccessReady): ?>
         <span><?= gift_h($accessChoices[isset($row['access_mode']) && isset($accessChoices[$row['access_mode']]) ? $row['access_mode'] : 'inherit']) ?></span>
         <?php endif; ?>
