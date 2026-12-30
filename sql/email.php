@@ -199,7 +199,7 @@ final class GiftEmail
         }
         $token = bin2hex($bytes);
         $key = hash('sha256',$token);
-        $end = time()+1800;
+        $end = time()+7200;
         $uid = (int)$account['uid'];
         $binding = self::binding($ctx,$account['email']);
         $table = self::table();
@@ -209,8 +209,8 @@ final class GiftEmail
         }
         $url = $ctx['url'].(strpos($ctx['url'],'?')===false?'?':'&').'gift_pass='.$token;
         $title = $ctx['fr'] ? 'Votre lien de téléchargement' : 'Your download link';
-        $body = $ctx['fr'] ? "Votre cadeau est disponible pendant 30 minutes.\n$url\n\nSi vous n’avez rien demandé, ignorez cet email."
-            : "Your gift is available for 30 minutes.\n$url\n\nIgnore this message if you did not request it.";
+        $body = $ctx['fr'] ? "Votre cadeau est disponible pendant 2 heures.\n$url\n\nSi vous n’avez rien demandé, ignorez cet email."
+            : "Your gift is available for 2 hours.\n$url\n\nIgnore this message if you did not request it.";
         if (self::send($account['email'],$title,$body)) {
             self::countEvent($ctx,$day,'sent');
         } else {
@@ -267,8 +267,8 @@ final class GiftEmail
                 === 'https://'.parse_url($ctx['url'],PHP_URL_HOST).(parse_url($ctx['url'],PHP_URL_PORT)?':'.parse_url($ctx['url'],PHP_URL_PORT):'').'/')) {
                 self::request($ctx,$_POST['gift_email']);
             }
-            self::page($ctx,$fr ? 'Si votre adresse correspond à un compte actif, vous recevrez un lien valable 30 minutes. Vérifiez aussi vos indésirables.'
-                : 'If your email matches an active account, you will receive a link valid for 30 minutes. Check your spam folder too.');
+            self::page($ctx,$fr ? 'Si votre adresse correspond à un compte actif, vous recevrez un lien valable 2 heures. Vérifiez aussi vos indésirables.'
+                : 'If your email matches an active account, you will receive a link valid for 2 hours. Check your spam folder too.');
         }
         $token = $post ? (isset($_POST['gift_pass'])?$_POST['gift_pass']:'') : (isset($_GET['gift_pass'])?$_GET['gift_pass']:'');
         if ($enabled && is_string($token) && preg_match('/^[a-f0-9]{64}$/D',$token)) {

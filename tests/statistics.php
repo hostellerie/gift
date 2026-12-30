@@ -167,6 +167,7 @@ DB_query("INSERT INTO qa_members VALUES (7,'member@example.test',3),(8,'inactive
 $_SERVER['REMOTE_ADDR']='192.0.2.4';
 $ctx=array('url'=>'https://example.test/gift/?r=nl8','cid'=>2,'pid'=>8,'measure'=>true,
     'files'=>array('one.pdf'),'day'=>'2026-12-30','fr'=>true);
+$requestStart=time();
 $request=new ReflectionMethod('GiftEmail','request');
 if (PHP_VERSION_ID < 80100) { $request->setAccessible(true); }
 foreach (array('inactive','unknown','member','member') as $local) {
@@ -176,7 +177,8 @@ gift_stats_test_check(count($GLOBALS['test_mail'])===1 && preg_match('/r=nl8&gif
     'only an active member receives one scoped email despite a repeated request');
 $hash=hash('sha256',$matches[1]);
 $grant=DB_fetchArray(DB_query("SELECT uid,expires FROM qa_gift_email WHERE k='$hash'"));
-gift_stats_test_check((int)$grant['uid']===7 && $grant['expires']>time(),'an expiring hashed grant identifies the active member');
+gift_stats_test_check((int)$grant['uid']===7 && $grant['expires']>=$requestStart+7200 && $grant['expires']<=time()+7200
+    && strpos($GLOBALS['test_mail'][0],'2 heures')!==false,'the hashed grant and member email agree on a two-hour lifetime');
 $counts=DB_fetchArray(DB_query("SELECT requests,sent FROM qa_gift_email WHERE pid=8 AND cid=2"));
 gift_stats_test_check((int)$counts['requests']===3 && (int)$counts['sent']===1,'email funnel is scoped to the publication');
 // Simulate 0.1 exactly even after native 0.2 installer appends new tables.
