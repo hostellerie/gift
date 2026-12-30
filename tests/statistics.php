@@ -138,7 +138,7 @@ require dirname(__DIR__) . '/stats.php';
 require dirname(__DIR__) . '/sql/statistics.php';
 $_TABLES = array();
 foreach (array('campaign', 'publication', 'options', 'visit', 'acquisition',
-    'retrieval', 'touch', 'return', 'stat_daily', 'stat_lifecycle', 'stat_meta', 'stat_touch', 'subscriber') as $name) {
+    'retrieval', 'touch', 'return', 'stat_daily', 'stat_lifecycle', 'stat_meta', 'stat_touch', 'subscriber', 'email') as $name) {
     $_TABLES['gift_' . $name] = 'qa_gift_' . $name;
 }
 $early = strtotime('2026-11-27 20:00:00 UTC');
@@ -149,6 +149,36 @@ require dirname(__DIR__) . '/sql/mysql_install.php';
 foreach ($_SQL as $sql) {
     DB_query($sql);
 }
+/** Capture a test mail without calling any transport.
+ * @param string $address Account email.
+ * @param string $subject Link subject.
+ * @param string $body Plain text message.
+ * @return bool Simulate local acceptance.
+ */
+function COM_mail($address,$subject,$body)
+{
+    $GLOBALS['test_mail'][] = $body;
+    return true;
+}
+define('USER_ACCOUNT_ACTIVE',3);
+$_TABLES['users']='qa_members';
+DB_query("CREATE TEMPORARY TABLE qa_members (uid INT,email VARCHAR(100),status INT)");
+DB_query("INSERT INTO qa_members VALUES (7,'member@example.test',3),(8,'inactive@example.test',2)");
+$_SERVER['REMOTE_ADDR']='192.0.2.4';
+$ctx=array('url'=>'https://example.test/gift/?r=nl8','cid'=>2,'pid'=>8,'measure'=>true,
+    'files'=>array('one.pdf'),'day'=>'2026-12-30','fr'=>true);
+$request=new ReflectionMethod('GiftEmail','request');
+if (PHP_VERSION_ID < 80100) { $request->setAccessible(true); }
+foreach (array('inactive','unknown','member','member') as $local) {
+    $request->invoke(null,$ctx,$local.'@example.test');
+}
+gift_stats_test_check(count($GLOBALS['test_mail'])===1 && preg_match('/r=nl8&gift_pass=([0-9a-f]{64})/',$GLOBALS['test_mail'][0],$matches),
+    'only an active member receives one scoped email despite a repeated request');
+$hash=hash('sha256',$matches[1]);
+$grant=DB_fetchArray(DB_query("SELECT uid,expires FROM qa_gift_email WHERE k='$hash'"));
+gift_stats_test_check((int)$grant['uid']===7 && $grant['expires']>time(),'an expiring hashed grant identifies the active member');
+$counts=DB_fetchArray(DB_query("SELECT requests,sent FROM qa_gift_email WHERE pid=8 AND cid=2"));
+gift_stats_test_check((int)$counts['requests']===3 && (int)$counts['sent']===1,'email funnel is scoped to the publication');
 // Simulate 0.1 exactly even after native 0.2 installer appends new tables.
 foreach (array('stat_daily', 'stat_lifecycle', 'stat_meta', 'stat_touch') as $newSuffix) {
     DB_query('DROP TABLE IF EXISTS ' . $_TABLES['gift_' . $newSuffix]);

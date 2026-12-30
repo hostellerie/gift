@@ -23,6 +23,7 @@ if (!SEC_hasRights('gift.admin')) {
 }
 
 $options = gift_options();
+$emailReady = GiftEmail::ready();
 if (!$options) {
     http_response_code(503);
     echo COM_createHTMLDocument('<p>' . gift_h($t['upgrade_required']) . '</p>', array('pagetitle' => 'Gift'));
